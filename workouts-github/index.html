@@ -127,7 +127,7 @@ body.hm-open{overflow:hidden}
 #sopts:not([data-style="classic"]) .conly,#sopts:not([data-bg="photo"]) #o-ptog [data-t="bw"],#sopts:not([data-bg="photo"]):not([data-style="splits"]) #o-ptog [data-t="motion"],#sopts[data-bg="none"] #o-ptog [data-t="grain"],#sopts[data-bg="glass"] #o-ptog [data-t="grain"]{display:none}
 
 #sopts[data-style="splits"] #o-tog [data-t="route"]{display:none}
-#sopts:not([data-bg="photo"]) #o-ptog [data-t="depth"],#sopts:not([data-style="week"]):not([data-style="splits"]) #o-ptog [data-t="depth"]{display:none}
+#sopts:not([data-bg="photo"]) #o-ptog [data-t="depth"]{display:none}
 #sopts[data-style="trace"] #o-accent,#sopts[data-style="trace"] .plabel:has(+#o-accent),#sopts[data-style="trace"] #o-tog [data-t="route"],#sopts[data-style="trace"] .hdonly,#sopts[data-style="trace"] .sonly,#sopts[data-style="trace"] #o-tog [data-t="prs"],#sopts[data-style="trace"] #o-tog [data-t="trophies"],#sopts[data-style="trace"] #o-tog [data-t="level"]{display:none}
 
 /* v51 food */
@@ -1121,7 +1121,7 @@ button.trow:not(.sendrow)::after{content:"";flex:none;width:7px;height:7px;borde
 
 /* v36 share styles */
 #sopts .op,#sopts[data-style="classic"] [data-v="poster"],#sopts[data-style="week"] .sonly,#sopts[data-style="tick"] .sonly,#sopts[data-style="bib"] .sonly,#sopts[data-style="bill"] .sonly,#sopts[data-style="tick"] .hdonly,#sopts[data-style="bib"] .hdonly,#sopts[data-style="bill"] .hdonly{display:none}
-#o-style2{margin-top:8px}
+#o-style2,#o-style3{margin-top:8px}
 #sopts:not([data-style="classic"]) .op{display:block}
 #sopts:not([data-style="classic"]) .oc{display:none}
 
@@ -5256,6 +5256,7 @@ async function drawTrace(s,o){
 }
 async function drawPoster(s,o){
   if(o.style==="trace")return drawTrace(s,o);
+  if(ED_STYLES.includes(o.style))return drawEditorial(s,o);
   if(P3_STYLES.includes(o.style))return drawPoster3(s,o);
   try{await Promise.all([document.fonts.load('100px "WkWide"'),document.fonts.load('100px "WkAnton"'),document.fonts.load('40px "WkMono"'),document.fonts.load('800 150px "Barlow Condensed"'),document.fonts.load('700 60px "Barlow Condensed"'),document.fonts.load('800 100px "Inter"'),document.fonts.load('600 40px "Barlow"'),document.fonts.load('700 40px "Barlow"')]);}catch(e){}
   const W=1080,P=88,ink=o.color,acc=o.accent||"#E8323C",c=document.createElement("canvas"),x=c.getContext("2d");
@@ -5419,6 +5420,97 @@ async function p3Compose(s,o,art){
   return finishPoster(s,o,c);
 }
 /* ---------- more workout poster styles: Ticked (hollow number + marker tick), Bib (race bib), Billboard (stats set full width) ---------- */
+/* ---------- subject in front: the person from the photo laid back over the finished image ---------- */
+function cutOver(c,cimg,cut,o,veil=1){
+  const Wc=c.width,Hc=c.height,sc=Math.max(Wc/cimg.width,Hc/cimg.height),iw=cimg.width*sc,ih=cimg.height*sc;
+  const t=document.createElement("canvas");t.width=Wc;t.height=Hc;const tx=t.getContext("2d",{willReadFrequently:true});
+  tx.drawImage(cut,(Wc-iw)/2,(Hc-ih)/2,iw,ih);if(o.bw)toBW(tx);
+  // match the veil the background got, so the person isn't brighter than the photo around them
+  tx.globalCompositeOperation="source-atop";const g=tx.createLinearGradient(0,0,0,Hc);g.addColorStop(0,`rgba(0,0,0,${.45*veil})`);g.addColorStop(.45,`rgba(0,0,0,${.18*veil})`);g.addColorStop(1,`rgba(0,0,0,${.62*veil})`);tx.fillStyle=g;tx.fillRect(0,0,Wc,Hc);
+  const x=c.getContext("2d");x.save();x.shadowColor="transparent";x.setTransform(1,0,0,1,0,0);x.drawImage(t,0,0);x.restore();
+}
+async function depthOver(c,s,o,veil){
+  const u=o.upimg||await photoURL(s.id);if(!u)return;
+  let img=null;try{img=await loadImg(u);}catch(e){return;}
+  let cut=null;try{cut=await hmCutout(img,o.onCutProg);}catch(e){console.warn("cutout",e);o.cutFail=true;return;}
+  cutOver(c,img,cut,o,veil);
+}
+/* styles that can put only their headline (or frame, or giant number) behind you; the rest go fully behind */
+const DEPTH_INNER=["week","splits","giant","cover","frame"];
+
+/* ---------- editorial styles for photo shares: Giant, Cover, Frame ---------- */
+const ED_STYLES=["giant","cover","frame"];
+async function drawEditorial(s,o){
+  try{await Promise.all([document.fonts.load('100px "WkWide"'),document.fonts.load('100px "WkAnton"'),document.fonts.load('40px "WkMono"'),document.fonts.load('600 40px "Barlow"'),document.fonts.load('700 40px "Barlow"')]);}catch(e){}
+  const W=1080,H=o.size==="square"?1080:o.size==="poster"?1620:1920,story=H===1920,ink=o.color,acc=o.accent||"#E8323C";
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  await posterBg(x,s,o,W,H);x.textBaseline="alphabetic";
+  const by=Object.fromEntries(allStats(s).map(z=>[z.k,z])),L=o.stats.map(k=>by[k]).filter(z=>z&&z.v!=null&&z.v!=="");
+  const head=headlineOf(s,o),place=o.place?placeName(s):"",lvl=levelOf(getC().xp);
+  const split=v=>{const m=String(v).match(/^([\d.,:’”'"]+)\s*(.*)$/);return m?[m[1],m[2]]:[String(v),""];};
+  const lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*0.299+((n>>8)&255)*0.587+(n&255)*0.114)/255;};
+  const shad=(on=true)=>{if(on&&o.shadow){x.shadowColor=lum(ink)>.5?"rgba(0,0,0,.5)":"rgba(255,255,255,.45)";x.shadowBlur=22;x.shadowOffsetY=2;}else x.shadowColor="transparent";};
+  const topY=story?210:96,botY=story?H-230:H-96,P=story?84:72;
+  const back=[],front=[];const B=f=>back.push(f),F=f=>front.push(f);
+  const [n0,u0]=L[0]?split(L[0].v):["",""],rest=L.slice(1,4);
+  const dateLong=fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"}),meta=[o.date?dateLong:"",place].filter(Boolean).join("  ·  ");
+
+  if(o.style==="giant"){
+    // the main stat as one giant number behind you
+    if(n0){let sz=fitS(x,n0,PF.tall,1100,W-130,1,140,-.02);sz=Math.min(sz,H*.5/.74);const capH=sz*.74,base=Math.round(H*.6+capH*.42);
+      B(()=>{shad(false);x.fillStyle=o.accOn!=="none"?acc:ink;txS(x,n0,W/2,base,PF.tall(sz),1,1,"center",-.02);
+        if(u0){const nw=txW(n0,sz);x.font=PF.wide(Math.max(36,Math.round(sz*.09)));x.textAlign="right";x.globalAlpha=.95;x.fillText(u0.toUpperCase(),Math.min(W-48,W/2+nw/2),base-capH-22);x.globalAlpha=1;}});}
+    if(o.title||head){F(()=>{shad();x.fillStyle=ink;const hs=fitS(x,head,PF.wide,64,W-2*P,1,26,.02);txS(x,head,W/2,topY+hs*.8,PF.wide(hs),1,1,"center",.02);
+      if(meta){x.font=PF.mono(28);x.textAlign="center";x.globalAlpha=.88;x.fillText(meta,W/2,topY+hs*.8+56,W-2*P);x.globalAlpha=1;}});}
+    if(rest.length)F(()=>{shad();const cw=(W-2*P)/rest.length;rest.forEach((z,i)=>{const cx=P+cw*i+cw/2;x.fillStyle=ink;x.textAlign="center";
+      const vs=fitS(x,String(z.v).toUpperCase(),PF.wide,62,cw-28,1,26,0);x.font=PF.wide(vs);x.fillText(String(z.v).toUpperCase(),cx,botY);
+      x.font=PF.mono(24);x.globalAlpha=.8;x.fillText(z.l.toUpperCase(),cx,botY+42);x.globalAlpha=1;
+      if(i){x.save();x.shadowColor="transparent";x.globalAlpha=.4;x.fillRect(P+cw*i-1,botY-56,2,108);x.restore();}});});
+  }
+  else if(o.style==="cover"){
+    // magazine cover: a masthead your head sits in front of, coverlines and a barcode
+    const mast=head;let ms=fitS(x,mast,PF.tall,360,W-56,1,90,-.015);const SY=1.18,capH=ms*.74*SY,mb=topY-40+capH;
+    B(()=>{shad(false);x.fillStyle=o.accOn==="title"?acc:ink;txS(x,mast,W/2,mb,PF.tall(ms),1,SY,"center",-.015);});
+    F(()=>{shad();x.fillStyle=ink;const y=mb+40;x.save();x.shadowColor="transparent";x.globalAlpha=.85;x.fillRect(P,y,W-2*P,2);x.restore();
+      x.font=PF.mono(26);x.textAlign="left";x.fillText(fmtDate(s.date,{month:"long",year:"numeric"}).toUpperCase(),P,y+40);
+      x.textAlign="right";x.fillText(`${(TYPES[s.type]||"Workout").toUpperCase()} ISSUE${o.level?`  ·  LV ${lvl}`:""}`,W-P,y+40);});
+    F(()=>{shad();let y=botY;const lines=rest.slice().reverse();
+      lines.forEach(z=>{x.fillStyle=ink;x.textAlign="left";const v=String(z.v).toUpperCase();x.font=PF.wide(50);x.fillText(v,P,y);const vw=x.measureText(v).width;
+        x.font=PF.mono(24);x.globalAlpha=.85;x.fillText(z.l.toLowerCase(),P+vw+18,y-2);x.globalAlpha=1;y-=74;});
+      if(n0){const bs=Math.min(280,fitS(x,n0,PF.tall,280,(W-2*P)*.62,1,80,-.01));y-=16;x.fillStyle=o.accOn==="none"?ink:acc;txS(x,n0,P,y,PF.tall(bs),1,1,"left",-.01);
+        if(u0){const nw=txW(n0,bs);x.font=PF.wide(Math.round(bs*.2));x.fillStyle=ink;x.textAlign="left";x.fillText(u0.toUpperCase(),P+nw+16,y);}
+        if(L[0]){x.font=PF.mono(26);x.globalAlpha=.85;x.fillStyle=ink;x.fillText(L[0].l.toUpperCase(),P,y-bs*.74-22);x.globalAlpha=1;}}
+      // decorative barcode from the session's own date and numbers
+      const seed=[...(s.id||"")+s.date].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);let r=seed;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
+      const bw=190,bh=86,bx=W-P-bw,byy=botY-bh-20;x.save();x.shadowColor="transparent";x.fillStyle=ink;let cx=bx;while(cx<bx+bw){const w=1+Math.floor(rnd()*4);if(rnd()>.42)x.fillRect(cx,byy,w,bh);cx+=w+1;}
+      x.font=PF.mono(20);x.textAlign="center";x.fillText(s.date.replace(/-/g,""),bx+bw/2,byy+bh+28);x.restore();});
+  }
+  else{ // frame: a thin frame you break out of, labels in the corners
+    const m=story?64:46,fx=m,fy=m,fw=W-2*m,fh=H-2*m;
+    B(()=>{shad(false);x.strokeStyle=ink;x.globalAlpha=.92;x.lineWidth=3;x.strokeRect(fx,fy,fw,fh);
+      x.lineWidth=2;for(const [ax,ay,dx,dy] of [[W/2,fy,0,1],[W/2,fy+fh,0,-1],[fx,H/2,1,0],[fx+fw,H/2,-1,0]]){x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+dx*26,ay+dy*26);x.stroke();}x.globalAlpha=1;});
+    const ix=fx+40,ir=fx+fw-40,it=story?topY:fy+70,ib=story?botY:fy+fh-48;
+    F(()=>{shad();x.fillStyle=ink;const hs=fitS(x,head,PF.wide,48,fw*.6,1,22,.02);txS(x,head,ix,it,PF.wide(hs),1,1,"left",.02);
+      if(meta||o.title){x.font=PF.mono(24);x.textAlign="left";x.globalAlpha=.85;x.fillText((o.title&&head!==titleOf(s).toUpperCase()?titleOf(s):place)||"",ix,it+40,fw*.6);x.globalAlpha=1;}
+      x.font=PF.mono(26);x.textAlign="right";const d=parseDate(s.date);x.fillText(o.date?`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`:"",ir,it);
+      x.font=PF.mono(22);x.globalAlpha=.8;x.fillText((TYPES[s.type]||"").toUpperCase(),ir,it+36);x.globalAlpha=1;});
+    if(n0)F(()=>{shad();const bs=Math.min(210,fitS(x,n0,PF.tall,210,fw*.55,1,70,-.01));x.fillStyle=o.accOn==="none"?ink:acc;txS(x,n0,ix,ib,PF.tall(bs),1,1,"left",-.01);
+      if(u0){const nw=txW(n0,bs);x.font=PF.wide(Math.round(bs*.2));x.fillStyle=ink;x.textAlign="left";x.fillText(u0.toUpperCase(),ix+nw+14,ib);}
+      if(L[0]){x.font=PF.mono(24);x.fillStyle=ink;x.globalAlpha=.85;x.textAlign="left";x.fillText(L[0].l.toUpperCase(),ix,ib-bs*.74-20);x.globalAlpha=1;}});
+    if(rest.length)F(()=>{shad();rest.slice().reverse().forEach((z,i)=>{const y=ib-i*96;x.fillStyle=ink;x.textAlign="right";x.font=PF.wide(44);x.fillText(String(z.v).toUpperCase(),ir,y);
+      x.font=PF.mono(22);x.globalAlpha=.8;x.fillText(z.l.toUpperCase(),ir,y-50);x.globalAlpha=1;});});
+  }
+  const LB=logoBand(o);if(LB)F(()=>logoAt(x,o,LB,W,P,LB.top?(story?96:28):H-(story?120:36)-LB.h,TYPE_HEX[s.type]));
+  // with "Just the headline", the big background piece goes behind you and the stats stay readable on top
+  let cut=null,cimg=null;
+  if(o.depth&&o.bg==="photo"&&o.dlayer==="head"){const u=o.upimg||await photoURL(s.id);if(u){try{cimg=await loadImg(u);cut=await hmCutout(cimg,o.onCutProg);}catch(e){console.warn("cutout",e);o.cutFail=true;cut=null;}}}
+  back.forEach(f=>{x.save();f();x.restore();});
+  if(cut)cutOver(c,cimg,cut,o,1);
+  front.forEach(f=>{x.save();f();x.restore();});
+  return c;
+}
+function txW(t,sz){const k=document.createElement("canvas").getContext("2d");k.font=PF.tall(sz);return k.measureText(t).width;}
+
 const P3_STYLES=["tick","bib","bill"];
 function workoutSentence(s,o){
   const verb={run:"Ran",walk:"Walked",hike:"Hiked",ride:"Rode",lift:"Lifted",climb:"Climbed",hang:"Hung on the board",pickle:"Played pickleball",stair:"Climbed",other:"Trained"}[s.type]||"Trained";
@@ -5566,9 +5658,9 @@ let shareDl=null;
 function openShare(s){
   const hasRoute=!!(s.track&&s.track.length>1);
   const o={layout:"stack",size:"fit",color:"#FFFFFF",font:"sport",align:"center",bg:"none",title:true,date:true,place:false,route:hasRoute,trophies:false,level:false,shadow:false,outline:false,rcolor:"same",sends:s.type==="climb"&&sendGroups(s).length>0,mus:s.type==="lift"&&!!(s.ex&&s.ex.length),stats:defaultStats(s),
-    style:"classic",head:"day",accent:"#E8323C",day:true,depth:false,splits:true,bw:true,grain:true,motion:false,upimg:null,logo:"none",glogo:"none",lcol:"volt",lpos:"bc",accOn:"none",flashes:true,spos:"auto",_gp:placeOf(s)};let motionSet=false;const hasGL=!!logoOf(placeOf(s));
+    style:"classic",head:"day",accent:"#E8323C",day:true,depth:false,splits:true,bw:true,grain:true,motion:false,upimg:null,logo:"none",glogo:"none",lcol:"volt",lpos:"bc",accOn:"none",flashes:true,spos:"auto",dlayer:"all",_gp:placeOf(s)};let motionSet=false;const hasGL=!!logoOf(placeOf(s));
   /* remember the look you last used (not the stats, which depend on the activity) */
-  const SPK="workouts-share-look-v1",LOOK=["style","layout","size","color","font","align","bg","shadow","outline","accent","accOn","logo","glogo","lcol","lpos","head","grain","bw","motion","rcolor","trophies","level","flashes","spos"];
+  const SPK="workouts-share-look-v1",LOOK=["style","layout","size","color","font","align","bg","shadow","outline","accent","accOn","logo","glogo","lcol","lpos","head","grain","bw","motion","rcolor","trophies","level","flashes","spos","dlayer"];
   try{const sv=JSON.parse(localStorage.getItem(SPK)||"{}");for(const k of LOOK)if(sv[k]!=null)o[k]=sv[k];if(o.bg==="photo"&&!s.photo)o.bg="dark";if(o.style==="trace"&&!hasRoute)o.style="classic";if(o.style==="classic"&&o.size==="poster")o.size="fit";}catch(e){}
   const saveLook=()=>{try{const sv={};for(const k of LOOK)sv[k]=o[k];localStorage.setItem(SPK,JSON.stringify(sv));}catch(e){}};
   const sameDay=live().filter(z=>z.date===s.date).length>1,canSplit=!!trackSplits(s);
@@ -5584,10 +5676,11 @@ function openShare(s){
     <div class="row"><button class="btn primary" id="ssave">Save image</button><button class="btn" id="scopy">Copy image</button></div>
     <p class="hint" id="shint">You can also press and hold the image above and choose "Save to Photos".</p>
     <div class="opts" style="--c:#F5F5F7;--ct:#000" id="sopts" data-style="${o.style}" data-logo="${o.logo}" data-bg="${o.bg}">
-      <div class="plabel">Style</div>${segH("o-style","style",[["classic","Classic"],["week","Weekday"],["splits","Splits"]])}${segH("o-style2","style",[["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[])])}
+      <div class="plabel">Style</div>${segH("o-style","style",[["classic","Classic"],["week","Weekday"],["splits","Splits"]])}${segH("o-style2","style",[["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[])])}${segH("o-style3","style",[["giant","Giant"],["cover","Cover"],["frame","Frame"]])}
       <div class="oc"><div class="plabel">Layout</div>${segH("o-layout","layout",[["stack","Stacked"],["list","List"],["row","Row"],["grid","Grid"],["hero","Big"]])}</div>
       <div class="op"><div class="hdonly"><div class="plabel">Headline</div>${segH("o-head","head",[["day","Weekday"],["title","Title"],["type","Activity"]])}</div>
         <div class="plabel">Poster</div><div class="tchips" id="o-ptog">${[...(sameDay?[["day","Whole day"]]:[]),...(canSplit?[["splits","Lap table"]]:[]),["depth","Subject in front"],["bw","Black and white photo"],["motion","Motion blur"],["grain","Film grain"]].map(([k,t])=>`<button class="tchip${k==="day"||k==="splits"?" sonly":""}" data-t="${k}" aria-pressed="${o[k]}">${t}</button>`).join("")}</div>
+        <div id="o-dlw"${o.depth?"":" hidden"}><div class="plabel">Behind you</div>${segH("o-dlayer","dlayer",[["all","Everything"],["head","Just the headline"]])}<p class="hint" style="margin-top:6px">Just the headline keeps your stats readable on top. Ticked, Bib, Billboard and Trace always go fully behind.</p></div>
         </div><div class="plabel">Accent color</div><div class="swrow" id="o-accent">${accents.map(([h,n])=>`<button class="sw" style="--sw:${h}" data-v="${h}" aria-label="${n}" title="${n}" aria-pressed="${o.accent===h}"></button>`).join("")}</div>
       <div class="oc"><div class="plabel">Accent on</div>${segH("o-acc","accOn",[["none","Nothing"],["title","Title"],["hero","First stat"],["values","All stats"]])}</div>
       <div class="plabel">Size</div>${segH("o-size","size",[["fit","Fit to content"],["story","Story 9:16"],["poster","Poster 2:3"],["square","Square"]])}
@@ -5612,9 +5705,13 @@ function openShare(s){
   const redraw=async()=>{
     if(busy){again=true;return;}busy=true;if($("sopts"))$("sopts").dataset.bg=o.bg;saveLook();
     if(o.glogo&&o.glogo!=="none"&&o._gp&&!o._g)o._g=await gymAssets(o._gp);
-    const placed=sendsPlaced(s,o),oo=placed?{...o,sends:false}:o;
+    const placed=sendsPlaced(s,o),uni=!!(o.depth&&o.bg==="photo"&&o.style!=="classic"&&!(o.dlayer==="head"&&DEPTH_INNER.includes(o.style)));
+    const oo={...o,...(placed?{sends:false}:{}),...(uni?{depth:false}:{})};
     const c=o.style==="classic"?await drawShare(s,oo):await drawPoster(s,oo);
-    if(placed)drawSendsAt(c,s,o);sposShow();
+    if(placed)drawSendsAt(c,s,o);
+    if(uni)await depthOver(c,s,o,o.style==="trace"?.4:1);
+    if(oo.cutFail)o.cutFail=true;
+    sposShow();if($("o-dlw"))$("o-dlw").hidden=!o.depth;
     const dk=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*0.299+((n>>8)&255)*0.587+(n&255)*0.114)<128;};
     const light=o.bg==="none"&&dk(o.color)&&(!o.route||!hasRoute||o.rcolor==="same"||dk(o.rcolor));
     $("pv").className="preview"+(light?" light":"");
@@ -5623,13 +5720,13 @@ function openShare(s){
     busy=false;if(again){again=false;redraw();}
   };
   const seg=(id,key)=>{const el=$(id);el.querySelectorAll("button").forEach(b=>b.onclick=()=>{el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));o[key]=b.dataset.v;redraw();});};
-  ["layout","size","font","align","color","head","accent","lcol","lpos"].forEach(k=>seg("o-"+k,k));seg("o-acc","accOn");
+  ["layout","size","font","align","color","head","accent","lcol","lpos","dlayer"].forEach(k=>seg("o-"+k,k));seg("o-acc","accOn");
   const lgShow=()=>{$("sopts").dataset.logo=appLogoOn(o)||(hasGL&&o.glogo&&o.glogo!=="none")?(appLogoOn(o)?o.logo:"gym"):"none";};lgShow();
   $("o-logo").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.logo=b.dataset.v;$("o-logo").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));lgShow();redraw();});
   if($("o-glogo"))$("o-glogo").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.glogo=b.dataset.v;$("o-glogo").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));lgShow();redraw();});
   if(!hasGL)o.glogo="none";if($("o-rcolor"))seg("o-rcolor","rcolor");
   const press=(id,v)=>$(id).querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z.dataset.v===v));
-  document.querySelectorAll("#o-style button,#o-style2 button").forEach(b=>b.onclick=()=>{const was=o.style;o.style=b.dataset.v;press("o-style",o.style);press("o-style2",o.style);$("sopts").dataset.style=o.style;
+  document.querySelectorAll("#o-style button,#o-style2 button,#o-style3 button").forEach(b=>b.onclick=()=>{const was=o.style;o.style=b.dataset.v;press("o-style",o.style);press("o-style2",o.style);press("o-style3",o.style);$("sopts").dataset.style=o.style;
     if(was==="classic"&&o.style!=="classic"&&o.size==="fit"){o.size="story";press("o-size","story");}
     if(was==="classic"&&o.style!=="classic"&&s.notes&&!o.notes){o.notes=true;const nb=document.querySelector('#o-tog [data-t="notes"]');if(nb)nb.setAttribute("aria-pressed","true");}
     if(o.style==="classic"&&o.size==="poster"){o.size="fit";press("o-size","fit");}
