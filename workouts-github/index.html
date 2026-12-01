@@ -8082,21 +8082,49 @@ function hmLayers(route){
   rx.globalCompositeOperation="destination-out";for(let k=0;k<8;k++){const a=k/8*Math.PI*2;rx.drawImage(mk,Math.cos(a)*rr*.5,Math.sin(a)*rr*.5);}rx.drawImage(mk,0,0);
   route._L={mk,ring};return route._L;
 }
+/* smooth vector outlines: trace each hold's mask (Moore neighbour tracing), then even out the pixel steps
+   so the line reads like a drawn contour, not a staircase. Cached per hold; never stored with the route. */
+const HM_PATH=new WeakMap();
+function hmTrace(bm,W,H){let s=-1;for(let i=0;i<bm.length;i++)if(bm[i]){s=i;break;}if(s<0)return null;
+  const DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1],out=[];let x=s%W,y=(s-x)/W,st=4,first=-1,n=0;const sx=x,sy=y;
+  while(n++<4*W*H+8){out.push([x,y]);let d=-1;for(let k=0;k<8;k++){const q=(st+k)%8,X=x+DX[q],Y=y+DY[q];if(X>=0&&Y>=0&&X<W&&Y<H&&bm[Y*W+X]){d=q;break;}}
+    if(d<0)break;if(x===sx&&y===sy&&out.length>1&&d===first)break;if(first<0)first=d;x+=DX[d];y+=DY[d];st=(d+6-(d&1))%8;}
+  if(out.length>1){const l=out[out.length-1];if(l[0]===sx&&l[1]===sy)out.pop();}return out;}
+function hmSmoothPoly(p){const n=p.length;if(n<3)return p;let a=p.map(q=>[q[0]+.5,q[1]+.5]);
+  const R=n>40?2:1;for(let it=0;it<2;it++){a=a.map((_,i)=>{let sx=0,sy=0;for(let k=-R;k<=R;k++){const q=a[(i+k+n)%n];sx+=q[0];sy+=q[1];}return [sx/(2*R+1),sy/(2*R+1)];});}
+  let ar=0;for(let i=0;i<n;i++){const p0=a[i],p1=a[(i+1)%n];ar+=p0[0]*p1[1]-p1[0]*p0[1];}const sg=ar>0?-1:1;
+  return a.map((q,i)=>{const p0=a[(i-1+n)%n],p1=a[(i+1)%n];let nx=p1[1]-p0[1],ny=-(p1[0]-p0[0]);const L=Math.hypot(nx,ny)||1;return [q[0]+sg*nx/L*.55,q[1]+sg*ny/L*.55];});}
+function hmPolyPath(p,ox,oy){const P=new Path2D(),n=p.length;if(n<3)return P;const m=(i)=>{const a=p[i%n],b=p[(i+1)%n];return [(a[0]+b[0])/2+ox,(a[1]+b[1])/2+oy];};
+  let s=m(0);P.moveTo(s[0],s[1]);for(let i=1;i<=n;i++){const c=p[i%n],e=m(i);P.quadraticCurveTo(c[0]+ox,c[1]+oy,e[0],e[1]);}P.closePath();return P;}
+// bits: a bw×bh mask at (ox,oy) in grid coords -> Path2D in grid coords
+function hmMaskPath(get,bw,bh,ox,oy){const W=bw+2,H=bh+2,bm=new Uint8Array(W*H);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)if(get(x,y))bm[(y+1)*W+x+1]=1;
+  // the biggest blob only: stray specks don't get their own outline
+  const lab=new Int32Array(W*H).fill(-1),sizes=[];for(let i=0;i<W*H;i++){if(!bm[i]||lab[i]>=0)continue;const id=sizes.length,stk=[i];lab[i]=id;let c=0;
+    while(stk.length){const j=stk.pop();c++;const x=j%W,y=(j-x)/W;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const q=(y+dy)*W+x+dx;if(bm[q]&&lab[q]<0){lab[q]=id;stk.push(q);}}}sizes.push(c);}
+  if(!sizes.length)return new Path2D();const big=sizes.indexOf(Math.max(...sizes));for(let i=0;i<W*H;i++)bm[i]=lab[i]===big?1:0;
+  // fill pinholes (bolt holes) so the outline is the hold's silhouette
+  const out=new Uint8Array(W*H),stk=[0];out[0]=1;while(stk.length){const j=stk.pop(),x=j%W,y=(j-x)/W;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(!bm[q]&&!out[q]){out[q]=1;stk.push(q);}}}
+  for(let i=0;i<W*H;i++)if(!out[i])bm[i]=1;
+  const tr=hmTrace(bm,W,H);if(!tr)return new Path2D();return hmPolyPath(hmSmoothPoly(tr),ox-1,oy-1);}
+function hmHoldPath(hd){let p=HM_PATH.get(hd);if(p)return p;const s=atob(hd.m);p=hmMaskPath((x,y)=>{const k=y*hd.w+x;return s.charCodeAt(k>>3)&(1<<(k&7));},hd.w,hd.h,hd.x,hd.y);HM_PATH.set(hd,p);return p;}
+function hmCompPath(det,c,id){const key=c.n+":"+c.x0+":"+c.y0+":"+(c.sam?1:0);let e=HM_PATH.get(c);if(e&&e.k===key)return e.p;
+  const bw=c.x1-c.x0+1,bh=c.y1-c.y0+1,m=new Uint8Array(bw*bh);for(const q of c.pts){if(det.lab[q]!==id)continue;const X=q%det.w,Y=(q-X)/det.w;m[(Y-c.y0)*bw+X-c.x0]=1;}
+  const p=hmMaskPath((x,y)=>m[y*bw+x],bw,bh,c.x0,c.y0);HM_PATH.set(c,{k:key,p});return p;}
 /* draw a route over whatever is already on x. map: grid -> canvas via scale sx,sy and offset ox,oy.
    a = strength (0–1). Everything but the route is dimmed; the holds get a crisp white outline and role tags. */
 function hmDrawRoute(x,route,sx,sy,ox,oy,a,o={}){
-  if(!route||!route.holds||!route.holds.length||a<=0)return;const {mk,ring}=hmLayers(route),W=x.canvas.width,H=x.canvas.height;
+  if(!route||!route.holds||!route.holds.length||a<=0)return;const W=x.canvas.width,H=x.canvas.height,all=new Path2D();route.holds.forEach(hd=>all.addPath(hmHoldPath(hd)));
   let T=hmDrawRoute._t;if(!T||T.width!==W||T.height!==H){T=document.createElement("canvas");T.width=W;T.height=H;hmDrawRoute._t=T;}
   const t=T.getContext("2d");t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation="source-over";t.clearRect(0,0,W,H);t.fillStyle=`rgba(0,0,0,${(o.dim??.6)})`;t.fillRect(0,0,W,H);
-  t.globalCompositeOperation="destination-out";t.imageSmoothingEnabled=true;t.setTransform(sx,0,0,sy,ox,oy);t.drawImage(mk,0,0);
+  t.globalCompositeOperation="destination-out";t.setTransform(sx,0,0,sy,ox,oy);t.fillStyle="#000";t.fill(all);
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=a;x.drawImage(T,0,0);
   if(o.pop!==false&&"filter" in x){let Pc=hmDrawRoute._p;if(!Pc||Pc.width!==W||Pc.height!==H){Pc=document.createElement("canvas");Pc.width=W;Pc.height=H;hmDrawRoute._p=Pc;}
     const p=Pc.getContext("2d");p.setTransform(1,0,0,1,0,0);p.globalCompositeOperation="copy";p.filter="saturate(1.45) contrast(1.06)";p.drawImage(x.canvas,0,0);p.filter="none";
-    p.globalCompositeOperation="destination-in";p.setTransform(sx,0,0,sy,ox,oy);p.drawImage(mk,0,0);x.drawImage(Pc,0,0);}
+    p.globalCompositeOperation="destination-in";p.setTransform(sx,0,0,sy,ox,oy);p.fillStyle="#000";p.fill(all);x.drawImage(Pc,0,0);}
   const u0=o.u||Math.min(W,H)/1080,hh=route.high!=null&&o.high!==false&&route.holds[route.high];
   if(hh){const Y=Math.max(0,hh.y*sy+oy),col=route.rgb?`rgb(${route.rgb.join(",")})`:o.col||"#CDF54A";x.save();x.globalAlpha=a*(route.rgb?.28:.2);x.fillStyle=col;x.fillRect(0,Y,W,H-Y);x.globalAlpha=a;
     x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=6*u0;x.fillRect(0,Y-1.5*u0,W,3*u0);x.restore();}
-  x.setTransform(sx,0,0,sy,ox,oy);x.imageSmoothingEnabled=true;x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=4;x.drawImage(ring,0,0);x.shadowBlur=0;
+  x.save();x.setTransform(sx,0,0,sy,ox,oy);x.lineJoin=x.lineCap="round";x.strokeStyle="#fff";x.lineWidth=Math.max(2,2.4*u0)/((sx+sy)/2);x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=3*u0;x.stroke(all);x.restore();
   x.setTransform(1,0,0,1,0,0);
   const u=o.u||Math.min(W,H)/1080,tag=(i,txt,bg,fg)=>{const hd=route.holds[i];if(!hd)return;let X=(hd.cx)*sx+ox,Y=(hd.y)*sy+oy-10*u;
     x.font=`800 ${Math.round(24*u)}px "WkSans",system-ui,sans-serif`;const tw=x.measureText(txt).width+22*u;X=Math.max(tw/2+6*u,Math.min(W-tw/2-6*u,X));rrPath(x,X-tw/2,Y-34*u,tw,32*u,16*u);x.fillStyle=bg;x.fill();x.fillStyle=fg;x.textAlign="center";x.textBaseline="middle";x.fillText(txt,X,Y-18*u);x.textBaseline="alphabetic";};
@@ -8104,13 +8132,9 @@ function hmDrawRoute(x,route,sx,sy,ox,oy,a,o={}){
       rrPath(x,12*u,Yt,tw,30*u,15*u);x.fillStyle="#FFFFFF";x.fill();x.fillStyle="#111";x.textAlign="left";x.textBaseline="middle";x.fillText(txt,24*u,Yt+15*u);x.textBaseline="alphabetic";}}
   x.restore();
 }
-// one white outline around every hold found (before you pick a problem), rebuilt when the holds change
-function hmAllRing(det){const v=(det._v||0)+":"+det.comps.length;if(det._ring&&det._ring.v===v)return det._ring.c;
-  const {w,h,lab,comps}=det,mk=document.createElement("canvas");mk.width=w;mk.height=h;const mx=mk.getContext("2d"),id=mx.createImageData(w,h);
-  for(let i=0;i<w*h;i++){const l=lab[i];if(l>=0&&comps[l]&&!comps[l].gone){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=255;id.data[i*4+3]=255;}}mx.putImageData(id,0,0);
-  const ring=document.createElement("canvas");ring.width=w;ring.height=h;const rx=ring.getContext("2d"),rr=Math.max(1.1,w/400);
-  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;rx.drawImage(mk,Math.cos(a)*rr,Math.sin(a)*rr);}rx.globalCompositeOperation="destination-out";rx.drawImage(mk,0,0);
-  det._ring={v,c:ring};return ring;}
+// one thin white outline around every hold found (before you pick a problem)
+function hmAllPath(det){const v=(det._v||0)+":"+det.comps.length;if(det._allp&&det._allp.v===v)return det._allp.p;const p=new Path2D();
+  det.comps.forEach((c,i)=>{if(!c.gone&&c.pts&&c.pts.length>2)p.addPath(hmCompPath(det,c,i));});det._allp={v,p};return p;}
 // progress: how far the high point is between the start holds and the top
 function hmProgress(route){
   if(!route||route.high==null||!route.holds.length)return null;const H=route.holds,ys=(route.start||[]).map(i=>H[i]&&H[i].cy).filter(v=>v!=null),yt=(route.top||[]).map(i=>H[i]&&H[i].cy).filter(v=>v!=null);
@@ -8151,7 +8175,7 @@ function openHoldPicker(src,opt={}){
   const draw=()=>{if(!det)return;const k=cv.width/det.w;x.setTransform(1,0,0,1,0,0);x.drawImage(det.src,0,0,cv.width,cv.height);
     if(sel.size){const r=route();hmDrawRoute(x,r,k,k,0,0,1,{u:cv.width/1080*1.6,col:"#CDF54A"});}
     else if(det.comps.length){// nothing picked yet: outline every hold that was found
-      x.save();x.setTransform(k,0,0,k,0,0);x.imageSmoothingEnabled=true;x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=3;x.drawImage(hmAllRing(det),0,0);x.restore();}
+      x.save();x.setTransform(k,0,0,k,0,0);x.lineJoin="round";x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=Math.max(1.4,cv.width/1080*2)/k;x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=3;x.stroke(hmAllPath(det));x.restore();}
     const hn=lay.querySelector("#hm-hint");hn.textContent=HINT[tool]+(sel.size?` ${sel.size} hold${sel.size===1?"":"s"} in this problem.`:"");
     if(tool==="holds"&&picked!=null&&sel.has(picked)&&sel.size>1){const b=document.createElement("button");b.className="hm-same";b.textContent="Just this hold";
       b.onclick=()=>{sel=new Set([picked]);grp=null;roles={start:[],top:[],high:null};lastTap=picked;picked=null;cols();draw();};hn.appendChild(document.createTextNode(" "));hn.appendChild(b);}
