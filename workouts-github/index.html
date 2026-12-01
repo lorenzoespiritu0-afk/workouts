@@ -1285,7 +1285,7 @@ function parseClock(v){
 const live=()=>Object.values(sessions).filter(s=>!s.deleted);
 const liveSegs=()=>Object.values(segments).filter(g=>!g.deleted);
 /* moves logged as seconds held, not reps: they count as time, never as volume */
-function isHoldEx(e){return !!e&&(e.hold===true||(e.hold!==false&&/plank|\bholds?\b|wall sit|dead hang|towel hang|l-sit|hollow|isometric|lock-?off|front lever|rice bucket|farmer/i.test(e.name||"")));}
+function isHoldEx(e){return !!e&&(e.hold===true||(e.hold!==false&&/plank|\bholds?\b|wall sit|dead hang|towel hang|l-sit|v-sit|hollow|isometric|lock-?off|front lever|back lever|freestanding handstand|rice bucket|farmer/i.test(e.name||"")));}
 /* two-dumbbell moves: weight is logged per dumbbell, volume counts both */
 const DB_SINGLE=/one[- ]?arm|single[- ]arm|single[- ]leg|goblet|pullover|concentration|side bend|suitcase|kettlebell|woodchop|dumbbell snatch|dumbbell sumo squat|dumbbell hip thrust|dumbbell glute bridge|weighted (plank|dead bug)|cossack/i;
 function isPairDB(e){if(!e||e.pair===false)return false;if(e.pair===true)return true;const x=exByName(e.name);if(DB_SINGLE.test(e.name||""))return false;return x?x.eq==="db":/dumbbell|\bdb\b/i.test(e.name||"");}
@@ -1653,8 +1653,33 @@ const LT_KINDS={
   summit:{name:"Summit a mountain",icon:"🏔️",type:"hike"},
   weight:{name:"Reach a body weight",icon:"⚖️",type:null},
   habit:{name:"Train consistently",icon:"📅",type:null},
-  vo2:{name:"Boost my VO2max",icon:"❤️",type:"run"}
+  vo2:{name:"Boost my VO2max",icon:"❤️",type:"run"},
+  cali:{name:"Master a calisthenics skill",icon:"🤸",type:"cali"}
 };
+/* calisthenics ladders: each rung is a logged exercise that shows you're ready for the next. A rung counts when any
+   logged set matches the move with enough reps (or seconds, or added weight as a share of body weight). */
+const PU=/^(weighted )?pull-?ups?$/i;
+const CALI={
+  pullup:{name:"First pull-up",mus:["Back","Biceps"],steps:[{ex:"Dead hang",m:/^dead hangs?$/i,secs:30},{ex:"Scapular pull-ups",reps:10},{ex:"Inverted rows",reps:12},{ex:"Negative pull-ups",reps:5,note:"Lower for 5 seconds each"},{ex:"Pull-ups",m:PU,reps:1},{ex:"Pull-ups",m:PU,reps:5},{ex:"Pull-ups",m:PU,reps:10}]},
+  wpull:{name:"Weighted pull-up",mus:["Back","Biceps"],steps:[{ex:"Pull-ups",m:PU,reps:8},{ex:"Weighted pull-ups",m:PU,reps:5,add:.1},{ex:"Weighted pull-ups",m:PU,reps:5,add:.2},{ex:"Weighted pull-ups",m:PU,reps:3,add:.3},{ex:"Weighted pull-ups",m:PU,reps:1,add:.4},{ex:"Weighted pull-ups",m:PU,reps:1,add:.5},{ex:"Weighted pull-ups",m:PU,reps:1,add:.75}]},
+  oap:{name:"One-arm pull-up",mus:["Back","Biceps"],steps:[{ex:"Pull-ups",m:PU,reps:12},{ex:"Weighted pull-ups",m:PU,reps:5,add:.25},{ex:"Typewriter pull-ups",reps:3,side:1},{ex:"Archer pull-ups",reps:3,side:1},{ex:"One-arm negatives",reps:3,side:1,note:"Lower for 3+ seconds"},{ex:"Assisted one-arm pull-ups",reps:3,side:1},{ex:"One-arm pull-up",m:/^one-?arm pull-?ups?$/i,reps:1,side:1}]},
+  muscleup:{name:"Muscle-up",mus:["Back","Triceps","Chest"],steps:[{ex:"Pull-ups",m:PU,reps:10},{ex:"Chest-to-bar pull-ups",reps:5},{ex:"Dips",m:/^(triceps |weighted )?dips$/i,reps:10},{ex:"Straight bar dips",reps:8},{ex:"Negative muscle-ups",reps:3},{ex:"Muscle-ups",m:/^(bar )?muscle-?ups?$/i,reps:1},{ex:"Muscle-ups",m:/^(bar )?muscle-?ups?$/i,reps:5}]},
+  hspu:{name:"Handstand push-up",mus:["Shoulders","Triceps"],steps:[{ex:"Pike push-ups",reps:10},{ex:"Elevated pike push-ups",reps:8},{ex:"Wall handstand hold",secs:30},{ex:"Wall handstand push-up negatives",reps:5},{ex:"Wall handstand push-ups",m:/^(wall )?handstand push-?ups?$/i,reps:1},{ex:"Wall handstand push-ups",m:/^(wall )?handstand push-?ups?$/i,reps:5}]},
+  handstand:{name:"Freestanding handstand",mus:["Shoulders","Core"],steps:[{ex:"Wall handstand hold",secs:30},{ex:"Wall handstand hold",secs:60},{ex:"Freestanding handstand",secs:5},{ex:"Freestanding handstand",secs:15},{ex:"Freestanding handstand",secs:30}]},
+  flever:{name:"Front lever",mus:["Core","Back"],steps:[{ex:"Hanging leg raise",reps:10},{ex:"Tuck front lever",m:/^(front lever tucks?|tuck front lever)$/i,secs:10},{ex:"Advanced tuck front lever",secs:10},{ex:"One-leg front lever",secs:8},{ex:"Straddle front lever",secs:5},{ex:"Front lever",m:/^(full )?front lever$/i,secs:3}]},
+  lsit:{name:"L-sit to V-sit",mus:["Core","Triceps"],steps:[{ex:"Tuck L-sit",secs:10},{ex:"One-leg L-sit",secs:10},{ex:"L-sit",secs:10},{ex:"L-sit",secs:20},{ex:"V-sit",secs:5}]},
+  pistol:{name:"Pistol squat",mus:["Legs","Glutes"],steps:[{ex:"Bulgarian split squat",m:/^(bulgarian|rear-foot elevated) split squats?$/i,reps:10,side:1},{ex:"Box pistol squats",reps:5,side:1},{ex:"Assisted pistol squats",reps:5,side:1},{ex:"Pistol squats",m:/^pistol squats?$/i,reps:1,side:1},{ex:"Pistol squats",m:/^pistol squats?$/i,reps:5,side:1}]},
+  oapush:{name:"One-arm push-up",mus:["Chest","Triceps","Core"],steps:[{ex:"Push-ups",m:/^push-?ups?$/i,reps:20},{ex:"Archer push-ups",reps:5,side:1},{ex:"Incline one-arm push-ups",reps:5,side:1},{ex:"One-arm push-up",m:/^one-?arm push-?ups?$/i,reps:1,side:1},{ex:"One-arm push-up",m:/^one-?arm push-?ups?$/i,reps:5,side:1}]}
+};
+const caliBW=()=>{try{const w=weights();return w.length?w[w.length-1].kg:bio().weight||70;}catch(e){return 70;}};
+function caliLabel(st){const bw=caliBW();return `${st.ex}${st.add?` +${Math.round(st.add*100)}% BW (${fmtWt(Math.round(st.add*bw*2)/2)})`:""} ${st.secs?st.secs+" s":"× "+st.reps}${st.side?" each side":""}`;}
+function caliMet(st,e){if(!e||!e.name)return false;const n=e.name.trim(),re=st.m||new RegExp("^"+st.ex.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/s$/,"")+"s?$","i");if(!re.test(n))return false;
+  if((e.reps||0)<(st.secs||st.reps||1))return false;if(st.add&&(e.w||0)<st.add*caliBW()-.5)return false;return true;}
+// how many rungs are done (rungs below one you've hit count too)
+function caliLevel(skill,since){const S=CALI[skill];if(!S)return 0;let lv=0;for(const s of live())if(s.type==="lift"&&(!since||s.date>=since))for(const e of s.ex||[])S.steps.forEach((st,i)=>{if(i+1>lv&&caliMet(st,e))lv=i+1;});return lv;}
+function caliLadder(g){const S=CALI[g.skill];if(!S)return "";const lv=caliLevel(g.skill);
+  return `<h4>The ladder</h4><div class="tlist">${S.steps.map((st,i)=>`<div class="trow"><span class="mdot" style="background:${i<lv?"var(--ride)":i===lv?"var(--xp)":"var(--chip)"};color:${i<=lv?"#111":"var(--muted)"}">${i<lv?"✓":i+1}</span><div class="tx"><b>${esc(caliLabel(st))}</b><span>${i<lv?"Done":i===lv?"Next up: log it in a lift workout":i===g.step?"Your goal":""}${st.note?` · ${esc(st.note)}`:""}</span></div></div>`).join("")}</div>
+    <p class="hint">Log these by name in a lift workout (they're in the exercise library). Timed rungs use the seconds box; weighted rungs count the added weight.</p>`;}
 function bestEffortSince(D,since){let b=null;for(const s of live())if(s.type==="run"&&s.date>=since){const t=s.efforts&&s.efforts[String(D)];const own=s.dist*1000>=D*0.99&&s.dist*1000<=D*1.04?s.dur:null;for(const v of [t,own])if(v&&(b==null||v<b))b=v;}return b;}
 function predictTime(D){ // Riegel from recent best efforts
   const since=keyOf(addDays(new Date(),-120));let best=null;
@@ -1676,6 +1701,7 @@ function ltCurrent(g){
     case "weight":{const w=weights();return {v:w.length?w[w.length-1].kg:bio().weight||null};}
     case "habit":{let st=0,bestSt=0;for(let d=parseDate(weekKey(g.start));d<=new Date();d=addDays(d,7)){const k=keyOf(d),n=live().filter(s=>weekKey(s.date)===k).length;if(n>=g.per)st++;else if(keyOf(d)!==weekKey(keyOf(new Date())))st=0;bestSt=Math.max(bestSt,st);}return {v:bestSt};}
     case "vo2":{const v=vo2Now();return {v:v?v.v:0};}
+    case "cali":return {v:caliLevel(g.skill)};
   }
   return {};
 }
@@ -1695,6 +1721,7 @@ function ltProgress(g){
     case "weight":{const st=g.base,t=g.target,v=c.v;pct=v==null||st===t?0:Math.max(0,Math.min(1,(st-v)/(st-t)));cur=v?`Now ${fmtWt(v)}`:"Log your weight";tgt=fmtWt(t);break;}
     case "habit":pct=Math.min(1,c.v/g.weeks);cur=`${c.v} week${c.v===1?"":"s"} in a row`;tgt=`${g.per}+ workouts a week for ${g.weeks} weeks`;break;
     case "vo2":pct=rel(c.v,g.base||0,g.target);cur=c.v?`Now ${Math.round(c.v)}`:"Not enough data";tgt=`VO2max ${g.target}`;break;
+    case "cali":{const S=CALI[g.skill]||{steps:[]},t=(g.step??S.steps.length-1)+1;pct=rel(c.v,Math.min(g.base||0,t-1),t);const nx=S.steps[c.v];cur=c.v?`Rung ${c.v} of ${S.steps.length}${nx&&c.v<t?`, next: ${caliLabel(nx)}`:""}`:`Start with ${S.steps[0]?caliLabel(S.steps[0]):"rung 1"}`;tgt=S.steps[t-1]?caliLabel(S.steps[t-1]):S.name;break;}
   }
   const done=!!g.done||pct>=1;
   const t0=parseDate(g.start).getTime(),t1=parseDate(g.date).getTime(),now=Date.now();
@@ -1703,7 +1730,7 @@ function ltProgress(g){
   const status=done?"done":daysLeft<0?"overdue":pct>=tpct-0.12?"ontrack":"behind";
   return {pct:done?1:pct,cur,tgt,tpct,daysLeft,status};
 }
-function ltBase(g){const c=ltCurrent(g);if(g.kind==="race")return c.pred?Math.round(c.pred):null;if(g.kind==="weight")return c.v;if(g.kind==="grade")return c.v;return c.v||0;}
+function ltBase(g){const c=ltCurrent(g);if(g.kind==="cali")return c.v||0;if(g.kind==="race")return c.pred?Math.round(c.pred):null;if(g.kind==="weight")return c.v;if(g.kind==="grade")return c.v;return c.v||0;}
 function checkLongGoals(){
   if(viewer)return;
   const newly=[];
@@ -8460,6 +8487,7 @@ function ltTitle(g){
     case "weight":return `Reach ${fmtWt(g.target)}`;
     case "habit":return `${g.per}× a week for ${g.weeks} weeks`;
     case "vo2":return `VO2max ${g.target}`;
+    case "cali":{const S=CALI[g.skill];if(!S)return "Calisthenics skill";const st=S.steps[g.step??S.steps.length-1];return (g.step??S.steps.length-1)===S.steps.length-1?S.name:`${S.name}: ${caliLabel(st)}`;}
   }
   return "Goal";
 }
@@ -8477,6 +8505,7 @@ function openWizard(mode){
     if(k==="weight")return {...base,target:""};
     if(k==="habit")return {...base,per:Math.max(2,lt.days||3),weeks:12,by:"auto"};
     if(k==="vo2"){const v=vo2Now();return {...base,target:v?Math.round(v.v)+3:45};}
+    if(k==="cali"){const sk=caliLevel("pullup")>=5?(caliLevel("wpull")>=4?"oap":"wpull"):"pullup";return {...base,skill:sk,step:CALI[sk].steps.length-1,by:"6m",date:keyOf(addDays(new Date(),182))};}
     return base;};
   const byOpts=[["1m","1 month",30],["3m","3 months",91],["6m","6 months",182],["1y","1 year",365],["custom","Pick a date",0]];
   const heads={first:["Welcome!","Let's set up your goals so the app can coach you. What do you want to work toward?"],next:["What's next?","You crushed a goal. Pick your next challenge."],checkin:["Goal check-in","It's been a while, so here's how your goals are going. Keep, drop, or add new ones."],add:["Add a goal","What do you want to work toward?"],profile:["Training profile",""]};
@@ -8504,6 +8533,9 @@ function openWizard(mode){
         if(k==="weight"){const w=weights();const cur=w.length?w[w.length-1].kg:bio().weight;h+=`<label>Target weight (${wU()})</label><input data-i="${k}:target" type="number" inputmode="decimal" value="${d.target!==""?round(toDispWt(d.target),1):""}">${cur?`<p class="hint">Currently ${fmtWt(cur)}. A safe pace is about 0.5% of body weight per week.</p>`:`<p class="hint">Log your weight in Coach, Stats so progress can be tracked.</p>`}`;}
         if(k==="habit")h+=`<label>Workouts per week</label><div class="seg" data-f="${k}:per">${[2,3,4,5,6].map(v=>`<button data-v="${v}" aria-pressed="${d.per==v}">${v}</button>`).join("")}</div><label>For how many weeks in a row</label><div class="seg" data-f="${k}:weeks">${[4,8,12,26].map(v=>`<button data-v="${v}" aria-pressed="${d.weeks==v}">${v}</button>`).join("")}</div>`;
         if(k==="vo2")h+=`<label>Target VO2max</label><input data-i="${k}:target" type="number" inputmode="numeric" value="${d.target}">`;
+        if(k==="cali"){const S=CALI[d.skill],lv=caliLevel(d.skill);h+=`<label>Skill</label><div class="tchips" style="--c:var(--xp)">${Object.entries(CALI).map(([v,x])=>`<button class="tchip" data-csk="${v}" aria-pressed="${d.skill===v}">${x.name}</button>`).join("")}</div>
+          <label>Aim for</label><div class="tlist">${S.steps.map((st,i)=>`<button type="button" class="trow" data-cst="${i}" style="width:100%;text-align:left;${i===d.step?"box-shadow:inset 0 0 0 2px var(--xp);border-radius:12px":""}"><span class="mdot" style="background:${i<lv?"var(--ride)":"var(--chip)"};color:${i<lv?"#111":"var(--muted)"}">${i<lv?"✓":i+1}</span><div class="tx"><b>${esc(caliLabel(st))}</b><span>${i<lv?"Already done":i===d.step?"Target":""}</span></div></button>`).join("")}</div>
+          <p class="hint">${lv?`You're on rung ${lv+1} of ${S.steps.length}, from what you've logged.`:"Each rung is something you log in a lift workout. Ticks come from your logged sets."}</p>`;}
         if(k!=="habit")h+=`<label>By when?</label><div class="seg" data-f="${k}:by">${byOpts.map(([v,n])=>`<button data-v="${v}" aria-pressed="${d.by===v}">${n}</button>`).join("")}</div>${d.by==="custom"?`<input data-i="${k}:date" type="date" style="margin-top:8px" value="${d.date}">`:`<p class="hint">Target date: ${fmtDate(d.date)}</p>`}`;
         h+=`</div>`;
       }
@@ -8539,6 +8571,8 @@ function openWizard(mode){
       if(f==="by"){const o=byOpts.find(x=>x[0]===d.by);if(o&&o[2])d.date=keyOf(addDays(new Date(),o[2]));}
       if(f==="gs"){d.g=Math.min(d.g,gradeList(d.gs,d.placeId).length-1);}
       draw();}));
+    q("[data-csk]").forEach(b=>b.onclick=()=>{readInputs();const d=st.d.cali;d.skill=b.dataset.csk;d.step=CALI[d.skill].steps.length-1;draw();});
+    q("[data-cst]").forEach(b=>b.onclick=()=>{readInputs();st.d.cali.step=+b.dataset.cst;draw();});
     q("[data-gg]").forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.gg.split(":");st.d[k].g=+i;q(`[data-gg^="${k}:"]`).forEach(z=>z.setAttribute("aria-pressed",z===b));});
     q("select[data-i]").forEach(sl=>sl.onchange=()=>{readInputs();draw();});
     q("[data-p]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{const f=el.dataset.p;st.prof[f]=f==="level"||f==="climate"?b.dataset.v:+b.dataset.v;el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));}));
@@ -8553,6 +8587,7 @@ function openWizard(mode){
           if(["lift","ftp","weight","vo2","ride"].includes(k)&&!(+d.target>0)){$("wz-err").textContent=`Add a target for "${LT_KINDS[k].name}".`;return;}
           if(k==="lift"&&!d.ex.trim()){$("wz-err").textContent="Name the exercise for your lifting goal.";return;}
           if(d.by==="custom"&&(!d.date||d.date<=keyOf(new Date()))){$("wz-err").textContent="Pick a target date in the future.";return;}
+          if(k==="cali"&&caliLevel(d.skill)>d.step){$("wz-err").textContent=`You've already done that rung of "${CALI[d.skill].name}". Pick a higher one.`;return;}
           if(["lift","ftp","ride","grade","vo2"].includes(k)){const tg={kind:k,start:keyOf(new Date()),date:d.date,target:+d.target,ex:d.ex,gs:d.gs,placeId:d.placeId,g:d.g};tg.base=ltBase(tg);if(ltProgress(tg).pct>=1){$("wz-err").textContent=`You've already reached the "${LT_KINDS[k].name}" target. Aim a bit higher!`;return;}}
         }
         st.step=2;draw();return;}
@@ -8568,6 +8603,7 @@ function openWizard(mode){
         if(["ftp","ride","weight","vo2"].includes(k))g.target=+d.target;
         if(k==="summit"){g.name=d.name.trim();g.placeId=d.placeId;g.elev=d.elev?+d.elev:null;}
         if(k==="habit"){g.per=d.per;g.weeks=d.weeks;}
+        if(k==="cali"){g.skill=d.skill;g.step=d.step;}
         g.base=ltBase(g);lt.goals.push(g);}
       Object.assign(lt,st.prof,{onboarded:true,lastCheck:Date.now()});
       settings.updatedAt=Date.now();invalidate();saveLocal();pushSettings();closeSheet();view="insights";coachTab="goals";render();toast(st.sel.size?"Goals saved":"Saved");
@@ -8591,6 +8627,7 @@ function openLongGoal(g){
     ${goalBars(g,pr)}
     <div class="dstats"><div class="n"><b>${Math.round(pr.pct*100)}%</b><span>Progress</span></div><div class="n"><b>${pr.status==="done"?"Done":pr.daysLeft<0?"Past":pr.daysLeft}</b><span>${pr.status==="done"?fmtDate(g.done||keyOf(new Date()),{month:"short",day:"numeric"}):pr.daysLeft<0?"Target date":"Days left"}</span></div><div class="n"><b>${fmtDate(g.date,{month:"short",day:"numeric"})}</b><span>Target date</span></div></div>
     <p class="hint">${esc(pr.cur)}. Target: ${esc(pr.tgt)}.</p>
+    ${g.kind==="cali"?caliLadder(g):""}
     ${g.done?"":`<label for="lg-date">Change target date</label><input id="lg-date" type="date" value="${g.date}">`}
     <div class="row">${g.done?"":`<button class="btn" id="lg-done">Mark achieved</button>`}<button class="btn danger" id="lg-del">Remove</button></div>
     <div class="row" style="margin-top:10px"><button class="btn primary" id="lg-close">${g.done?"Close":"Save and close"}</button></div>`);
@@ -8650,7 +8687,7 @@ const GOATA_FLOW=[
   {ex:"Hip cornering",reps:8,sets:2,note:"Shift into one hip and turn the pelvis around it (the hip 'corners') while the rib cage stays quiet. 8 each side."},
   {ex:"GOATA walk",t:180,sets:1,note:"Walk with feet turned out a little (about 22 degrees), pushing off the big toe, arms swinging forward and across the body."}];
 /* moves done for time, not reps: [seconds, cue] */
-const HOLD_SECS=[[/copenhagen/i,20,"Top leg on a bench, bottom leg tucked or hanging, hips high and straight. 20 seconds per side."],[/dead hang|towel hang/i,20,"Hang on open hands with shoulders engaged."],[/lock-off/i,10,"Hold at the top, then at 90 degrees, then 120 degrees, each for the time."],[/front lever/i,10,"Tuck tight, push the bar down, keep your hips level with your shoulders."],
+const HOLD_SECS=[[/handstand hold|freestanding handstand/i,20,"Stack wrists, shoulders and hips; push the floor away. Come down before form breaks."],[/v-sit|l-sit/i,10,"Hands pressed down, shoulders depressed, legs locked."],[/copenhagen/i,20,"Top leg on a bench, bottom leg tucked or hanging, hips high and straight. 20 seconds per side."],[/dead hang|towel hang/i,20,"Hang on open hands with shoulders engaged."],[/lock-off/i,10,"Hold at the top, then at 90 degrees, then 120 degrees, each for the time."],[/front lever/i,10,"Tuck tight, push the bar down, keep your hips level with your shoulders."],
   [/suitcase carry/i,30,"Walk tall, don't lean toward the weight. 30 seconds per side."],[/plate pinch|pinch block/i,20,"Squeeze with thumb and fingers, don't let it touch your body."],[/rice bucket/i,60,"Dig, open and close, and twist your hands in the bucket."],[/hollow hold|plank/i,30,"Lower back pressed down the whole time."],[/farmer/i,40,"Walk tall, about 40 seconds per carry."]];
 const holdOf=n=>HOLD_SECS.find(([re])=>re.test(n||""));
 const BANNED={Knees:/lunge|split squat|step-up|jump|back squat|wall sit/i,Shoulders:/overhead|pike|dip|wall walk|upright/i,"Lower back":/deadlift|barbell row|good morning|superman|back squat/i,Elbows:/skull|close-grip|dip|diamond/i,Ankles:/lunge|jump|step-up|calf raise/i};
@@ -8726,6 +8763,10 @@ function genLift(o){
   if(runDay)items.forEach((it,i)=>{if(i<2&&!it.hold){it.sets=Math.min(it.sets,4);it.rest=Math.min(it.rest,120);}if(it.hold||/calf|tibialis|arch|band walk|airplane|dead bug|bird dog|side plank|pallof|carry/i.test(it.ex))it.sets=Math.min(it.sets,3);});
   const plyo=runDay&&o.effort!=="easy"&&o.feel!=="sore"&&o.feel!=="tired"&&!caut.some(c=>c==="Knees"||c==="Ankles");
   if(runDay&&!plyo&&caut.some(c=>c==="Knees"||c==="Ankles"))why.push("No hops or bounds today because of your knees or ankles.");
+  {const cg=longGoals().find(x=>!x.done&&x.kind==="cali"),S=cg&&CALI[cg.skill],lv=S?caliLevel(cg.skill):0,nx=S&&S.steps[lv];
+    if(nx&&lv<=(cg.step??99)&&(climbDay||tg==="any"||S.mus.some(m=>sp.m.includes(m)))&&!(caut.some(c=>BANNED[c]&&BANNED[c].test(nx.ex)))){
+      const bw=caliBW(),dupI=items.findIndex(it=>it.ex.toLowerCase()===nx.ex.toLowerCase());if(dupI>=0)items.splice(dupI,1);items.unshift({ex:nx.ex,sets:4,reps:nx.secs||Math.max(nx.reps,1),...(nx.secs?{hold:true}:{}),w:nx.add?Math.round(nx.add*bw*2)/2:null,rest:150,mus:[...S.mus],note:`Skill goal, rung ${lv+1}: ${caliLabel(nx)}. Fresh, first in the session; stop each set with good form.${nx.note?" "+nx.note+".":""}`});
+      why.push(`First up: the next rung of your ${S.name.toLowerCase()} goal.`);}}
   if(o.feel==="tired"||o.feel==="sore")why.push("One less set per exercise to match how you feel.");
   const est=Math.round(8+items.reduce((a,it)=>a+it.sets*(40+it.rest),0)/60+5);
   return {type:"lift",title:sp.n+({strength:", strength",muscle:", muscle building",endurance:", muscular endurance",power:", power"}[focus]),why,rpe,est,
@@ -10582,6 +10623,12 @@ const EXLIB=[
  ["Lock-off holds","Back",["Back","Biceps"],"bw"],["Typewriter pull-ups","Back",["Back","Biceps"],"bw"],["Scapular pull-ups","Back",["Back","Shoulders"],"bw"],["Offset pull-ups","Back",["Back","Biceps"],"bw"],
  ["External rotation","Shoulders",["Shoulders"],"cb"],["Dumbbell external rotation","Shoulders",["Shoulders"],"db"],["Front lever tucks","Core",["Core","Back"],"bw"],["Windshield wipers","Core",["Core"],"bw"],
  ["Sled push","Full body",["Full body","Legs"],"mc"],
+ ["Negative pull-ups","Back",["Back","Biceps"],"bw"],["Chest-to-bar pull-ups","Back",["Back","Biceps"],"bw"],["Archer pull-ups","Back",["Back","Biceps"],"bw"],["One-arm negatives","Back",["Back","Biceps"],"bw"],["Assisted one-arm pull-ups","Back",["Back","Biceps"],"bw"],["One-arm pull-up","Back",["Back","Biceps"],"bw"],
+ ["Straight bar dips","Triceps",["Triceps","Chest"],"bw"],["Negative muscle-ups","Full body",["Back","Triceps","Chest"],"bw"],["Muscle-ups","Full body",["Back","Triceps","Chest"],"bw"],
+ ["Elevated pike push-ups","Shoulders",["Shoulders","Triceps"],"bw"],["Wall handstand hold","Shoulders",["Shoulders","Core"],"bw"],["Wall handstand push-up negatives","Shoulders",["Shoulders","Triceps"],"bw"],["Wall handstand push-ups","Shoulders",["Shoulders","Triceps"],"bw"],["Freestanding handstand","Shoulders",["Shoulders","Core"],"bw"],
+ ["Tuck front lever","Core",["Core","Back"],"bw"],["Advanced tuck front lever","Core",["Core","Back"],"bw"],["One-leg front lever","Core",["Core","Back"],"bw"],["Straddle front lever","Core",["Core","Back"],"bw"],["Front lever","Core",["Core","Back"],"bw"],
+ ["Tuck L-sit","Core",["Core","Triceps"],"bw"],["One-leg L-sit","Core",["Core","Triceps"],"bw"],["V-sit","Core",["Core","Triceps"],"bw"],
+ ["Box pistol squats","Legs",["Legs","Glutes"],"bw"],["Assisted pistol squats","Legs",["Legs","Glutes"],"bw"],["Archer push-ups","Chest",["Chest","Triceps"],"bw"],["Incline one-arm push-ups","Chest",["Chest","Triceps","Core"],"bw"],["One-arm push-up","Chest",["Chest","Triceps","Core"],"bw"],
  ["Rear-foot elevated split squat","Running",["Legs","Glutes"],"db"],["Eccentric step-downs","Running",["Legs","Glutes"],"bw"],["Trap bar deadlift","Running",["Glutes","Legs","Back"],"bb"],["Barbell step-ups","Running",["Legs","Glutes"],"bb"],
  ["Bent-knee calf raise","Running",["Calves"],"db"],["Tibialis raise","Running",["Calves"],"bw"],["Copenhagen plank","Running",["Legs","Core"],"bw"],["Lateral band walk","Running",["Glutes"],"bw"],["Clamshell","Running",["Glutes"],"bw"],
  ["Hip airplane","Running",["Glutes","Core"],"bw"],["Bird dog","Running",["Core","Back"],"bw"],["Single-leg glute bridge march","Running",["Glutes","Core"],"bw"],["Short-foot arch lift","Running",["Calves"],"bw"],
