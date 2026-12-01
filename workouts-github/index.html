@@ -1142,6 +1142,14 @@ button.trow:not(.sendrow)::after{content:"";flex:none;width:7px;height:7px;borde
 #sopts:not([data-style="classic"]) .oc{display:none}
 
 .typepick button[data-type="pickle"][aria-pressed=true],.typepick button[data-type="stair"][aria-pressed=true]{color:#141414}
+
+/* polish pass (make-interfaces-feel-better, MIT, Jakub Krehel): press feedback never below .95, balanced headings,
+   no orphans in hints, steady digits on changing numbers */
+.cdot:active,.tbtns button:active,.tmr-pp:active,.iconbtn:active,.tmr-ib:active,.stepper button:active{transform:scale(.96)}
+nav .plus:active{transform:translateY(-6px) scale(.95)}
+h1,h2,h3,h4,.celeb h3{text-wrap:balance}
+p,.sub,.hint,.xpinfo,.rivl{text-wrap:pretty}
+.lgx,.tot b,.nums b,.lgstats b,.xpinfo,.rivn b,.drop-r b,.lgr{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
