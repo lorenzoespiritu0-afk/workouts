@@ -1306,7 +1306,7 @@ const TERRAIN_SLOW={flat:1,rolling:1.06,hilly:1.16,steep:1.32};
 const runPlaces=()=>places().filter(p=>!["climbgym","gym","pool","court"].includes(p.kind));
 const CLIMB_KINDS=["climbgym","crag","other"];
 // which kinds of place make sense for each activity ("other" places always show)
-const PLACE_FOR={climb:["climbgym","crag"],hang:["climbgym","gym","home"],lift:["gym","climbgym","home"],run:["track","park","trail","road","mountain","gym"],walk:["park","trail","road","track","mountain","gym"],hike:["mountain","trail","park","crag"],ride:["road","trail","park","mountain","gym","home"],pickle:["court"],stair:["gym","home","park"]};
+const PLACE_FOR={climb:["climbgym","crag"],hang:["climbgym","gym","home"],lift:["gym","climbgym","home"],run:["track","park","trail","road","mountain","gym","home"],walk:["park","trail","road","track","mountain","gym"],hike:["mountain","trail","park","crag"],ride:["road","trail","park","mountain","gym","home"],pickle:["court"],stair:["gym","home","park"]};
 const placeFits=(p,type)=>!p||p.kind==="other"||!PLACE_FOR[type]||PLACE_FOR[type].includes(p.kind);
 const placesFor=(type,keep)=>places().filter(p=>placeFits(p,type)||(keep&&p.id===keep));
 // logos of the gyms in Metro Manila, matched by place name (your own uploaded logo wins)
@@ -1378,8 +1378,8 @@ const gradeLabel=p=>p?p.gl:"—";
 
 /* ================= lifting ================= */
 const MUSCLES=["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Legs","Glutes","Core","Calves","Full body"];
-const MUSCLE_HINTS=[[/wrist|forearm|grip|gripper|pinch|dead hang|towel hang|rice bucket|extensor|pronation|supination|reverse curl|reverse barbell curl|wrist roller/i,["Forearms"]],[/lock-?off|typewriter|scapular pull/i,["Back","Biceps"]],[/front lever/i,["Core","Back"]],[/external rotation/i,["Shoulders"]],[/bench|chest|fly|flye|push.?up|dip|pec/i,["Chest","Triceps"]],[/squat|leg press|lunge|split|step.?up|leg ext|hack/i,["Legs","Glutes"]],[/deadlift|rdl|romanian|good morning|hip thrust|glute/i,["Glutes","Legs","Back"]],[/row|pull.?up|chin|lat|pulldown|shrug/i,["Back","Biceps"]],[/overhead|ohp|shoulder|military|lateral|raise|arnold|face pull/i,["Shoulders"]],[/curl/i,["Biceps"]],[/tricep|skull|pushdown|extension|close.?grip/i,["Triceps"]],[/plank|crunch|ab|core|sit.?up|leg raise|russian|pallof/i,["Core"]],[/calf|calves/i,["Calves"]],[/clean|snatch|thruster|burpee|kettlebell swing|swing/i,["Full body"]],[/hamstring|leg curl/i,["Legs"]]];
-function guessMuscles(name){for(const [re,m] of MUSCLE_HINTS)if(re.test(name||""))return [...m];return [];}
+const MUSCLE_HINTS=[[/calf|calves|soleus|tibialis|pogo|ankle/i,["Calves"]],[/copenhagen|band walk|clamshell|monster walk|hip airplane|cornering|rocker|bow hip/i,["Glutes","Legs"]],[/wrist|forearm|grip|gripper|pinch|dead hang|towel hang|rice bucket|extensor|pronation|supination|reverse curl|reverse barbell curl|wrist roller/i,["Forearms"]],[/lock-?off|typewriter|scapular pull/i,["Back","Biceps"]],[/front lever/i,["Core","Back"]],[/external rotation/i,["Shoulders"]],[/bench|chest|fly|flye|push.?up|dip|pec/i,["Chest","Triceps"]],[/squat|leg press|lunge|split|step.?up|leg ext|hack/i,["Legs","Glutes"]],[/deadlift|rdl|romanian|good morning|hip thrust|glute/i,["Glutes","Legs","Back"]],[/row|pull.?up|chin|lat|pulldown|shrug/i,["Back","Biceps"]],[/overhead|ohp|shoulder|military|lateral|raise|arnold|face pull/i,["Shoulders"]],[/curl/i,["Biceps"]],[/tricep|skull|pushdown|extension|close.?grip/i,["Triceps"]],[/plank|crunch|ab|core|sit.?up|leg raise|russian|pallof/i,["Core"]],[/calf|calves/i,["Calves"]],[/clean|snatch|thruster|burpee|kettlebell swing|swing/i,["Full body"]],[/hamstring|leg curl/i,["Legs"]]];
+function guessMuscles(name){try{const L=exByName(name);if(L)return [...L.mus];}catch(e){}for(const [re,m] of MUSCLE_HINTS)if(re.test(name||""))return [...m];return [];}
 const wsLabel=e=>{if(hasWs(e)&&new Set(e.ws.slice(0,e.sets||e.ws.length).map(x=>x??null)).size>1){const l=e.ws.slice(0,e.sets||e.ws.length).map(x=>x!=null?round(toDispWt(x),1).toLocaleString():"–").join(" / ")+" "+wU();return isBW(e)?"BW + "+l:l;}return isBW(e)||e.w===0?(e.w>0?"BW + "+fmtWt(e.w):"Body&shy;weight"):e.w!=null?fmtWt(e.w):"–";};
 const hasWs=e=>!!(e&&Array.isArray(e.ws)&&e.ws.length);
 const setW=(e,i)=>hasWs(e)&&e.ws[i]!=null?e.ws[i]:e.w;
@@ -2911,7 +2911,7 @@ function renderLog(){
     if(m!==month){html+=pfPlaced||!pfHTML?`<h2 class="month">${m}</h2>`:`<div class="mrow"><h2 class="month">${m}</h2>${pfHTML}</div>`;pfPlaced=true;month=m;}
     const rt=s.track&&s.track.length>1;
     html+=`<button class="card feed" style="--c:${col(s.type)}" data-open="${s.id}">
-      <div class="fh"><i class="tico${logoOf(placeOf(s))?" haslogo":""}">${placeLogo(placeOf(s))||icon(s.type)}</i><div class="fm"><b>${esc(titleOf(s))}</b><span>${fmtDate(s.date,{weekday:"short",month:"short",day:"numeric"})}${s.time?" · "+fmtTime(s.time):""}${placeName(s)?" · "+esc(placeName(s)):""}</span></div></div>
+      <div class="fh"><i class="tico${logoOf(placeOf(s))?" haslogo":""}">${placeLogo(placeOf(s))||icon(s.type)}</i><div class="fm"><b>${esc(titleOf(s))}</b><span>${fmtDate(s.date,{weekday:"short",month:"short",day:"numeric"})}${s.time?" · "+fmtTime(s.time):""}${placeName(s)?" · "+esc(placeName(s)):s.tread?" · Treadmill":""}</span></div></div>
       <div class="nums">${cardNums(s).slice(0,3).map(([l,v])=>`<div class="n"><span>${l}</span><b>${esc(v)}</b></div>`).join("")}</div>
       ${rt?`<div class="fmap">${routeSVG(s.track,{w:600,h:220,pad:26,sw:5})}</div>`:""}
       ${medalSummary(c.by[s.id])}</button>`;
@@ -4304,8 +4304,11 @@ function openForm(existing,preset){
         <p class="hint" id="wkghint">${bio().weight?"":"Add your weight in Settings to see watts per kilogram."}</p>`;
     }
     if(!noRoute){
+      if(d.type==="run"&&!(d.track&&d.track.length>1))body+=`<label>Where</label><div class="seg" id="f-tread">${[["0","Outdoors"],["1","Treadmill"]].map(([k,t])=>`<button type="button" data-tread="${k}" aria-pressed="${!!d.tread===(k==="1")}">${t}</button>`).join("")}</div>`;
+      const tm=d.type==="run"&&d.tread;
       body+=`<div class="grid2" style="margin-top:14px"><div><label for="f-dist">Distance (${dU()})</label><input id="f-dist" type="number" inputmode="decimal" step="any" min="0" placeholder="0.00" value="${d.dist!=null?round(toDispDist(d.dist),2):""}"></div>
-      <div><label for="f-elev">Elevation gain (${elevU()})</label><input id="f-elev" type="number" inputmode="decimal" step="any" min="0" placeholder="Optional" value="${d.elev!=null?Math.round(toDispElev(d.elev)):""}"></div></div>
+      ${tm?`<div><label for="f-elev">Incline (%)</label><input id="f-elev" type="number" inputmode="decimal" step="any" min="0" max="40" placeholder="1" value="${d.incl!=null?d.incl:""}"></div>`:`<div><label for="f-elev">Elevation gain (${elevU()})</label><input id="f-elev" type="number" inputmode="decimal" step="any" min="0" placeholder="Optional" value="${d.elev!=null?Math.round(toDispElev(d.elev)):""}"></div>`}</div>
+      ${tm?`<p class="hint">Use the distance the treadmill shows. 1% incline is roughly like running outdoors; climb from incline counts as elevation gain.</p>`:""}
       <p class="hint" id="pacehint"></p>`;
       if(d.type==="hike"){
         body+=`<div class="grid2"><div><label for="f-eloss">Elevation loss (${elevU()})</label><input id="f-eloss" type="number" inputmode="decimal" min="0" placeholder="Optional" value="${d.eloss!=null?Math.round(toDispElev(d.eloss)):""}"></div>
@@ -4377,7 +4380,8 @@ function openForm(existing,preset){
     if($("f-gp")){d.games=num($("f-gp").value);d.won=num($("f-gw").value);if(!d.fmt)d.fmt="doubles";}
     if($("f-pw")){d.pw=num($("f-pw").value);d.np=num($("f-np").value);d.p20=num($("f-p20").value);d.pmax=num($("f-pmax").value);}
     document.querySelectorAll(".pname").forEach(i=>{const p=d.probs[+i.dataset.i];if(p)p.name=i.value.trim();});
-    if($("f-dist")){const x=num($("f-dist").value);d.dist=x!=null&&x>0?fromDispDist(x):null;const el=num($("f-elev").value);d.elev=el!=null?fromDispElev(el):null;}
+    if($("f-dist")){const x=num($("f-dist").value);d.dist=x!=null&&x>0?fromDispDist(x):null;const el=num($("f-elev").value);
+      if(d.type==="run"&&d.tread){d.incl=el!=null&&el>=0?Math.min(40,el):null;d.elev=d.incl&&d.dist?Math.round(d.dist*1000*d.incl/100):null;}else d.elev=el!=null?fromDispElev(el):null;}
     const effs=document.querySelectorAll(".eff");
     if(effs.length){d.efforts={};effs.forEach(i=>{const t=parseClock(i.value);if(t>0)d.efforts[i.dataset.d]=Math.round(t);});}
     if($("f-eloss")){const x=num($("f-eloss").value);d.eloss=x!=null?fromDispElev(x):null;const m=num($("f-maxele").value);d.maxEle=m!=null?fromDispElev(m):d.track?d.maxEle:null;d.rests=num($("f-rests").value);const rm=num($("f-restm").value);d.restSec=rm!=null?rm*60:null;const pk=num($("f-pack").value);d.pack=pk?fromDispWt(pk):null;}
@@ -4414,6 +4418,7 @@ function openForm(existing,preset){
     };
     $("sheet").querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{read();d.fmt=b.dataset.pf;draw();});
     $("sheet").querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{read();d.smode=b.dataset.sm;draw();});
+    $("sheet").querySelectorAll("[data-tread]").forEach(b=>b.onclick=()=>{read();const on=b.dataset.tread==="1";if(on===!!d.tread)return;if(on){d.tread=true;d.elev=null;}else{delete d.tread;delete d.incl;d.elev=null;}haptic("light");draw();});
     if($("stest")){const upd=()=>{const g=id=>$(id)?num($(id).value):null,sd=g("f-sd"),dur=(g("f-h")||0)*3600+(g("f-m")||0)*60+(g("f-s")||0),fl=g("f-fl");
       const e=fl?{floors:fl}:stairEstimate({steps:g("f-steps"),sdist:sd?fromDispDist(sd):null,lvl:g("f-lvl"),dur});
       $("stest").textContent=e.floors?`${fl?"":"≈ "}${Math.round(e.floors)} floors, about ${fmtElev(e.floors*STAIR_FLOOR_M)} climbed${e.from?`, estimated from ${e.from}`:""}${g("f-lvl")?`. Level ${g("f-lvl")} is about ${stairSpm(g("f-lvl"))} steps a minute.`:"."}`:"";};
@@ -8521,8 +8526,30 @@ const CLIMB_LIB={
   Shoulders:{gym:["Face pull","External rotation","Scapular pull-ups"],db:["Dumbbell external rotation","Y-T-W raises","Scapular pull-ups"],bw:["Scapular pull-ups","Y-T-W raises"]},
   Forearms:{gym:["Reverse wrist curl","Finger extensor band","Wrist curl"],db:["Dumbbell reverse wrist curl","Finger extensor band","Pronation and supination"],bw:["Finger extensor band","Rice bucket","Dead hang"]}
 };
+/* running strength: single-leg strength, posterior chain, calves and soleus, shins, hip stability, anti-rotation core */
+const RUN_LIB={
+  Legs:{gym:["Rear-foot elevated split squat","Barbell step-ups","Eccentric step-downs","Barbell back squat"],db:["Rear-foot elevated split squat","Dumbbell step-ups","Eccentric step-downs","Reverse lunges"],bw:["Rear-foot elevated split squat","Eccentric step-downs","Pistol squats"]},
+  Glutes:{gym:["Trap bar deadlift","Single-leg Romanian deadlift","Hip thrust","Copenhagen plank"],db:["Single-leg Romanian deadlift","Single-leg hip thrust","Copenhagen plank","Lateral band walk"],bw:["Single-leg Romanian deadlift","Copenhagen plank","Hip airplane","Lateral band walk"]},
+  Calves:{gym:["Bent-knee calf raise","Single-leg calf raise","Tibialis raise"],db:["Single-leg dumbbell calf raise","Bent-knee calf raise","Tibialis raise"],bw:["Single-leg calf raise","Tibialis raise","Short-foot arch lift"]},
+  Core:{gym:["Pallof press","Dead bug","Side plank"],db:["Suitcase carry","Dead bug","Side plank"],bw:["Dead bug","Side plank","Bird dog"]}
+};
+const RUN_CUES={"Rear-foot elevated split squat":"Back foot on a bench, front shin fairly upright. Each leg.","Eccentric step-downs":"Off a step, lower for 3 seconds, heel just taps the floor. Knee tracks over the middle toes. Each leg.",
+  "Bent-knee calf raise":"Knees bent about 30 degrees: this hits the soleus, the calf muscle that takes the most load when you run. Slow down.","Tibialis raise":"Back against a wall, heels out in front, lift your toes up hard. Builds the shins against shin splints.",
+  "Single-leg calf raise":"Full range, 2 up, 3 down. Each leg.","Single-leg dumbbell calf raise":"Full range, 2 up, 3 down. Each leg.","Single-leg Romanian deadlift":"Hips square, reach the free leg back. Each leg.","Hip airplane":"Stand on one leg, hinge, then open and close your hips slowly. Each leg.",
+  "Lateral band walk":"Band around the knees or ankles, small steps, stay low. Steps each way.","Short-foot arch lift":"Pull the ball of your foot toward your heel to lift the arch, toes stay relaxed. Each foot.","Trap bar deadlift":"Heavy and crisp. Stop well before form breaks."};
+/* GOATA (Eric Dalton's movement method): ground-based groundwork first, then standing pivot and hip-cornering work.
+   Cues follow GOATA's published progression; done for time like the original program. */
+const GOATA_FLOW=[
+  {ex:"Child rockers",t:90,sets:2,note:"Kneel, sit back toward your heels, then rock forward onto your hands. Keep your back long and let your hips do the moving."},
+  {ex:"Toe-tuck child rockers",t:60,sets:2,note:"Same rocking with your toes tucked under, loading the feet and big toes."},
+  {ex:"Bow hip stretch",t:60,sets:2,note:"Half-kneeling, back knee down. Sink the hips and stay tall so the front of the back hip opens. 30 seconds each side."},
+  {ex:"Half-kneeling lunge rocks",t:60,sets:2,note:"From half-kneeling, rock forward and back over the front foot, lifting the back knee as you get stronger. Each side."},
+  {ex:"Ankle gyros",t:60,sets:1,note:"Weight on one foot, circle the knee over the ankle slowly in both directions. Keep the arch up. Each foot."},
+  {ex:"Pivot point lunge",reps:8,sets:2,note:"Step into a lunge and pivot on the ball of the front foot, turning the hips over it. 8 each side."},
+  {ex:"Hip cornering",reps:8,sets:2,note:"Shift into one hip and turn the pelvis around it (the hip 'corners') while the rib cage stays quiet. 8 each side."},
+  {ex:"GOATA walk",t:180,sets:1,note:"Walk with feet turned out a little (about 22 degrees), pushing off the big toe, arms swinging forward and across the body."}];
 /* moves done for time, not reps: [seconds, cue] */
-const HOLD_SECS=[[/dead hang|towel hang/i,20,"Hang on open hands with shoulders engaged."],[/lock-off/i,10,"Hold at the top, then at 90 degrees, then 120 degrees, each for the time."],[/front lever/i,10,"Tuck tight, push the bar down, keep your hips level with your shoulders."],
+const HOLD_SECS=[[/copenhagen/i,20,"Top leg on a bench, bottom leg tucked or hanging, hips high and straight. 20 seconds per side."],[/dead hang|towel hang/i,20,"Hang on open hands with shoulders engaged."],[/lock-off/i,10,"Hold at the top, then at 90 degrees, then 120 degrees, each for the time."],[/front lever/i,10,"Tuck tight, push the bar down, keep your hips level with your shoulders."],
   [/suitcase carry/i,30,"Walk tall, don't lean toward the weight. 30 seconds per side."],[/plate pinch|pinch block/i,20,"Squeeze with thumb and fingers, don't let it touch your body."],[/rice bucket/i,60,"Dig, open and close, and twist your hands in the bucket."],[/hollow hold|plank/i,30,"Lower back pressed down the whole time."],[/farmer/i,40,"Walk tall, about 40 seconds per carry."]];
 const holdOf=n=>HOLD_SECS.find(([re])=>re.test(n||""));
 const BANNED={Knees:/lunge|split squat|step-up|jump|back squat|wall sit/i,Shoulders:/overhead|pike|dip|wall walk|upright/i,"Lower back":/deadlift|barbell row|good morning|superman|back squat/i,Elbows:/skull|close-grip|dip|diamond/i,Ankles:/lunge|jump|step-up|calf raise/i};
@@ -8550,8 +8577,17 @@ function genLift(o){
   splits.sort((a,b)=>b.sc-a.sc);
   let sp=splits.length>1&&splits[1].sc>splits[0].sc-8&&o.seed%2?splits[1]:splits[0];
   const tg=Array.isArray(o.target)&&o.target.length?o.target:o.target==="any"?"any":null;
-  const climbDay=Array.isArray(tg)&&tg.includes("Climbing");
+  const climbDay=Array.isArray(tg)&&tg.includes("Climbing"),runDay=!climbDay&&Array.isArray(tg)&&tg.includes("Running");
+  if(Array.isArray(tg)&&tg.includes("GOATA")&&!climbDay&&!runDay){
+    const short=o.mins<25,items=GOATA_FLOW.filter((x,i)=>!short||i<5||i===7).map(x=>({ex:x.ex,sets:o.feel==="sore"?1:x.sets,reps:x.t||x.reps,hold:!!x.t,w:null,rest:15,mus:guessMuscles(x.ex),note:x.note}));
+    const est=Math.round(items.reduce((a,it)=>a+it.sets*((it.hold?it.reps:it.reps*5)+it.rest),0)/60+2);
+    return {type:"lift",title:"GOATA movement",rpe:3,est,why:["GOATA movement: ground-based work to load the feet and open the hips, then standing pivots and hip cornering, the way the GOATA program builds up.","Easy on the body, so it fits before a run or on a rest day."],
+      blocks:[{n:"Groundwork",items:items.filter(x=>x.hold&&x.ex!=="GOATA walk")},{n:"Standing",items:items.filter(x=>!x.hold||x.ex==="GOATA walk")}]};}
   if(tg==="any"){sp=SPLITS.find(x=>x.n==="Full body");why.push("Full body, as you asked: one move for each main muscle group.");}
+  else if(runDay){const extra=tg.filter(t=>t!=="Running").flatMap(t=>t==="Arms"?["Biceps","Triceps"]:[t]);sp={n:"Running strength",m:[...new Set(["Legs","Glutes","Calves","Core",...extra])]};
+    if(o.focus==="auto")focus="strength";
+    why.push("Running strength: heavy single-leg work, the soleus and shins, hip stability and core, so your legs absorb landings better and you hold form late in a run.");
+    const fr=hoursSince(s=>s.type==="run"&&daysAgo(s)<=2&&effortOf(s).v>=7);if(!o.noCoach&&fr!=null&&fr<30)why.push(`Hard run ${agoText(fr)}: keep a couple of reps in reserve today.`);}
   else if(climbDay){const extra=tg.filter(t=>t!=="Climbing").flatMap(t=>t==="Arms"?["Biceps","Triceps"]:[t]);sp={n:"Climbing strength",m:[...new Set(["Back","Core","Chest","Shoulders","Forearms",...extra])]};
     why.push("Climbing strength: pulling and lock-offs, core tension for steep walls, and push, shoulder and wrist-extensor work to balance all the pulling.");
     const fc=hoursSince(s=>(s.type==="climb"||s.type==="hang")&&daysAgo(s)<=2);if(!o.noCoach&&fc!=null&&fc<24)why.push(`You were on the wall or board ${agoText(fc)}, so hangs and grip work are kept light today.`);}
@@ -8565,13 +8601,13 @@ function genLift(o){
   const fresh=sp.m.filter(m=>mh[m]>=48),tired=MUSCLES.filter(m=>m!=="Full body"&&mh[m]<36&&!sp.m.includes(m));
   if(fresh.length)why.push(`${fresh.join(", ")} ${fresh.length===1?"is":"are"} fresh (${agoText(Math.min(...fresh.map(m=>mh[m])))}).`);
   if(tired.length&&!o.noCoach&&tg!=="any"&&!Array.isArray(tg))why.push(`${tired.slice(0,3).join(", ")} still recovering, so ${tired.length===1?"it's":"they're"} left out today.`);
-  const n=Math.max(2,Math.min(7,Math.floor((o.mins-8)/(focus==="strength"?12:9))));
+  const n=Math.max(runDay?4:2,Math.min(7,Math.floor((o.mins-(runDay?14:8))/(focus==="strength"&&!runDay?12:9))));
   const pool=[];let idx=0;
   const ban=x=>caut.some(c=>BANNED[c]&&BANNED[c].test(x));
   if(g){const gm=guessMuscles(g.ex);if(gm.some(m=>sp.m.includes(m))&&!ban(g.ex)&&!exBad(g.ex))pool.push({name:g.ex,m:gm[0]});}
   const norm=x=>x.toLowerCase().replace(/barbell |dumbbell |machine |seated |standing /g,"").replace(/s$/,"").trim();
   const dup=x=>pool.some(p=>{const a=norm(p.name),c=norm(x);return a===c||((a.includes(c)||c.includes(a))&&!/wrist/.test(a+c));});
-  while(pool.length<n&&idx<40){const m=sp.m[idx%sp.m.length],opts=((climbDay?CLIMB_LIB:LIB)[m]||LIB[m]||{})[o.equip]||[];let pick=opts[(Math.floor(idx/sp.m.length)+o.seed)%Math.max(1,opts.length)];if(pick&&ban(pick))pick=SAFE_SWAP[m]&&!ban(SAFE_SWAP[m])?SAFE_SWAP[m]:null;if(pick&&exBad(pick))pick=null;if(pick&&!dup(pick))pool.push({name:pick,m});idx++;}
+  while(pool.length<n&&idx<40){const m=sp.m[idx%sp.m.length],opts=((climbDay?CLIMB_LIB:runDay?RUN_LIB:LIB)[m]||LIB[m]||{})[o.equip]||[];let pick=opts[(Math.floor(idx/sp.m.length)+o.seed)%Math.max(1,opts.length)];if(pick&&ban(pick))pick=SAFE_SWAP[m]&&!ban(SAFE_SWAP[m])?SAFE_SWAP[m]:null;if(pick&&exBad(pick))pick=null;if(pick&&!dup(pick))pool.push({name:pick,m});idx++;}
   const relC=caut.filter(c=>BANNED[c]);
   if(relC.length)why.push(`Skipping moves that load your ${relC.join(", ").toLowerCase()}.`);
   const S={strength:{main:[5,5,180],acc:[3,8,90]},muscle:{main:[4,8,90],acc:[3,12,60]},endurance:{main:[3,15,45],acc:[3,15,45]},power:{main:[5,3,150],acc:[3,6,90]}}[focus];
@@ -8584,13 +8620,19 @@ function genLift(o){
     const hd=holdOf(p.name);if(hd){const fl=!o.noCoach&&climbDay&&/hang|pinch/i.test(p.name)&&(hoursSince(s=>(s.type==="climb"||s.type==="hang")&&daysAgo(s)<=1)||99)<24;return {ex:p.name,sets:fl?Math.max(2,sets-1):sets,reps:hd[1],hold:true,w:null,rest:Math.min(rest,90),mus:guessMuscles(p.name).length?guessMuscles(p.name):[p.m],note:hd[2]};}
     if(/finger extensor/i.test(p.name))return {ex:p.name,sets:3,reps:20,w:null,rest:45,mus:["Forearms"],note:"Open your fingers against the band, slow on the way back."};
     if(/wrist curl|wrist roller|pronation/i.test(p.name))return {ex:p.name,sets,reps:Math.max(12,reps),w:rm?w:null,rest:Math.min(rest,60),mus:["Forearms"],note:"Full range, slow lowering. Light weight is fine."};
+    if(runDay&&RUN_CUES[p.name]){const lt=/calf|tibialis|arch|band walk|airplane/i.test(p.name);return {ex:p.name,sets,reps:lt?Math.max(12,reps):reps,w:lt&&!/calf/i.test(p.name)?null:w,rest:lt?Math.min(rest,60):rest,mus:guessMuscles(p.name).length?guessMuscles(p.name):[p.m],note:RUN_CUES[p.name]};}
     return {ex:p.name,sets,reps,w,rest,mus:guessMuscles(p.name).length?guessMuscles(p.name):[p.m],note};});
+  if(runDay)items.forEach((it,i)=>{if(i<2&&!it.hold){it.sets=Math.min(it.sets,4);it.rest=Math.min(it.rest,120);}if(it.hold||/calf|tibialis|arch|band walk|airplane|dead bug|bird dog|side plank|pallof|carry/i.test(it.ex))it.sets=Math.min(it.sets,3);});
+  const plyo=runDay&&o.effort!=="easy"&&o.feel!=="sore"&&o.feel!=="tired"&&!caut.some(c=>c==="Knees"||c==="Ankles");
+  if(runDay&&!plyo&&caut.some(c=>c==="Knees"||c==="Ankles"))why.push("No hops or bounds today because of your knees or ankles.");
   if(o.feel==="tired"||o.feel==="sore")why.push("One less set per exercise to match how you feel.");
   const est=Math.round(8+items.reduce((a,it)=>a+it.sets*(40+it.rest),0)/60+5);
   return {type:"lift",title:sp.n+({strength:", strength",muscle:", muscle building",endurance:", muscular endurance",power:", power"}[focus]),why,rpe,est,
-    blocks:[{n:"Warm-up",items:[{text:"5 minutes of easy cardio (bike, rower, or brisk walk)"},{text:`Dynamic stretches for ${sp.m.slice(0,3).join(", ").toLowerCase()}`},{text:`2 light ramp-up sets of ${items[0]?items[0].ex:"your first exercise"}`}]},
+    blocks:[{n:"Warm-up",items:[{text:runDay?"5 minutes of easy jogging or a brisk GOATA walk":"5 minutes of easy cardio (bike, rower, or brisk walk)"},{text:runDay?"Ankle gyros, toe-tuck child rockers and half-kneeling lunge rocks, 1 minute each":`Dynamic stretches for ${sp.m.slice(0,3).join(", ").toLowerCase()}`},{text:`2 light ramp-up sets of ${items[0]?items[0].ex:"your first exercise"}`}]},
+      ...(plyo?[{n:"Elastic drills",items:[{ex:"A-skips",sets:2,reps:20,w:null,rest:45,mus:["Legs","Calves"],note:"About 20 metres. Quick, light ground contacts, knee drives up."},{ex:"Pogo hops",sets:3,reps:20,w:null,rest:45,mus:["Calves"],note:"Stiff ankles, bounce off the balls of your feet, barely bend the knees."},
+        o.seed%2?{ex:"Bounding",sets:3,reps:10,w:null,rest:75,mus:["Legs","Glutes","Calves"],note:"Long springy strides, 10 contacts. Full rest: quality over fatigue."}:{ex:"Single-leg hops",sets:2,reps:10,w:null,rest:60,mus:["Calves","Legs"],note:"Hop in place on one leg, quiet landings. Each leg."}]}]:[]),
       {n:"Main work",items},
-      {n:"Cool-down",items:[{text:`5 minutes of stretching: ${sp.m.slice(0,3).join(", ").toLowerCase()}`}]}].concat(o.mins-est>25?[{n:"With the extra time",items:[{text:`About ${Math.round(o.mins-est)} minutes left: easy cardio, mobility, or core. Lifting much past 90 minutes adds fatigue faster than it adds strength.`}]}]:[])};
+      {n:"Cool-down",items:[{text:runDay?"5 minutes: bow hip stretch and child rockers (GOATA), then calves":`5 minutes of stretching: ${sp.m.slice(0,3).join(", ").toLowerCase()}`}]}].concat(o.mins-est>25?[{n:"With the extra time",items:[{text:`About ${Math.round(o.mins-est)} minutes left: easy cardio, mobility, or core. Lifting much past 90 minutes adds fatigue faster than it adds strength.`}]}]:[])};
 }
 function runBase(){
   if(bio().tpace)return bio().tpace/1.07;
@@ -8822,8 +8864,8 @@ function openPlanner(type){
       <label>Terrain</label><div class="seg" data-po="terrain">${Object.entries(TERRAIN).map(([v,[n]])=>`<button data-v="${v}" aria-pressed="${(o.terrain||"flat")===v}">${n}</button>`).join("")}</div>
       <p class="hint" style="margin-top:6px">${esc(TERRAIN[o.terrain||"flat"][1])}.${o.terrain==="steep"||o.terrain==="hilly"?" Targets switch from pace to effort, with walking and downhill cues.":""}</p>`;})():""}
       <p class="hint">${rec.h>0?`Based on your logs, you have about ${Math.round(rec.h)} hours of recovery left from ${esc(titleOf(rec.s))}.`:"Your logs say you're recovered."}</p>
-      ${o.type==="lift"?`<label>Target muscles</label><div class="tchips" id="pl-tg" style="--c:#F5F5F7;--ct:#000">${[["auto","Auto (recent training)"],["any","Any / full body"]].map(([v,n])=>`<button class="tchip" data-tg2="${v}" aria-pressed="${(o.target||"auto")===v}">${n}</button>`).join("")}${[["Chest","Chest"],["Back","Back"],["Shoulders","Shoulders"],["Arms","Arms"],["Forearms","Forearms and grip"],["Legs","Legs"],["Glutes","Glutes"],["Core","Core"],["Climbing","Climbing strength"]].map(([m,n])=>`<button class="tchip" data-tg2="${m}" aria-pressed="${Array.isArray(o.target)&&o.target.includes(m)}">${n}</button>`).join("")}</div>
-      <p class="hint" style="margin-top:6px">${Array.isArray(o.target)&&o.target.includes("Climbing")?"Pulling, lock-offs, core tension and the antagonist work that keeps climbers' shoulders and elbows healthy.":Array.isArray(o.target)&&o.target.length?`Session built around ${o.target.join(", ").toLowerCase()}.`:o.target==="any"?"A full-body session.":"Picks whatever has had the most rest since your recent lifts, climbs, and runs."}</p>
+      ${o.type==="lift"?`<label>Target muscles</label><div class="tchips" id="pl-tg" style="--c:#F5F5F7;--ct:#000">${[["auto","Auto (recent training)"],["any","Any / full body"]].map(([v,n])=>`<button class="tchip" data-tg2="${v}" aria-pressed="${(o.target||"auto")===v}">${n}</button>`).join("")}${[["Chest","Chest"],["Back","Back"],["Shoulders","Shoulders"],["Arms","Arms"],["Forearms","Forearms and grip"],["Legs","Legs"],["Glutes","Glutes"],["Core","Core"],["Climbing","Climbing strength"],["Running","Running strength"],["GOATA","GOATA movement"]].map(([m,n])=>`<button class="tchip" data-tg2="${m}" aria-pressed="${Array.isArray(o.target)&&o.target.includes(m)}">${n}</button>`).join("")}</div>
+      <p class="hint" style="margin-top:6px">${Array.isArray(o.target)&&o.target.includes("Running")?"Single-leg strength, soleus and shins, hip stability and core, plus hops and skips for spring. Built for runners.":Array.isArray(o.target)&&o.target.includes("GOATA")?"GOATA movement: groundwork for the feet and hips, then pivots, hip cornering and the GOATA walk. Low effort.":Array.isArray(o.target)&&o.target.includes("Climbing")?"Pulling, lock-offs, core tension and the antagonist work that keeps climbers' shoulders and elbows healthy.":Array.isArray(o.target)&&o.target.length?`Session built around ${o.target.join(", ").toLowerCase()}.`:o.target==="any"?"A full-body session.":"Picks whatever has had the most rest since your recent lifts, climbs, and runs."}</p>
       <label>Leave out</label><div class="tchips" id="pl-ex" style="--c:#FF453A;--ct:#fff">${["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Legs","Glutes","Core","Calves"].map(m=>`<button class="tchip" data-ex2="${m}" aria-pressed="${(o.exclude||[]).includes(m)}">${m}</button>`).join("")}</div>
       <p class="hint" style="margin-top:6px">${(o.exclude||[]).length?`No exercises that mainly work ${o.exclude.join(", ").toLowerCase()}.`:"Tap any muscle group you want to skip today, for an injury or because it's sore."}</p>
       <label>Focus</label><div class="seg" data-po="focus">${FOCUS.lift.map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.focus===v}">${n}</button>`).join("")}</div>
@@ -8838,7 +8880,7 @@ function openPlanner(type){
     document.querySelectorAll('[data-po="terrain"] button').forEach(b=>{const f=b.onclick;b.onclick=()=>{f();const t=$("sheet").scrollTop;draw();$("sheet").scrollTop=t;};});
     document.querySelectorAll("[data-ex2]").forEach(b=>b.onclick=()=>{const v=b.dataset.ex2,a=[...(o.exclude||[])],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);o.exclude=a;if(Array.isArray(o.target)){o.target=o.target.filter(t=>t!==v);if(!o.target.length)o.target="auto";}haptic("light");const t=$("sheet").scrollTop;draw();$("sheet").scrollTop=t;});
     document.querySelectorAll('[data-po="coach"] button').forEach(b=>{const f=b.onclick;b.onclick=()=>{f();const t=$("sheet").scrollTop;draw();$("sheet").scrollTop=t;};});
-    document.querySelectorAll("[data-tg2]").forEach(b=>b.onclick=()=>{const v=b.dataset.tg2;if(v==="auto"||v==="any")o.target=v;else{let a=Array.isArray(o.target)?[...o.target]:[];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);o.target=a.length?a:"auto";}haptic("light");const t=$("sheet").scrollTop;draw();$("sheet").scrollTop=t;});
+    document.querySelectorAll("[data-tg2]").forEach(b=>b.onclick=()=>{const v=b.dataset.tg2;if(v==="auto"||v==="any")o.target=v;else{let a=Array.isArray(o.target)?[...o.target]:[];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else{a.push(v);const SP=["Climbing","Running","GOATA"];if(SP.includes(v))a=a.filter(x=>x===v||!SP.includes(x));}o.target=a.length?a:"auto";}haptic("light");const t=$("sheet").scrollTop;draw();$("sheet").scrollTop=t;});
     $("pl-custom").onchange=()=>{const h=num($("pl-custom").value);if(h>0){o.mins=Math.round(h*60);document.querySelectorAll('[data-po="mins"] button').forEach(z=>z.setAttribute("aria-pressed","false"));}};
     $("pl-cancel").onclick=closeSheet;
     $("pl-build").onclick=()=>{plan=buildPlan(o);planPrefs={...o};try{localStorage.setItem("workouts-plan-prefs-v1",JSON.stringify({exclude:o.exclude||[],coach:o.coach||"on"}));}catch(e){}const top=$("sheet").scrollTop;draw();setTimeout(()=>{const el=$("pl-out");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},60);};
@@ -10387,7 +10429,7 @@ function drawGM(x,label,color,cx,cy,r){
 function sendGroups(s){const m=new Map();for(const p of (s.probs||[]).filter(p=>p.res!=="attempt")){const k=p.g+"|"+p.gl;const e=m.get(k)||{g:p.g,gl:p.gl,gc:p.gc,n:0,fl:0};e.n++;if(p.res==="flash")e.fl++;m.set(k,e);}return [...m.values()].sort((a,b)=>b.g-a.g);}
 /* ================= exercise library (grouped by muscle) ================= */
 const EQ={bb:"Barbell",db:"Dumbbell",mc:"Machine",cb:"Cable",bw:"Bodyweight",kb:"Kettlebell"};
-const EXLIB_GROUPS=["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Legs","Glutes","Core","Calves","Full body"];
+const EXLIB_GROUPS=["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Legs","Glutes","Core","Calves","Full body","Running","GOATA"];
 const EXLIB=[
  // name, group, muscles, equipment
  ["Barbell bench press","Chest",["Chest","Triceps","Shoulders"],"bb"],["Incline barbell bench press","Chest",["Chest","Shoulders","Triceps"],"bb"],["Decline bench press","Chest",["Chest","Triceps"],"bb"],
@@ -10430,7 +10472,13 @@ const EXLIB=[
  ["Dead hang","Forearms",["Forearms","Back"],"bw"],["Towel hang","Forearms",["Forearms","Back"],"bw"],["Finger extensor band","Forearms",["Forearms"],"bw"],["Rice bucket","Forearms",["Forearms"],"bw"],
  ["Lock-off holds","Back",["Back","Biceps"],"bw"],["Typewriter pull-ups","Back",["Back","Biceps"],"bw"],["Scapular pull-ups","Back",["Back","Shoulders"],"bw"],["Offset pull-ups","Back",["Back","Biceps"],"bw"],
  ["External rotation","Shoulders",["Shoulders"],"cb"],["Dumbbell external rotation","Shoulders",["Shoulders"],"db"],["Front lever tucks","Core",["Core","Back"],"bw"],["Windshield wipers","Core",["Core"],"bw"],
- ["Sled push","Full body",["Full body","Legs"],"mc"],["Battle ropes","Full body",["Full body","Shoulders"],"mc"],["Burpees","Full body",["Full body","Chest","Legs"],"bw"]
+ ["Sled push","Full body",["Full body","Legs"],"mc"],
+ ["Rear-foot elevated split squat","Running",["Legs","Glutes"],"db"],["Eccentric step-downs","Running",["Legs","Glutes"],"bw"],["Trap bar deadlift","Running",["Glutes","Legs","Back"],"bb"],["Barbell step-ups","Running",["Legs","Glutes"],"bb"],
+ ["Bent-knee calf raise","Running",["Calves"],"db"],["Tibialis raise","Running",["Calves"],"bw"],["Copenhagen plank","Running",["Legs","Core"],"bw"],["Lateral band walk","Running",["Glutes"],"bw"],["Clamshell","Running",["Glutes"],"bw"],
+ ["Hip airplane","Running",["Glutes","Core"],"bw"],["Bird dog","Running",["Core","Back"],"bw"],["Single-leg glute bridge march","Running",["Glutes","Core"],"bw"],["Short-foot arch lift","Running",["Calves"],"bw"],
+ ["Pogo hops","Running",["Calves","Legs"],"bw"],["A-skips","Running",["Legs","Calves"],"bw"],["B-skips","Running",["Legs","Glutes"],"bw"],["Bounding","Running",["Legs","Glutes","Calves"],"bw"],["Single-leg hops","Running",["Calves","Legs"],"bw"],["Skater jumps","Running",["Glutes","Legs"],"bw"],
+ ["Child rockers","GOATA",["Glutes","Legs"],"bw"],["Toe-tuck child rockers","GOATA",["Calves","Glutes"],"bw"],["Bow hip stretch","GOATA",["Glutes","Legs"],"bw"],["Half-kneeling lunge rocks","GOATA",["Legs","Glutes"],"bw"],
+ ["Ankle gyros","GOATA",["Calves"],"bw"],["Pivot point lunge","GOATA",["Legs","Glutes"],"bw"],["Hip cornering","GOATA",["Glutes","Core"],"bw"],["GOATA walk","GOATA",["Legs","Glutes","Calves"],"bw"],["Battle ropes","Full body",["Full body","Shoulders"],"mc"],["Burpees","Full body",["Full body","Chest","Legs"],"bw"]
 ].map(([name,g,mus,eq])=>({name,g,mus,eq}));
 let EXIDX=null;const exByName=n=>{if(!EXIDX||EXIDX.n!==EXLIB.length){EXIDX=new Map();EXIDX.n=EXLIB.length;for(const x of EXLIB){const k=x.name.toLowerCase();if(!EXIDX.has(k))EXIDX.set(k,x);}}return EXIDX.get(String(n||"").trim().toLowerCase());};
 const isBW=e=>!!(e&&(e.bw===true||(e.bw!==false&&exByName(e.name)&&exByName(e.name).eq==="bw")));
