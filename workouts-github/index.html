@@ -6446,7 +6446,8 @@ function sendFacts(s,i){
     for(const o of live().filter(o=>o.type==="climb"&&(o.gs||"v")===gs&&chrono(o,s)<0&&(gs!=="color"||o.placeId===s.placeId)))for(const q of o.probs||[])if(q.res!=="attempt"){any=true;if(q.g>best)best=q.g;}
     if(any)for(let k=0;k<i;k++){const q=s.probs[k];if(q.res!=="attempt"&&q.g>best)best=q.g;}
     high=any&&p.g>best;}
-  return {p,pr,result,tries,high,name:p.name||(pr&&pr.name)||"",style:[p.style,(p.moves||[]).join(", "),(p.holds||[]).join(", ")].filter(Boolean).join(" · "),moves:p.moves||[],gym:placeName(s)||"",date:fmtDate(s.date,{month:"short",day:"numeric",year:"numeric"})};
+  const top=sent&&!(s.probs||[]).some((q,k)=>k!==i&&q.res!=="attempt"&&q.g>p.g)&&(s.probs||[]).filter(q=>q.res!=="attempt").length>1;
+  return {p,pr,result,tries,high,top,botw:!!p.botw,name:p.name||(pr&&pr.name)||"",style:[p.style,(p.moves||[]).join(", "),(p.holds||[]).join(", ")].filter(Boolean).join(" · "),moves:p.moves||[],gym:placeName(s)||"",date:fmtDate(s.date,{month:"short",day:"numeric",year:"numeric"})};
 }
 function ordinal(n){const v=n%100;return n+(v>=11&&v<=13?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));}
 /* ---------- send stickers, second set: Tick, Circle, Underline, Tally, Top-out ----------
@@ -7140,7 +7141,7 @@ function introInfo(f){
   return {grade:p.gl||"",gc:p.gc||null,sent,att,res:p.res,
     word:f.result==="Project sent"?"Project sent":p.res==="flash"?"Flash":sent?"Sent":"Working on it",
     tries:f.result==="Project sent"?f.tries:p.res==="flash"?"First attempt":sent?(att<=10?`${ORD_W[att]} attempt`:`Attempt ${att}`):`${att} ${att===1?"attempt":"attempts"} so far`,
-    name:f.name||"",gym:f.gym||"",date:f.date||"",high:!!f.high,moves:(f.moves||[]).slice(0,4)};
+    name:f.name||"",gym:f.gym||"",date:f.date||"",high:!!f.high,top:!!f.top,moves:(f.moves||[]).slice(0,4)};
 }
 function drawIntro(x,W,H,t,D,o,I,sticker){
   if(t>D+.05)return;
@@ -7211,6 +7212,8 @@ const INTRO_X={
     x.globalAlpha=A*.18*easeOut((t-.3)/.6);x.fillStyle=acc;x.fillText(I.grade,0,gs*.36);x.restore();
     x.save();x.globalAlpha=A;const meta=[I.gym,I.date].filter(Boolean).join("   ·   ").toUpperCase();
     if(meta)riseIn(x,W,cy-gs*.5-70*u,40*u,easeOut((t-.25)/.5),()=>{x.fillStyle="rgba(255,255,255,.88)";capsT(x,meta,cx,cy-gs*.5-38*u,WSF.caps(26*u),26*u*.34,"center");});
+    if(I.tags.length){const th=introTagsH(x,I,u,W-128*u);introTags(x,c,cy-gs*.5-(meta?100:50)*u-th,"center",easeOut((t-.15)/.5),W-128*u);}
+    if(I.name)riseIn(x,W,cy+gs*.5+120*u,60*u,easeOut((t-.6)/.5),()=>{const ns=fit2(x,`“${I.name}”`,WSF.ital,46*u,W*.84,24*u);x.font=WSF.ital(ns);x.fillStyle="rgba(255,255,255,.9)";x.textAlign="center";x.fillText(`“${I.name}”`,cx,cy+gs*.5+164*u);});
     const ln=`${I.word}${I.tries?"  ·  "+I.tries.toLowerCase():""}`,ly=cy+gs*.5+80*u;
     riseIn(x,W,ly-50*u,64*u,easeOut((t-.45)/.5),()=>{x.font=WSF.caps(48*u);const lw=x.measureText(ln).width,mk=I.gc?64*u:0,sx=cx-(lw+mk)/2;
       if(I.gc)drawGM(x,I.grade,I.gc,sx+22*u,ly-16*u,22*u);x.fillStyle="#FFFFFF";x.textAlign="left";x.fillText(ln,sx+mk,ly);});
@@ -7246,13 +7249,31 @@ const INTRO_X={
     x.restore();
   }
 };
+/* badges on the intro card: "New hardest send" / "Hardest of the day" and "Boulder of the week" */
+function introDeco(I,o){if(!I)return I;const tags=[];
+  if(o.iHigh!==false&&I.high)tags.push(["New hardest send","acc"]);else if(o.iHigh!==false&&I.top)tags.push(["Hardest of the day","acc"]);
+  if(o.iBotw)tags.push(["★ Boulder of the week","gold"]);const ti=String(o.iTitle||"").trim();return {...I,tags,name:ti||I.name};}
+function introTagsH(x,I,u,maxW){if(!I.tags||!I.tags.length)return 0;const fs=24*u,h=48*u,gap=14*u,ws=I.tags.map(([t])=>capsW(x,t.toUpperCase(),WSF.caps(fs),fs*.22)+44*u),tot=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);return tot>maxW?ws.length*h+(ws.length-1)*10*u:h;}
+function introTags(x,c,y,align,q,maxW,lx){const {I,u,A,W,col}=c;if(!I.tags||!I.tags.length||q<=0)return 0;const acc=I.gc||col,fs=24*u,h=48*u,gap=14*u,pad=22*u;
+  const ws=I.tags.map(([t])=>capsW(x,t.toUpperCase(),WSF.caps(fs),fs*.22)+2*pad),tot=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1),stack=tot>(maxW||W-128*u);
+  const L=lx!=null?lx:align==="right"?W-64*u:64*u,X0=w=>align==="center"?(W-w)/2:align==="right"?L-w:L;let X=X0(tot),Y=y;
+  riseIn(x,W,y,stack?ws.length*(h+10*u):h,q,()=>{x.globalAlpha*=A;I.tags.forEach(([t,k],i)=>{const w=ws[i],bg=k==="gold"?"#F4B63F":acc,fg=c.lum(bg)>.6?"#111114":"#FFFFFF";if(stack)X=X0(w);
+    x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12*u;rrPath(x,X,Y,w,h,h/2);x.fillStyle=bg;x.fill();x.restore();
+    x.fillStyle=fg;capsT(x,t.toUpperCase(),X+pad,Y+h/2+fs*.36,WSF.caps(fs),fs*.22,"left");if(stack)Y+=h+10*u;else X+=w+gap;});});return stack?ws.length*(h+10*u):h;}
 function drawIntro_(x,W,H,t,D,o,I,sticker){
+  I=introDeco(I,o);
   const u=Math.min(W,H)/1080,portrait=H>W,cx=W/2,col=o.col;
   const inA=easeOut(t/.7),outA=1-easeOut((t-(D-.55))/.55),A=Math.max(0,Math.min(inA,outA)),ph=(a,d)=>easeOut((t-a)/(d||.6));
   if(A<=0)return;
   const lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
   x.save();x.textBaseline="alphabetic";
-  if(INTRO_X[o.intro]){try{INTRO_X[o.intro]({x,W,H,t,o,I,u,portrait,cx,col,A,lum});}finally{x.restore();}return;}
+  if(INTRO_X[o.intro]){try{const c={x,W,H,t,o,I,u,portrait,cx,col,A,lum};INTRO_X[o.intro](c);
+      if(o.intro!=="hero"&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
+        if(o.intro==="panel"){x.beginPath();x.rect(0,0,PW*easeOut(t/.6),H);x.clip();introTags(x,{...c,W:PW+16*u},(portrait?H*.14:H*.12)+80*u,"left",q,PW-96*u);}
+        else if(o.intro==="corner")introTags(x,c,64*u+330*u,"right",q,W*.6);
+        else if(o.intro==="frame")introTags(x,c,54*u+110*u,"center",q,W-220*u);
+        else if(o.intro==="lower")introTags(x,c,Math.min(portrait?H*.8:H*.82,H-260*u)-80*u,"left",q,W-128*u);
+        else introTags(x,c,portrait?H*.12:H*.1,"left",q,W-128*u);x.restore();}}finally{x.restore();}return;}
   // one typographic system, five placements: wide grade, spaced caps, an accent rule that draws itself, lines rising out of masks
   const LAY={minimal:["left","bottom","v"],top:["left","top","v"],center:["center","middle","h"],right:["right","bottom","v"],under:["left","bottom","h"]}[o.intro]||["left","bottom","v"];
   const [al,va,rl]=LAY,acc=I.gc||col,M=64*u,X=rl==="v"?M+34*u:M,maxW=W-2*X;
@@ -7261,7 +7282,7 @@ function drawIntro_(x,W,H,t,D,o,I,sticker){
   else{x.fillStyle=`rgba(0,0,0,${.42*A})`;x.fillRect(0,0,W,H);}
   const meta=[I.gym,I.date].filter(Boolean).join("   ·   ").toUpperCase(),gs=fit2(x,I.grade,SXF.wide,(portrait?200:160)*u,maxW-(I.gc?90*u:0),60*u);
   const ln=`${I.word}${I.tries?"  ·  "+I.tries.toLowerCase():""}`,ls=fit2(x,ln,WSF.caps,48*u,maxW,24*u),mv=I.moves||[];
-  const rows=[];if(meta)rows.push(["meta",34*u]);rows.push(["grade",gs*.76]);if(rl==="h")rows.push(["rule",6*u]);rows.push(["line",ls*1.05]);if(I.name)rows.push(["name",44*u]);if(mv.length)rows.push(["moves",54*u]);
+  const rows=[],c0={x,W,H,t,o,I,u,portrait,cx,col,A,lum};if(I.tags.length)rows.push(["tags",introTagsH(x,I,u,maxW)]);if(meta)rows.push(["meta",34*u]);rows.push(["grade",gs*.76]);if(rl==="h")rows.push(["rule",6*u]);rows.push(["line",ls*1.05]);if(I.name)rows.push(["name",44*u]);if(mv.length)rows.push(["moves",54*u]);
   const gap=26*u,total=rows.reduce((a,r)=>a+r[1],0)+gap*(rows.length-1);
   const top=va==="bottom"?(portrait?H*.85:H*.88)-total:va==="top"?(portrait?H*.13:H*.1):(portrait?H*.46:H*.5)-total/2;
   const ax=al==="left"?X:al==="right"?W-X:cx;// anchor for each row
@@ -7270,6 +7291,7 @@ function drawIntro_(x,W,H,t,D,o,I,sticker){
   if(rl==="v"){x.fillStyle=acc;x.fillRect(al==="right"?W-M-5*u:M,top,5*u,total*easeOut(t/.55));}
   x.font=SXF.wide(gs);const gw=x.measureText(I.grade).width,mk=I.gc?74*u:0;x.font=WSF.caps(ls);const lw=x.measureText(ln).width,blockW=Math.max(gw+mk,lw);
   let y=top;rows.forEach(([k,h],i)=>{const q=easeOut((t-.12-.09*i)/.6);
+    if(k==="tags"){x.save();introTags(x,c0,y,al,q,maxW,al==="left"?ax:al==="right"?ax:null);x.restore();y+=h+gap;return;}
     if(k==="rule"){const L=blockW*easeOut((t-.3)/.6);x.save();x.fillStyle=acc;x.fillRect(al==="left"?ax:al==="right"?ax-L:ax-L/2,y,L,4*u);x.restore();y+=h+gap;return;}
     x.save();x.beginPath();x.rect(0,y-10*u,W,h+22*u);x.clip();x.translate(0,(1-q)*(h+20*u));x.globalAlpha=A*Math.min(1,q*1.6);x.textAlign="left";x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12*u;
     if(k==="meta"){x.fillStyle="rgba(255,255,255,.82)";capsT(x,meta,ax,y+h*.78,WSF.caps(26*u),26*u*.34,al);}
@@ -7640,7 +7662,7 @@ function openTracker(link,back,init){
   const st={url:null,A:null,tr:null,stats:null,sticker:null,cam:null,label:"TRACKING"};
   const f=link?sendFacts(link.s,link.i):null,gc=f&&f.p.gc;
   const gp=link?placeOf(link.s):placeById(defaultPlaceFor("climb")),hasGL=!!logoOf(gp);
-  const o={glogo:"off",gcorner:"tr",skel:"neon",trail:"hips",trailLen:"fade",color:gc?"grade":"#CDF54A",dim:false,timer:false,sound:true,sticker:link?"top":"off",intro:link?"title":"off",introLen:"auto",q:"full",cam:"follow",zoom:"medium",shape:"9:16",box:"off",push:false,preview:false,look:"natural",bars:false,vign:false,meter:false,endStats:false,speed:"off"};
+  const o={glogo:"off",gcorner:"tr",skel:"neon",trail:"hips",trailLen:"fade",color:gc?"grade":"#CDF54A",dim:false,timer:false,sound:true,sticker:link?"top":"off",intro:link?"title":"off",introLen:"auto",q:"full",cam:"follow",zoom:"medium",shape:"9:16",box:"off",push:false,preview:false,look:"natural",bars:false,vign:false,meter:false,endStats:false,speed:"off",iHigh:true,iBotw:!!(f&&f.p.botw),iTitle:""};
   try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
   const saveO=()=>{try{const sv={};for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])sv[k]=o[k];localStorage.setItem("workouts-motion-v1",JSON.stringify(sv));}catch(e){}};
   const colOf=()=>o.color==="grade"?(gc||"#CDF54A"):o.color;
@@ -7738,7 +7760,10 @@ function openTracker(link,back,init){
       ${seg("Color","color",cols)}
       ${seg("Look","look",[["natural","Natural"],["warm","Warm"],["cool","Cool"],["mono","Mono"],["punchy","Punchy"]])}
       ${seg("Speed up still parts","speed",[["off","Off"],["2","2×"],["4","4×"],["fit","Fit to 1 min"]])}<p class="hint" id="mt-spd" style="margin-top:6px"></p>
-      ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["corner","Corner"],["panel","Panel"]].map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
+      ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["corner","Corner"],["panel","Panel"]].map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
+        +`<div class="tchips" style="margin-top:10px">${f.high||f.top?`<button class="tchip" data-mi="iHigh" aria-pressed="${o.iHigh!==false}">${f.high?"New hardest send":"Hardest of the day"}</button>`:""}<button class="tchip" data-mi="iBotw" aria-pressed="${!!o.iBotw}">★ Boulder of the week</button></div>
+        <label for="mt-ititle" style="margin-top:10px">Title on the card</label><input id="mt-ititle" type="text" maxlength="40" placeholder="${esc(f.name||"e.g. The Blue Crimp, Comp final, Birthday send")}" value="${esc(o.iTitle)}">
+        <p class="hint">${f.high?"This is harder than anything you'd sent before at this grade scale, so it's tagged automatically. ":""}Boulder of the week is saved with this problem.</p>`+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
       ${link?seg("Send sticker","sticker",[["off","Off"],["top","At the top"],["all","Whole video"]]):""}
       ${hasGL?seg(`${esc(gp.name)} logo`,"glogo",[["off","Off"],["tile","Badge"],["color","Logo"],["white","White"]])+`<div id="mt-gc"${o.glogo==="off"?" hidden":""}>${seg("Logo corner","gcorner",[["tl","Top left"],["tr","Top right"],["bl","Bottom left"],["br","Bottom right"]])}</div>`:""}
       <div class="plabel">Problem holds</div><div class="tchips"><button class="tchip" id="mt-holds">${st.route?"Re-pick the holds":"Pick the holds"}</button>${st.route?`<button class="tchip" data-mt="holds" aria-pressed="${!!o.holds}">Light them up before the climb</button>`:""}</div>
@@ -7769,6 +7794,9 @@ function openTracker(link,back,init){
     $("mt-seek").oninput=e=>{if(pv.duration)pv.currentTime=e.target.value/1000*pv.duration;};
     document.querySelectorAll("[data-mk]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{o[el.dataset.mk]=b.dataset.v;el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));saveO();prep();haptic("light");
       if(el.dataset.mk==="shape")setStage();if(el.dataset.mk==="glogo"&&$("mt-gc"))$("mt-gc").hidden=o.glogo==="off";if(el.dataset.mk==="speed"||el.dataset.mk==="intro")spdHint();if(el.dataset.mk==="intro"){$("mt-ilen").hidden=o.intro==="off";try{localStorage.setItem("workouts-motion-intro","1");}catch(e){}if(pv){pv.currentTime=0;pv.play().catch(()=>{});}}if(el.dataset.mk==="cam"){$("mt-follow").hidden=o.cam!=="follow";const pb=document.querySelector('[data-mt="push"]');if(pb)pb.hidden=o.cam!=="follow";}}));
+    document.querySelectorAll("[data-mi]").forEach(b=>b.onclick=()=>{const k=b.dataset.mi;o[k]=k==="iHigh"?o.iHigh===false:!o[k];b.setAttribute("aria-pressed",k==="iHigh"?o.iHigh!==false:o[k]);haptic("light");
+      if(k==="iBotw"&&link){f.p.botw=o.iBotw||undefined;if(!o.iBotw)delete f.p.botw;try{upsert(link.s);}catch(e){}}if(pv){pv.currentTime=0;pv.play().catch(()=>{});}});
+    if($("mt-ititle"))$("mt-ititle").oninput=e=>{o.iTitle=e.target.value;};
     document.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{const k=b.dataset.mt;o[k]=!o[k];b.setAttribute("aria-pressed",o[k]);saveO();if((k==="preview"||k==="endStats")&&o[k]&&pv){pv.currentTime=k==="preview"?0:Math.max(0,(pv.duration||0)-3);pv.play().catch(()=>{});}});
     $("mt-new").onclick=()=>{stopPreview();pick();st.openPicker&&st.openPicker();};
     $("mt-holds").onclick=async()=>{if(!pv)return;pv.pause();const t0=Math.max(0,Math.min((st.climbT||0)-1,.3));
