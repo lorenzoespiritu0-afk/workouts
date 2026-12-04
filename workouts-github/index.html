@@ -1310,7 +1310,7 @@ function defaultTitle(type,time){
   const name={run:"Run",walk:"Walk",hike:"Hike",ride:"Ride",lift:"Lifting session",climb:"Bouldering session",hang:"Hangboard session",pickle:"Pickleball",stair:"Stairmaster",other:"Workout"}[type];
   return cap(part+(part?name.toLowerCase():name));
 }
-const titleOf=s=>s.title||(s.type==="climb"&&boardOf(s)?defaultTitle(s.type,s.time).replace("Bouldering session",boardOf(s).short.replace(" 2024","")+" session"):defaultTitle(s.type,s.time));
+const titleOf=s=>s.title||(s.type==="climb"&&boardOf(s)?defaultTitle(s.type,s.time).replace(/bouldering session/i,boardOf(s).short.replace(" 2024","")+" session"):defaultTitle(s.type,s.time));
 const chrono=(a,b)=>(a.date+(a.time||"99:99")).localeCompare(b.date+(b.time||"99:99"))||(a.created||0)-(b.created||0);
 
 
@@ -1402,7 +1402,8 @@ function gradeList(gs,placeId){
 }
 const sends=s=>(s.probs||[]).filter(p=>p.res!=="attempt");
 const flashes=s=>(s.probs||[]).filter(p=>p.res==="flash");
-function hardest(s){let b=null;for(const p of sends(s))if(b==null||p.g>b.g)b=p;return b;}
+const isWildP=(s,p)=>{if((s.gs||"v")!=="color")return false;const it=gradeList("color",s.placeId)[p.g];return !!it&&gradeKind(it.label,it.color).wild;};
+function hardest(s){let b=null;for(const p of sends(s))if(!isWildP(s,p)&&(b==null||p.g>b.g))b=p;return b;}
 const diffOf=(gs,g,len)=>len>1?g/(len-1):0;
 function climbPoints(s){return sends(s).reduce((a,p)=>a+p.g+1+(p.res==="flash"?1:0),0);}
 const gradeLabel=p=>p?p.gl:"—";
@@ -4337,6 +4338,8 @@ function openForm(existing,preset){
   if(preset&&!existing)Object.assign(d,preset);
   if(d.type==="lift"&&!d.ex.length)d.ex=[{name:"",sets:null,reps:null,w:null}];
   if(!d.probs)d.probs=[];if(!d.gs)d.gs="v";
+  // board and gym-wall problems live apart: switching Wall parks the other side's problems, and saving writes each side as its own session
+  const kind0=d.board?"board":"gym";if(!d._parts||typeof d._parts!=="object")d._parts={};
   if(!d.hangs||!d.hangs.length)d.hangs=[{grip:"Half crimp",edge:20,add:0,hang:7,rest:3,reps:6,sets:4}];
   let gearTouched=!!existing;if(!existing&&!d.gearId)d.gearId=defaultGearFor(d.type);
   if(!existing&&!(preset&&preset.placeId&&placeById(preset.placeId)))d.placeId=defaultPlaceFor(d.type);
@@ -4355,7 +4358,7 @@ function openForm(existing,preset){
     const tot=cnt.reduce((a,b)=>a+b,0);
     return `<div class="tally"><div class="tally-h"><b>Send counter</b><span>${tot?`${tot} send${tot===1?"":"s"}${tfl?`, ${tfl} flashed`:""}`:"Tap + every time you top out"}</span></div>
       <div class="tmode"><span>Each + logs a</span><div class="seg" role="group" aria-label="What a tap on + logs"><button type="button" data-tmode="flash" aria-pressed="${tallyMode()==="flash"}">Flash</button><button type="button" data-tmode="send" aria-pressed="${tallyMode()==="send"}">Send</button></div></div>
-      <div class="tgrid">${list.slice(lo,hi+1).map((g,k)=>{const gi=lo+k,n=cnt[gi];return `<div class="tcell${n?" on":""}"${g.color?` style="--g:${g.color}"`:""}><div class="tlab">${g.color?gm(g.label,g.color,"gm-sm"):""}<span>${esc(g.label.replace(/ chip$/i,""))}</span></div><b class="tn" id="tn${gi}">${n}</b>${fl[gi]?`<small class="tfl">${fl[gi]} flash${fl[gi]===1?"":"es"}</small>`:""}<div class="tbtns"><button type="button" data-tl="${gi}:-1" aria-label="Remove a ${esc(g.label)} send"${n?"":" disabled"}>−</button><button type="button" data-tl="${gi}:1" aria-label="Add a ${esc(g.label)} send">+</button></div></div>`;}).join("")}</div>
+      <div class="tgrid">${(()=>{const W=i=>!!list[i].color&&gradeKind(list[i].label,list[i].color).wild,ix=[];for(let i=lo;i<=hi;i++)if(!W(i))ix.push(i);list.forEach((_,i)=>{if(W(i))ix.push(i);});return ix;})().map(gi=>{const g=list[gi],n=cnt[gi];return `<div class="tcell${n?" on":""}"${g.color?` style="--g:${g.color}"`:""}><div class="tlab">${g.color?gm(g.label,g.color,"gm-sm"):""}<span>${esc(g.label.replace(/ chip$/i,""))}</span></div><b class="tn" id="tn${gi}">${n}</b>${fl[gi]?`<small class="tfl">${fl[gi]} flash${fl[gi]===1?"":"es"}</small>`:""}<div class="tbtns"><button type="button" data-tl="${gi}:-1" aria-label="Remove a ${esc(g.label)} send"${n?"":" disabled"}>−</button><button type="button" data-tl="${gi}:1" aria-label="Add a ${esc(g.label)} send">+</button></div></div>`;}).join("")}</div>
       ${tot?`<button type="button" class="tchip tshare" id="tshare">${icon("share")} Share your last send</button>`:""}
       ${list.length>10?`<button class="link" id="tallyall">${tallyAll?"Show fewer grades":"Show all grades"}</button>`:""}</div>`;
   };
@@ -4384,7 +4387,9 @@ function openForm(existing,preset){
       const list=gradeList(d.gs,d.placeId);
       const BD=boardOf(d);
       if(!existing)body+=`<div class="bm-entry"><span>Guided session</span><div class="tchips">${Object.entries(BMODES).map(([k,m])=>`<button type="button" class="tchip" data-bmode="${k}">${m.name}</button>`).join("")}</div></div>`;
-      body+=`<label>Wall</label><div class="tchips" id="cwall" style="--c:var(--climb)"><button type="button" class="tchip" data-wall="" aria-pressed="${!BD}">Gym walls</button>${Object.entries(BOARDS).map(([k,b])=>`<button type="button" class="tchip" data-wall="${k}" aria-pressed="${!!BD&&d.board.id===k}">${b.short}</button>`).join("")}</div>
+      const parkN=k=>{const P=d._parts[k];return P&&P.probs?P.probs.length:0;},gymN=BD?parkN("gym"):0,brdP=!BD&&d._parts.board&&parkN("board")?d._parts.board:null;
+      body+=`<label>Wall</label><div class="tchips" id="cwall" style="--c:var(--climb)"><button type="button" class="tchip" data-wall="" aria-pressed="${!BD}">Gym walls${gymN?` · ${gymN}`:""}</button>${Object.entries(BOARDS).map(([k,b])=>`<button type="button" class="tchip" data-wall="${k}" aria-pressed="${!!BD&&d.board.id===k}">${b.short}${brdP&&brdP.board&&brdP.board.id===k?` · ${brdP.probs.length}`:""}</button>`).join("")}</div>
+      ${gymN||brdP?`<p class="hint">Board and gym problems are kept apart: ${gymN?`${gymN} gym problem${gymN===1?"":"s"}`:`${brdP.probs.length} ${BOARDS[brdP.board.id].short} problem${brdP.probs.length===1?"":"s"}`} waiting on the other wall. Saving makes two sessions, with the time split by how many problems each has.</p>`:""}
       ${BD?`<label>Angle</label><div class="tchips" id="cang" style="--c:var(--climb)">${BD.angles.map(a=>`<button type="button" class="tchip" data-ang="${a}" aria-pressed="${d.board.angle===a}">${a}°</button>`).join("")}</div><p class="hint">${BD.note} Name each problem so you can find it again; mark benchmarks.</p>`:""}`;
       body+=`<div${BD?" hidden":""}><label>Grade system</label><div class="seg" id="gsys">${Object.entries(GSYS).map(([k,t])=>`<button data-gs="${k}" aria-pressed="${d.gs===k}">${t}</button>`).join("")}</div>
       ${d.gs==="color"?`<p class="hint">${placeById(d.placeId)&&placeById(d.placeId).circuit?`Using ${esc(placeById(d.placeId).name)}'s circuit. Edit it from the Places tab.`:`Using your default circuit. To give ${placeById(d.placeId)?esc(placeById(d.placeId).name):"a gym"} its own colors, edit the place in the Places tab.`}</p>`:d.gs==="custom"?`<p class="hint">Edit your custom grades in Settings, from easiest to hardest.</p>`:""}
@@ -4582,9 +4587,11 @@ function openForm(existing,preset){
       const press=(sel,b,on)=>{if(on===undefined){sh.querySelectorAll(sel).forEach(z=>z.setAttribute("aria-pressed",z===b));}else b.setAttribute("aria-pressed",on);};
       sh.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{read();d.gs=b.dataset.gs;const L=gradeList(d.gs,d.placeId).length;d.probs.forEach(p=>p.g=Math.min(p.g,L-1));draw();});
       sh.querySelectorAll("[data-bmode]").forEach(b=>b.onclick=()=>{read();saveDraft();closeSheet();setTimeout(()=>openBoulderMode(b.dataset.bmode,d),220);});
-      sh.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{read();const id=b.dataset.wall,was=d.gs;
+      sh.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{read();const id=b.dataset.wall;let was=d.gs;
+        const cur=d.board?"board":"gym",nxt=id?"board":"gym";let back=null;
+        if(cur!==nxt){if(d.probs.length)d._parts[cur]={board:d.board,gs:d.gs,probs:d.probs};else delete d._parts[cur];back=d._parts[nxt]||null;delete d._parts[nxt];d.probs=back?back.probs:[];if(back){d.board=back.board;d.gs=back.gs;was=d.gs;}}
         if(id){d.board={id,angle:d.board&&d.board.id===id?d.board.angle:BOARDS[id].def};d.gs=BOARDS[id].gs;}
-        else{d.board=null;const pl=placeById(d.placeId);d.gs=pl&&pl.circuit&&pl.circuit.length?"color":"v";}
+        else{d.board=null;if(!back){const pl=placeById(d.placeId);d.gs=pl&&pl.circuit&&pl.circuit.length?"color":"v";}}
         if(d.gs!==was){const L=gradeList(d.gs,d.placeId).length;d.probs.forEach(p=>p.g=Math.min(p.g,L-1));}draw();});
       sh.querySelectorAll("[data-ang]").forEach(b=>b.onclick=()=>{read();d.board.angle=+b.dataset.ang;draw();});
       sh.querySelectorAll("[data-pbm]").forEach(b=>b.onclick=()=>{const p=d.probs[+b.dataset.pbm];p.bench=!p.bench;press(null,b,p.bench);});
@@ -4648,6 +4655,12 @@ function openForm(existing,preset){
       if($("f-tgt")){const v=parseClock($("f-tgt").value),tg=tgtById(d.targetId);d.tgtTime=v>0?Math.round(v):null;
         if(v>0&&tg&&tg.type==="run"&&d.type==="run"&&EFFORTS.run.some(([x])=>x===tg.D)){d.efforts=d.efforts||{};const k=String(tg.D);if(!d.efforts[k]||v<d.efforts[k])d.efforts[k]=Math.round(v);}}
       if(!(d.dur>0)){$("ferr").textContent="Add the workout's duration first.";$("f-m").focus();return;}
+      let other=null;
+      if(d.type==="climb"){const cur=d.board?"board":"gym";
+        if(cur!==kind0&&d._parts[kind0]&&d._parts[kind0].probs&&d._parts[kind0].probs.length){const P=d._parts[kind0];d._parts[cur]={board:d.board,gs:d.gs,probs:d.probs};d.board=P.board;d.gs=P.gs;d.probs=P.probs;delete d._parts[kind0];}
+        const alt=Object.values(d._parts).find(P=>P&&P.probs&&P.probs.length);
+        if(alt){if(!d.probs.length){d.board=alt.board;d.gs=alt.gs;d.probs=alt.probs;}else other=alt;}}
+      delete d._parts;
       if(d.type==="lift"||d.type==="climb"){d.dist=null;d.elev=null;d.track=null;d.maxEle=null;d.efforts={};}
       if(d.type==="lift")d.ex=d.ex.filter(e=>e.name||e.sets||e.reps||e.w!=null);else{d.ex=[];d.vol=null;}
       d.placeName=placeById(d.placeId)?placeById(d.placeId).name:"";if(!d.placeId)d.placeId="";
@@ -4667,9 +4680,14 @@ function openForm(existing,preset){
       if(d.type!=="lift"&&d.type!=="climb"&&!EFFORTS[d.type])d.efforts={};
       if(d.type==="ride"&&bio().weight&&(!existing||!d.bw))d.bw=bio().weight;
       const beforeXP=getC().xp;
-      upsert(d);
+      let s2=null;
+      if(other){const w=P=>P.reduce((a,p)=>a+Math.max(1,p.att||1),0),w1=w(d.probs),w2=w(other.probs),t=d.dur,t2=Math.max(60,Math.round(t*w2/(w1+w2)/60)*60);
+        const L2=gradeList(other.gs,d.placeId);s2={...JSON.parse(JSON.stringify(d)),id:uid(),title:"",board:other.board||null,gs:other.gs,probs:other.probs.map(p=>({...p,gl:L2[p.g]?L2[p.g].label:"?",gc:L2[p.g]&&L2[p.g].color||null})),dur:t2,notes:"",pair:d.id};
+        delete s2.photo;delete s2.created;delete s2.updatedAt;if(s2.elapsed)s2.elapsed=null;d.dur=Math.max(60,t-t2);d.pair=s2.id;}
+      upsert(d);if(s2)upsert(s2);
       if(!existing)clearDraft();
-      if(existing){closeSheet();toast("Changes saved");}else celebrate(d.id,beforeXP);
+      if(s2)toast(`Saved as two sessions: ${s2.board?"gym walls":boardLabel(d)||"board"} and ${s2.board?boardLabel(s2):"gym walls"}`);
+      if(existing){closeSheet();if(!s2)toast("Changes saved");}else celebrate(d.id,beforeXP);
     };
   };
   draw();
@@ -7250,9 +7268,10 @@ const INTRO_X={
   }
 };
 /* badges on the intro card: "New hardest send" / "Hardest of the day" and "Boulder of the week" */
+const botwName=g=>/good ?climbs/i.test(g||"")?"Good Climb of the Week":/boulder ?world/i.test(g||"")?"Boulder of the World":/climb central|^ccm\b/i.test(g||"")?"Highlight Wall":"Boulder of the week";
 function introDeco(I,o){if(!I)return I;const tags=[];
   if(o.iHigh!==false&&I.high)tags.push(["New hardest send","acc"]);else if(o.iHigh!==false&&I.top)tags.push(["Hardest of the day","acc"]);
-  if(o.iBotw)tags.push(["★ Boulder of the week","gold"]);const ti=String(o.iTitle||"").trim();return {...I,tags,name:ti||I.name};}
+  if(o.iBotw)tags.push(["★ "+botwName(I.gym),"gold"]);const ti=String(o.iTitle||"").trim();return {...I,tags,name:ti||I.name};}
 function introTagsH(x,I,u,maxW){if(!I.tags||!I.tags.length)return 0;const fs=24*u,h=48*u,gap=14*u,ws=I.tags.map(([t])=>capsW(x,t.toUpperCase(),WSF.caps(fs),fs*.22)+44*u),tot=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);return tot>maxW?ws.length*h+(ws.length-1)*10*u:h;}
 function introTags(x,c,y,align,q,maxW,lx){const {I,u,A,W,col}=c;if(!I.tags||!I.tags.length||q<=0)return 0;const acc=I.gc||col,fs=24*u,h=48*u,gap=14*u,pad=22*u;
   const ws=I.tags.map(([t])=>capsW(x,t.toUpperCase(),WSF.caps(fs),fs*.22)+2*pad),tot=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1),stack=tot>(maxW||W-128*u);
@@ -7761,9 +7780,9 @@ function openTracker(link,back,init){
       ${seg("Look","look",[["natural","Natural"],["warm","Warm"],["cool","Cool"],["mono","Mono"],["punchy","Punchy"]])}
       ${seg("Speed up still parts","speed",[["off","Off"],["2","2×"],["4","4×"],["fit","Fit to 1 min"]])}<p class="hint" id="mt-spd" style="margin-top:6px"></p>
       ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["corner","Corner"],["panel","Panel"]].map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
-        +`<div class="tchips" style="margin-top:10px">${f.high||f.top?`<button class="tchip" data-mi="iHigh" aria-pressed="${o.iHigh!==false}">${f.high?"New hardest send":"Hardest of the day"}</button>`:""}<button class="tchip" data-mi="iBotw" aria-pressed="${!!o.iBotw}">★ Boulder of the week</button></div>
+        +`<div class="tchips" style="margin-top:10px">${f.high||f.top?`<button class="tchip" data-mi="iHigh" aria-pressed="${o.iHigh!==false}">${f.high?"New hardest send":"Hardest of the day"}</button>`:""}<button class="tchip" data-mi="iBotw" aria-pressed="${!!o.iBotw}">★ ${esc(botwName(f.gym))}</button></div>
         <label for="mt-ititle" style="margin-top:10px">Title on the card</label><input id="mt-ititle" type="text" maxlength="40" placeholder="${esc(f.name||"e.g. The Blue Crimp, Comp final, Birthday send")}" value="${esc(o.iTitle)}">
-        <p class="hint">${f.high?"This is harder than anything you'd sent before at this grade scale, so it's tagged automatically. ":""}Boulder of the week is saved with this problem.</p>`+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
+        <p class="hint">${f.high?"This is harder than anything you'd sent before at this grade scale, so it's tagged automatically. ":""}${esc(botwName(f.gym))} is saved with this problem.</p>`+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
       ${link?seg("Send sticker","sticker",[["off","Off"],["top","At the top"],["all","Whole video"]]):""}
       ${hasGL?seg(`${esc(gp.name)} logo`,"glogo",[["off","Off"],["tile","Badge"],["color","Logo"],["white","White"]])+`<div id="mt-gc"${o.glogo==="off"?" hidden":""}>${seg("Logo corner","gcorner",[["tl","Top left"],["tr","Top right"],["bl","Bottom left"],["br","Bottom right"]])}</div>`:""}
       <div class="plabel">Problem holds</div><div class="tchips"><button class="tchip" id="mt-holds">${st.route?"Re-pick the holds":"Pick the holds"}</button>${st.route?`<button class="tchip" data-mt="holds" aria-pressed="${!!o.holds}">Light them up before the climb</button>`:""}</div>
@@ -10455,7 +10474,12 @@ const BS_CIRCUIT=Object.entries(BS_BAND).map(([name,color],i)=>({name,color,mk:"
 const FS_CIRCUIT=[{name:"Rainbow",color:"#E8E2D0",mk:"fs",wild:true},...[["Red","#E4002B"],["Orange","#FF7A00"],["Yellow","#FFE100"],["Green","#35A81E"],["Blue","#3757B0"],["Violet","#6B2160"]].map(([name,color])=>({name,color,mk:"fs"}))];
 /* Hangar8: a rounded triangle per grade, 0 (VB–V0) up to 8 (V7–V8), then H for hero climbs (V8–V9+) */
 const H8_CIRCUIT=[["0","#F3EEE2",-.5],["1","#F7CF3D",.5],["2","#F5761E",1.5],["3","#16B04F",2.5],["4","#4BB3F2",3.5],["5","#8B55F0",4.5],["6","#F23B3B",5.5],["7","#FF1F8E",6.5],["8","#151517",7.5],["H","#F2467E",8.5]].map(([name,color,v])=>({name,color,mk:"tri",v}));
-const MARK_REG={};for(const c of [...HIVE_CIRCUIT,...GC_CIRCUIT,...BS_CIRCUIT,...FS_CIRCUIT,...H8_CIRCUIT])MARK_REG[c.name+"|"+c.color.toLowerCase()]=c;
+/* every gym can log a comp set (comp problems carry no grade), and Good Climbs has its wildcard rosette; both are
+   "wild" grades: kept out of grade maths, never counted as your hardest */
+const COMP_GRADE={name:"Comp set",color:"#8E8E93",mk:"comp",wild:true};
+const GC_WILD={name:"Wildcard",color:"#7E57C2",mk:"gcwild",wild:true};
+const GCW_PETALS=["#FFFFFF","#3BAA4A","#2F7FD6","#7A4BC4","#F08BB0","#E0302F","#F28C28","#111114"];
+const MARK_REG={};for(const c of [COMP_GRADE,GC_WILD,...HIVE_CIRCUIT,...GC_CIRCUIT,...BS_CIRCUIT,...FS_CIRCUIT,...H8_CIRCUIT])MARK_REG[c.name+"|"+c.color.toLowerCase()]=c;
 const markOf=(label,color)=>color?MARK_REG[label+"|"+String(color).toLowerCase()]||null:null;
 /* Boulder24: white tags are the easiest grade, then yellow up to black */
 const B24_CIRCUIT=["White","Yellow","Orange","Green","Blue","Purple","Black"].map(n=>({name:n,color:HOLD[n.toLowerCase()]}));
@@ -10484,6 +10508,7 @@ function seedGyms(){
     for(const x of Object.values(sessions)){if(x.placeId!==pl.id||x.gs!=="color"||!x.probs||!x.probs.length)continue;
       x.probs=x.probs.map(q=>{const g=mapG(q.g),c=NEW[g];return c?{...q,g,gl:c.name,gc:c.color}:q;});x.updatedAt=Date.now();try{pushSession(x);}catch(e){}}
     for(const pr of (settings.projects||[]))if(pr.placeId===pl.id&&pr.gs==="color"&&pr.g!=null)pr.g=mapG(pr.g);
+    for(const lg of ((settings.lt&&settings.lt.goals)||[]))if(lg.placeId===pl.id&&lg.gs==="color"&&lg.g!=null)lg.g=mapG(lg.g);
     pl.circuit=JSON.parse(JSON.stringify(NEW));invalidate();};
   if(!(settings.gymMarks>=2)&&settings.gymMarks>=1){
     for(const pl of ps){if(!pl.circuit)continue;const nm=pl.circuit.map(c=>c.name);
@@ -10501,6 +10526,7 @@ function seedGyms(){
       for(const x of Object.values(sessions)){if(x.placeId!==pl.id||x.gs!=="color"||!x.probs||!x.probs.length)continue;
         x.probs=x.probs.map(q=>{const g=mapG(q.g),c=HIVE_CIRCUIT[g];return c?{...q,g,gl:c.name,gc:c.color}:q;});x.updatedAt=Date.now();try{pushSession(x);}catch(e){}}
       for(const pr of (settings.projects||[]))if(pr.placeId===pl.id&&pr.gs==="color"&&pr.g!=null)pr.g=mapG(pr.g);
+    for(const lg of ((settings.lt&&settings.lt.goals)||[]))if(lg.placeId===pl.id&&lg.gs==="color"&&lg.g!=null)lg.g=mapG(lg.g);
       pl.circuit=JSON.parse(JSON.stringify(HIVE_CIRCUIT));invalidate();}
     for(const pl of ps)if(/^(good climbs|boulder space)$/i.test(pl.name.trim())&&(!pl.circuit||!pl.circuit.length)){pl.circuit=JSON.parse(JSON.stringify(/good/i.test(pl.name)?GC_CIRCUIT:BS_CIRCUIT));pl.kind=pl.kind||"climbgym";}
     for(const pl of ps)if(/^flowstate$/i.test(pl.name.trim())&&pl.circuit&&pl.circuit.every(c=>/ chip$/.test(c.name)))remapC(pl,FS_CIRCUIT,n=>{const b=n.replace(/ chip$/,"");return b==="Indigo"?"Violet":b;});
@@ -10516,6 +10542,11 @@ function seedGyms(){
   // Boulder24 added white as its easiest grade: old logs keep their colours, just shifted up one place in the list
   if(!(settings.b24White>=1)){for(const pl of ps)if(/^boulder ?24$/i.test(pl.name.trim())&&pl.circuit&&pl.circuit.length&&!pl.circuit.some(c=>c.name==="White"))remapC(pl,[{name:"White",color:HOLD.white},...pl.circuit],n=>n);
     settings.b24White=1;ch=true;}
+  // comp sets on every gym's circuit, and Good Climbs' wildcard: added at the easy end so they never read as your hardest
+  if(!(settings.gymComp>=1)){for(const pl of ps){if(!pl.circuit||!pl.circuit.length)continue;const add=[];
+      if(!pl.circuit.some(c=>c.name==="Comp set"))add.push(COMP_GRADE);if(/^good ?climbs/i.test(pl.name.trim())&&!pl.circuit.some(c=>c.name==="Wildcard"))add.push(GC_WILD);
+      if(add.length)remapC(pl,[...add,...pl.circuit.filter(c=>!add.some(a=>a.name===c.name))],n=>n);}
+    settings.gymComp=1;ch=true;}
   if(ch||!(settings.gymsSeeded>=1)){settings.places=ps;settings.gymsSeeded=1;settings.homeSeeded=1;settings.updatedAt=Date.now();saveLocal();try{pushSettings();}catch(e){}}
   return ch;
 }
@@ -10555,6 +10586,8 @@ function gm(label,color,cls){
     if(hero)return o+`<path d="${TRI}" fill="#1C1C1E" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 16.2L12 13.6 16.4 16.2M8.4 18.6L12 16.4 15.6 18.6M9.4 13.8L12 12.3 14.6 13.8" fill="none" stroke="${c}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="10.6" text-anchor="middle" font-family="WkWide,Archivo,sans-serif" font-weight="800" font-size="6.4" fill="${c}">H</text></svg>`;
     return o+`<path d="${TRI}" fill="${c}"${cream?` stroke="#8A8780" stroke-width=".7"`:blk?` stroke="#8E8E93" stroke-width="1"`:` stroke="rgba(255,255,255,.35)" stroke-width=".7"`} stroke-linejoin="round"/><text x="12" y="17.6" text-anchor="middle" font-family="WkWide,Archivo,sans-serif" font-weight="800" font-size="8.4" fill="${ink}">${esc(g.txt)}</text></svg>`;}
   if(g.k==="star")return o+`<path d="${STAR4}" fill="${c}"/><path d="${STAR8}" fill="#0C0C0E"/></svg>`;
+  if(g.k==="gcwild")return o+GCW_PETALS.map((pc,i)=>`<ellipse cx="12" cy="6.3" rx="3.5" ry="5.4" fill="${pc}" stroke="#111114" stroke-width=".8" transform="rotate(${i*45} 12 12)"/>`).join("")+`<circle cx="12" cy="3.7" r="1.15" fill="#111114"/><circle cx="12" cy="12" r="1.6" fill="#111114"/></svg>`;
+  if(g.k==="comp")return o+`<circle cx="12" cy="12" r="11" fill="#2C2C30" stroke="#8E8E93" stroke-width="1"/><path d="M5.5 17.5h13M7 17.5v-4h3v4M10 17.5v-7h4v7M14 17.5v-5.5h3v5.5" fill="none" stroke="#F5F5F7" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 5.2l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3z" fill="#F4B63F"/></svg>`;
   if(g.k==="slant"){const white=c.toLowerCase()==="#f4f4f4",blk=c.toLowerCase()==="#16161a";return o+`<path d="${g.wild?"M7 1.5L17 5.5V22.5L7 18.5Z":"M7 3L17 7V21L7 17Z"}" fill="${c}"${white||blk?` stroke="${white?"#6B6B70":"#55555B"}" stroke-width=".8"`:""}/></svg>`;}
   if(g.k==="bar")return o+`<circle cx="12" cy="12" r="11.6" fill="#0E0E10" stroke="#3A3A3E" stroke-width=".5"/>${barCols(g,c).map((k,i)=>k?`<path d="${BAR_SEGS[i]}" fill="none" stroke="${k}" stroke-width="2.4"/>`:"").join("")}<circle cx="12" cy="12" r="2" fill="#F4F4F6"/></svg>`;
   if(g.k==="pie"){const of=g.of||6,n=Math.min(of,g.n),a=n/of*Math.PI*2,x=12+9*Math.sin(a),y=12-9*Math.cos(a);
@@ -10590,6 +10623,9 @@ function drawGM(x,label,color,cx,cy,r){
     else{x.fillStyle=c;x.fill(P);x.strokeStyle=cream?"#8A8780":blk?"#8E8E93":"rgba(255,255,255,.35)";x.lineWidth=cream?.7:blk?1:.7;x.stroke(P);
       x.font=SXF.wide(8.4);x.fillStyle=cream||lc==="#f7cf3d"||lc==="#4bb3f2"?"#1A1A1C":"#FFFFFF";x.fillText(g.txt,12,17.6);}}
   else if(g.k==="star"){x.fillStyle=c;x.fill(new Path2D(STAR4));x.fillStyle="#0C0C0E";x.fill(new Path2D(STAR8));}
+  else if(g.k==="gcwild"){x.lineWidth=.8;x.strokeStyle="#111114";GCW_PETALS.forEach((pc,i)=>{const a=i*Math.PI/4,ex=12+5.7*Math.sin(a),ey=12-5.7*Math.cos(a);x.beginPath();x.ellipse(ex,ey,3.5,5.4,a,0,Math.PI*2);x.fillStyle=pc;x.fill();x.stroke();});
+    x.fillStyle="#111114";x.beginPath();x.arc(12,3.7,1.15,0,Math.PI*2);x.fill();x.beginPath();x.arc(12,12,1.6,0,Math.PI*2);x.fill();}
+  else if(g.k==="comp"){x.beginPath();x.arc(12,12,11,0,Math.PI*2);x.fillStyle="#2C2C30";x.fill();x.strokeStyle="#8E8E93";x.lineWidth=1;x.stroke();x.strokeStyle="#F5F5F7";x.lineWidth=1.4;x.lineJoin="round";x.stroke(new Path2D("M5.5 17.5h13M7 17.5v-4h3v4M10 17.5v-7h4v7M14 17.5v-5.5h3v5.5"));x.fillStyle="#F4B63F";x.fill(new Path2D("M12 5.2l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3z"));}
   else if(g.k==="slant"){const P=new Path2D(g.wild?"M7 1.5L17 5.5V22.5L7 18.5Z":"M7 3L17 7V21L7 17Z"),lc=c.toLowerCase();x.fillStyle=c;x.fill(P);if(lc==="#f4f4f4"||lc==="#16161a"){x.strokeStyle=lc==="#f4f4f4"?"#6B6B70":"#55555B";x.lineWidth=.8;x.stroke(P);}}
   else if(g.k==="bar"){x.beginPath();x.arc(12,12,11.6,0,Math.PI*2);x.fillStyle="#0E0E10";x.fill();x.lineWidth=2.4;x.lineCap="butt";barCols(g,c).forEach((k,i)=>{if(!k)return;x.strokeStyle=k;x.stroke(new Path2D(BAR_SEGS[i]));});x.beginPath();x.arc(12,12,2,0,Math.PI*2);x.fillStyle="#F4F4F6";x.fill();}
   else if(g.k==="pie"){const of=g.of||6,n=Math.min(of,g.n);x.beginPath();x.arc(12,12,10.6,0,Math.PI*2);x.fillStyle="#1C1C1E";x.fill();x.beginPath();x.moveTo(12,12);x.arc(12,12,9,-Math.PI/2,-Math.PI/2+n/of*Math.PI*2);x.closePath();x.fillStyle=c;x.fill();x.strokeStyle="#1C1C1E";x.lineWidth=.9;for(let i=0;i<of;i++){const t=i/of*Math.PI*2;x.beginPath();x.moveTo(12,12);x.lineTo(12+9*Math.sin(t),12-9*Math.cos(t));x.stroke();}x.beginPath();x.arc(12,12,9,0,Math.PI*2);x.strokeStyle=c;x.globalAlpha=.4;x.lineWidth=1.2;x.stroke();x.globalAlpha=1;}
