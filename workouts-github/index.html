@@ -7270,7 +7270,7 @@ const INTRO_X={
 /* badges on the intro card: "New hardest send" / "Hardest of the day" and "Boulder of the week" */
 const botwName=g=>/good ?climbs/i.test(g||"")?"Good Climb of the Week":/boulder ?world/i.test(g||"")?"Boulder of the World":/climb central|^ccm\b/i.test(g||"")?"Highlight Wall":"Boulder of the week";
 // Flowstate grades are chips: the card says "Yellow chip", the mark still draws from the colour name
-const gradeSay=(gl,gc)=>{if(!gl)return gl;const k=gc?gradeKind(gl,gc):null;return k&&k.k==="fs"&&!/chip$/i.test(gl)?gl+" chip":gl;};
+const gradeSay=(gl,gc)=>{if(!gl)return gl;const k=gc?gradeKind(gl,gc):null;return gl;};
 function introDeco(I,o){if(!I)return I;const tags=[];
   if(o.iHigh!==false&&I.high)tags.push(["New hardest send","acc"]);else if(o.iHigh!==false&&I.top)tags.push(["Hardest of the day","acc"]);
   if(o.iBotw)tags.push(["★ "+botwName(I.gym),"gold"]);const ti=String(o.iTitle||"").trim();return {...I,tags,name:ti||I.name,gl:I.gl||I.grade,grade:gradeSay(I.gl||I.grade,I.gc)};}
