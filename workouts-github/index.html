@@ -7178,6 +7178,16 @@ function drawIntro(x,W,H,t,D,o,I,sticker){
 function rrPath(x,X,Y,w,h,r){r=Math.min(r,h/2,w/2);x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
 // a line of content that rises out of its own mask
 function riseIn(x,W,y,h,q,draw){x.save();x.beginPath();x.rect(0,y-12,W,h+24);x.clip();x.translate(0,(1-q)*(h+20));x.globalAlpha*=Math.min(1,q*1.6);draw();x.restore();}
+/* hero caption kit: tags and gym · date above the giant word, result line (with the grade mark) and title below */
+function heroKit(c,top,bot,line){const {x,W,t,I,u,A,cx}=c;x.save();x.globalAlpha=A;
+  const meta=[I.gym,I.date].filter(Boolean).join("   ·   ").toUpperCase();
+  if(meta)riseIn(x,W,top-70*u,40*u,easeOut((t-.25)/.5),()=>{x.fillStyle="rgba(255,255,255,.88)";capsT(x,meta,cx,top-38*u,WSF.caps(26*u),26*u*.34,"center");});
+  if(I.tags.length){const th=introTagsH(x,I,u,W-128*u);introTags(x,c,top-(meta?100:50)*u-th,"center",easeOut((t-.15)/.5),W-128*u);}
+  const ln=line||`${I.word}${I.tries?"  ·  "+I.tries.toLowerCase():""}`,ly=bot+80*u;
+  riseIn(x,W,ly-50*u,64*u,easeOut((t-.45)/.5),()=>{const fs=fit2(x,ln,WSF.caps,48*u,W*.84,24*u);x.font=WSF.caps(fs);const lw=x.measureText(ln).width,mk=I.gc?64*u:0,sx=cx-(lw+mk)/2;
+    if(I.gc)drawGM(x,I.gl||I.grade,I.gc,sx+22*u,ly-16*u,22*u);x.fillStyle="#FFFFFF";x.textAlign="left";x.fillText(ln,sx+mk,ly);});
+  if(I.name)riseIn(x,W,ly+40*u,60*u,easeOut((t-.6)/.5),()=>{const ns=fit2(x,`“${I.name}”`,WSF.ital,46*u,W*.84,24*u);x.font=WSF.ital(ns);x.fillStyle="rgba(255,255,255,.9)";x.textAlign="center";x.fillText(`“${I.name}”`,cx,ly+84*u);});
+  x.restore();}
 const INTRO_X={
   ledger(c){// a spec sheet: label on the left, value on the right, hairlines drawing in row by row
     const {x,W,H,t,I,u,A,col}=c,acc=I.gc||col,M=72*u,LW=210*u;
@@ -7240,6 +7250,49 @@ const INTRO_X={
       if(I.gc)drawGM(x,I.gl||I.grade,I.gc,sx+22*u,ly-16*u,22*u);x.fillStyle="#FFFFFF";x.textAlign="left";x.fillText(ln,sx+mk,ly);});
     x.restore();
   },
+  // ---- the hero family: one giant word as the picture, the same small caption kit around it ----
+  echo(c){// the grade three times, stacked: outlines above and below slide in to meet the solid one
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47;
+    x.save();x.fillStyle=`rgba(0,0,0,${.4*A})`;x.fillRect(0,0,W,H);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?340:190)*u,W*.86,90*u),step=gs*.8,q=easeOut(t/.8),n=c.portrait?2:1;
+    x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";
+    [[-2,.16],[-1,.4],[1,.4],[2,.16]].forEach(([k,a])=>{if(!c.portrait&&Math.abs(k)>1)return;x.globalAlpha=A*a*q;x.lineWidth=3*u;x.strokeStyle="#FFFFFF";x.strokeText(I.grade,cx,cy+gs*.36+k*step*(.55+.45*q));});
+    x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,cx,cy+gs*.36);x.globalAlpha=A*.35;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.restore();
+    heroKit(c,cy-n*step-gs*.4,cy+n*step+gs*.36-30*u);
+  },
+  shout(c){// the result itself, huge and outlined: FLASH, SENT, PROJECT SENT; the grade drops into the caption
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.44:H*.47,wd=(I.word||"Sent").toUpperCase();
+    x.save();x.fillStyle=`rgba(0,0,0,${.4*A})`;x.fillRect(0,0,W,H);
+    const lines=wd.includes(" ")&&c.portrait?wd.split(" "):[wd],gs=Math.min(...lines.map(l=>fit2(x,l,SXF.wide,(c.portrait?330:260)*u,W*.9,90*u))),lh=gs*.9,top=cy-(lines.length-1)*lh/2;
+    x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";
+    lines.forEach((l,i)=>{const q=easeOut((t-.12*i)/.7),y=top+i*lh+gs*.36+(1-q)*60*u;x.globalAlpha=A*q;x.lineWidth=4*u;x.strokeStyle="#FFFFFF";x.strokeText(l,cx,y);x.globalAlpha=A*q*.22;x.fillStyle=acc;x.fillText(l,cx,y);});
+    x.restore();
+    heroKit(c,top-gs*.5,top+(lines.length-1)*lh+gs*.5+20*u,`${I.grade}${I.tries?"  ·  "+I.tries.toLowerCase():""}`);
+  },
+  glow(c){// the grade lit from inside in its own colour, like a neon sign switching on
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.44:H*.48;
+    x.save();x.fillStyle=`rgba(0,0,0,${.55*A})`;x.fillRect(0,0,W,H);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?480:380)*u,W*.88,110*u),on=easeOut(t/.5),fl=t<.5?(Math.sin(t*60)>0?1:.55):1;
+    x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";x.globalAlpha=A*on*fl;
+    x.shadowColor=acc;x.shadowBlur=60*u;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.shadowBlur=24*u;x.fillText(I.grade,cx,cy+gs*.36);
+    x.shadowBlur=0;x.lineWidth=2.5*u;x.strokeStyle="rgba(255,255,255,.85)";x.strokeText(I.grade,cx,cy+gs*.36);x.restore();
+    heroKit(c,cy-gs*.5,cy+gs*.5);
+  },
+  spine(c){// the grade runs up the left edge like a book spine; the caption sits bottom right
+    const {x,W,H,t,I,u,A,col}=c,acc=I.gc||col,M=64*u;
+    x.save();const sh=x.createLinearGradient(0,0,W,0);sh.addColorStop(0,`rgba(0,0,0,${.55*A})`);sh.addColorStop(.5,`rgba(0,0,0,${.15*A})`);sh.addColorStop(1,`rgba(0,0,0,${.45*A})`);x.fillStyle=sh;x.fillRect(0,0,W,H);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?500:380)*u,H-2*M,100*u),q=easeOut(t/.8);
+    x.translate(M+gs*.72,H-M);x.rotate(-Math.PI/2);x.font=SXF.wide(gs);x.textAlign="left";x.lineJoin="round";x.globalAlpha=A;
+    x.save();x.beginPath();x.rect(0,-gs,(H-2*M)*q,gs*1.4);x.clip();x.lineWidth=4*u;x.strokeStyle="#FFFFFF";x.strokeText(I.grade,0,0);x.globalAlpha=A*.2;x.fillStyle=acc;x.fillText(I.grade,0,0);x.restore();x.restore();
+    const R=W-M;let y=c.portrait?H*.78:H*.7;x.save();x.globalAlpha=A;
+    const meta=[I.gym,I.date].filter(Boolean).join("  ·  ").toUpperCase();
+    if(I.tags.length){const th=introTagsH(x,I,u,W*.55);introTags(x,c,y-th-70*u,"right",easeOut((t-.3)/.5),W*.55);}
+    if(meta)riseIn(x,W,y-34*u,40*u,easeOut((t-.35)/.5),()=>{x.fillStyle="rgba(255,255,255,.85)";capsT(x,meta,R,y,WSF.caps(24*u),24*u*.34,"right");});
+    y+=70*u;const ln=`${I.word}${I.tries?"  ·  "+I.tries.toLowerCase():""}`;
+    riseIn(x,W,y-46*u,60*u,easeOut((t-.5)/.5),()=>{const fs=fit2(x,ln,WSF.caps,46*u,W*.55,24*u);x.font=WSF.caps(fs);x.fillStyle="#FFFFFF";x.textAlign="right";x.fillText(ln,R,y);if(I.gc){const lw=x.measureText(ln).width;drawGM(x,I.gl||I.grade,I.gc,R-lw-34*u,y-fs*.33,20*u);}});
+    if(I.name){y+=62*u;riseIn(x,W,y-44*u,56*u,easeOut((t-.65)/.5),()=>{const ns=fit2(x,`“${I.name}”`,WSF.ital,40*u,W*.55,22*u);x.font=WSF.ital(ns);x.fillStyle="rgba(255,255,255,.9)";x.textAlign="right";x.fillText(`“${I.name}”`,R,y);});}
+    x.fillStyle=acc;x.fillRect(R-120*u*easeOut((t-.4)/.5),y+28*u,120*u*easeOut((t-.4)/.5),5*u);x.restore();
+  },
   corner(c){// small and out of the way: top right, stacked, right-aligned
     const {x,W,H,t,I,u,A,col}=c,acc=I.gc||col,M=60*u,R=W-M;
     x.save();const rg=x.createRadialGradient(W,0,0,W,0,W*.75);rg.addColorStop(0,`rgba(0,0,0,${.6*A})`);rg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=rg;x.fillRect(0,0,W,H*.5);
@@ -7292,7 +7345,7 @@ function drawIntro_(x,W,H,t,D,o,I,sticker){
   const lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
   x.save();x.textBaseline="alphabetic";
   if(INTRO_X[o.intro]){try{const c={x,W,H,t,o,I,u,portrait,cx,col,A,lum};INTRO_X[o.intro](c);
-      if(o.intro!=="hero"&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
+      if(!["hero","echo","shout","glow","spine"].includes(o.intro)&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
         if(o.intro==="panel"){x.beginPath();x.rect(0,0,PW*easeOut(t/.6),H);x.clip();introTags(x,{...c,W:PW+16*u},(portrait?H*.14:H*.12)+80*u,"left",q,PW-96*u);}
         else if(o.intro==="corner")introTags(x,c,64*u+330*u,"right",q,W*.6);
         else if(o.intro==="frame")introTags(x,c,54*u+110*u,"center",q,W-220*u);
@@ -7687,7 +7740,7 @@ function openTracker(link,back,init){
   const f=link?sendFacts(link.s,link.i):null,gc=f&&f.p.gc;
   const gp=link?placeOf(link.s):placeById(defaultPlaceFor("climb")),hasGL=!!logoOf(gp);
   const o={glogo:"off",gcorner:"tr",skel:"neon",trail:"hips",trailLen:"fade",color:gc?"grade":"#CDF54A",dim:false,timer:false,sound:true,sticker:link?"top":"off",intro:link?"title":"off",introLen:"auto",q:"full",cam:"follow",zoom:"medium",shape:"9:16",box:"off",push:false,preview:false,look:"natural",bars:false,vign:false,meter:false,endStats:false,speed:"off",iHigh:true,iBotw:!!(f&&f.p.botw),iTitle:""};
-  try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","echo","shout","glow","spine","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
   const saveO=()=>{try{const sv={};for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])sv[k]=o[k];localStorage.setItem("workouts-motion-v1",JSON.stringify(sv));}catch(e){}};
   const colOf=()=>o.color==="grade"?(gc||"#CDF54A"):o.color;
   let loop=0,pv=null;
@@ -7784,7 +7837,7 @@ function openTracker(link,back,init){
       ${seg("Color","color",cols)}
       ${seg("Look","look",[["natural","Natural"],["warm","Warm"],["cool","Cool"],["mono","Mono"],["punchy","Punchy"]])}
       ${seg("Speed up still parts","speed",[["off","Off"],["2","2×"],["4","4×"],["fit","Fit to 1 min"]])}<p class="hint" id="mt-spd" style="margin-top:6px"></p>
-      ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["corner","Corner"],["panel","Panel"]].map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
+      ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["echo","Echo"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["corner","Corner"],["panel","Panel"]].map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
         +`<div class="tchips" style="margin-top:10px">${f.high||f.top?`<button class="tchip" data-mi="iHigh" aria-pressed="${o.iHigh!==false}">${f.high?"New hardest send":"Hardest of the day"}</button>`:""}<button class="tchip" data-mi="iBotw" aria-pressed="${!!o.iBotw}">★ ${esc(botwName(f.gym))}</button></div>
         <label for="mt-ititle" style="margin-top:10px">Title on the card</label><input id="mt-ititle" type="text" maxlength="40" placeholder="${esc(f.name||"e.g. The Blue Crimp, Comp final, Birthday send")}" value="${esc(o.iTitle)}">
         <p class="hint">${f.high?"This is harder than anything you'd sent before at this grade scale, so it's tagged automatically. ":""}${esc(botwName(f.gym))} is saved with this problem.</p>`+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
