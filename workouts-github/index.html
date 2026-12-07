@@ -478,6 +478,7 @@ select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(
 .timer b{font-family:var(--num);font-size:1.5rem;min-width:64px}
 .timer button{padding:7px 10px;border-radius:8px;background:var(--surface);font-weight:600;font-size:.82rem}
 .timer button.on{background:var(--ink);color:var(--surface)}
+.ctimer{margin:12px 0 10px}.ctimer b{color:var(--climb)}
 .cal{background:var(--surface);border-radius:16px;padding:12px}
 .calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .calh b{font-family:var(--num);font-size:1.5rem;font-weight:800}
@@ -4306,7 +4307,7 @@ $("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 /* ---------- rest timer ---------- */
-let restEnd=0,restIv=null,restFor=-1,restDur=0;
+let restEnd=0,restIv=null,restFor=-1,restDur=0,restCtx="lift";
 const restLeft=()=>Math.max(0,Math.round((restEnd-Date.now())/1000));
 function startRest(sec,k){
   clearInterval(restIv);restEnd=sec?Date.now()+sec*1000:0;restFor=sec&&k!=null?k:-1;restDur=sec||0;
@@ -4314,7 +4315,7 @@ function startRest(sec,k){
     document.querySelectorAll("[data-irk]").forEach(r=>{const on=!!left&&+r.dataset.irk===restFor;r.hidden=!on;if(on){r.querySelector(".irt").textContent=fmtClock(left);r.querySelector(".irbar i").style.transform=`scaleX(${restDur?left/restDur:0})`;}});
     document.querySelectorAll("[data-irs]").forEach(b=>b.hidden=!!left&&+b.dataset.irs===restFor);
     document.querySelectorAll("[data-rest]").forEach(b=>b.classList.toggle("on",!!left&&+b.dataset.rest===sec));
-    if(restEnd&&!left){clearInterval(restIv);restEnd=0;restFor=-1;if(navigator.vibrate)navigator.vibrate([200,100,200]);toast("Rest's over. Next set!");}};
+    if(restEnd&&!left){clearInterval(restIv);restEnd=0;restFor=-1;if(navigator.vibrate)navigator.vibrate([200,100,200]);toast(restCtx==="climb"?"Rest's over. Next attempt!":"Rest's over. Next set!");restCtx="lift";}};
   tick();if(sec)restIv=setInterval(tick,500);
 }
 /* ---------- hangboard repeater timer ---------- */
@@ -4394,6 +4395,7 @@ function openForm(existing,preset){
       body+=`<div${BD?" hidden":""}><label>Grade system</label><div class="seg" id="gsys">${Object.entries(GSYS).map(([k,t])=>`<button data-gs="${k}" aria-pressed="${d.gs===k}">${t}</button>`).join("")}</div>
       ${d.gs==="color"?`<p class="hint">${placeById(d.placeId)&&placeById(d.placeId).circuit?`Using ${esc(placeById(d.placeId).name)}'s circuit. Edit it from the Places tab.`:`Using your default circuit. To give ${placeById(d.placeId)?esc(placeById(d.placeId).name):"a gym"} its own colors, edit the place in the Places tab.`}</p>`:d.gs==="custom"?`<p class="hint">Edit your custom grades in Settings, from easiest to hardest.</p>`:""}
 </div>
+      <div class="timer ctimer" aria-label="Rest between attempts"><b id="rt">${restLeft()?fmtClock(restLeft()):"Rest"}</b>${[60,120,180,240,300].map(t=>`<button type="button" data-rest="${t}">${t/60} min</button>`).join("")}<button type="button" data-radd="30" aria-label="Add 30 seconds">+30s</button><button type="button" data-rest="0">Stop</button></div>
       ${tallyHTML(list)}
       <label>Problems</label><p class="hint" id="csum" style="margin:-2px 0 8px"></p><div id="plist">${d.probs.length?"":`<p class="hint" style="margin:0 0 8px">Tap a grade above each time you send, or add a problem to log attempts, style and holds.</p>`}${d.probs.map((p,i)=>{const L=list[p.g],det=!!(p.name||p.proj||p.style||(p.holds&&p.holds.length)||(p.moves&&p.moves.length))||openProbs.has(i);return `<div class="prob" style="--c:var(--climb)" data-res="${p.res}">
         <div class="ph"><span class="pgrade">${L&&L.color?`<i class="pdot">${gm(L.label,L.color)}</i>`:""}<b id="ph${i}">${esc(L?L.label:"?")}</b><span class="pnum">#${i+1}</span></span><div><button class="x xshare" data-pshr="${i}" aria-label="Share this ${p.res==="attempt"?"attempt":"send"}">${icon("share")}</button><button class="x" data-pdup="${i}" aria-label="Duplicate problem">⧉</button><button class="x" data-prm="${i}" aria-label="Remove problem">×</button></div></div>
@@ -4567,7 +4569,8 @@ function openForm(existing,preset){
     if($("f-diff"))$("f-diff").querySelectorAll("button").forEach(b=>b.onclick=()=>{d.diff=d.diff===b.dataset.v?null:b.dataset.v;$("f-diff").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z.dataset.v===d.diff));});
     if($("f-cond"))$("f-cond").querySelectorAll("button").forEach(b=>b.onclick=()=>{d.cond=d.cond||[];const i=d.cond.indexOf(b.dataset.v);if(i>=0)d.cond.splice(i,1);else d.cond.push(b.dataset.v);b.setAttribute("aria-pressed",i<0);});
     if($("f-summit"))$("f-summit").onclick=()=>{d.summit=!d.summit;$("f-summit").setAttribute("aria-pressed",d.summit);};
-    sh0.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));
+    sh0.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>{restCtx=d.type==="climb"?"climb":"lift";haptic("light");startRest(+b.dataset.rest);});
+    sh0.querySelectorAll("[data-radd]").forEach(b=>b.onclick=()=>{restCtx=d.type==="climb"?"climb":"lift";haptic("light");const l=restLeft();startRest(Math.max(30,l+(+b.dataset.radd)));if(!l)restDur=30;});
     sh0.querySelectorAll("[data-mu]").forEach(b=>b.onclick=()=>{const k=b.dataset.mu.indexOf(":"),i=+b.dataset.mu.slice(0,k),m=b.dataset.mu.slice(k+1);const e=d.ex[i];if(!e)return;e.mus=e.mus||[];const j=e.mus.indexOf(m);if(j>=0)e.mus.splice(j,1);else e.mus.push(m);b.setAttribute("aria-pressed",j<0);});
     sh0.querySelectorAll(".exn").forEach((inp,i)=>inp.onchange=()=>{const e=d.ex[i];if(e&&exByName(inp.value)){read();setTimeout(()=>{const a=document.activeElement,cls=a&&a.classList&&["exn","exs","exr","exw"].find(c=>a.classList.contains(c)),row=cls?[...document.querySelectorAll("."+cls)].indexOf(a):-1;draw();if(cls&&row>=0){const t=document.querySelectorAll("."+cls)[row];if(t)t.focus();}},0);return;}if(e&&(!e.mus||!e.mus.length)){e.mus=guessMuscles(inp.value);sh0.querySelectorAll(`[data-mu^="${i}:"]`).forEach(z=>z.setAttribute("aria-pressed",e.mus.includes(z.dataset.mu.split(":")[1])));}});
     sh0.querySelectorAll(".pproj").forEach(sel=>sel.onchange=()=>{
