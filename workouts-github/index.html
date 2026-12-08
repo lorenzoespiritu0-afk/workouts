@@ -483,6 +483,8 @@ select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(
 .lab-bar{display:flex;align-items:center;gap:12px;margin-bottom:6px}.lab-bar .btn{flex:none;min-width:84px;margin:0}.lab-bar input{flex:1}.lab-bar span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:38px;text-align:right}
 .lab-top{position:sticky;top:-24px;z-index:3;background:var(--surface);padding:8px 0 4px;margin:0 -4px;padding-inline:4px}
 .igrp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}.ipick+.igrp{margin-top:12px}.ipos{margin-top:8px;padding:8px;border-radius:14px;background:var(--chip)}
+.anim-entry{width:100%;margin:8px 0 2px}
+#an-stage canvas{aspect-ratio:var(--ar,9/16)}
 .lab-entry{width:100%;margin:4px 0 6px}
 .gch{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--climb) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--climb) 28%,transparent)}
 .gch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.gch-h b{font-size:15px}.gch-h span{font-size:12px;color:var(--muted);text-align:right}
@@ -5896,6 +5898,88 @@ async function withLogo(c,o,hex){
   drawLock(x,X,Y,lh,o,col,!!(o.shadow&&!glass));return out;
 }
 let shareDl=null;
+/* Animated share: the chosen share style over your photo, a video clip or a plain backdrop. The route draws itself
+   first, then the card rises in band by band while the numbers count up (pre-rendered, so playback stays smooth).
+   Recorded in real time from a canvas, like the climb video export. */
+const ANIM_FR={story:[1080,1920],post:[1080,1350],square:[1080,1080]};
+async function openShareAnim(s,o0){
+  const hasRoute=!!(s.track&&s.track.length>1),cardio=!["lift","climb","hang"].includes(s.type)&&(s.dist>0||s.dur>0);
+  const o={...o0,bg:"none",depth:false};let photo=o0.upimg||(s.photo?await photoURL(s.id):null);
+  const A={fr:"story",bg:photo?"photo":"dark",route:hasRoute&&o.style!=="trace",len:6,count:cardio};
+  let img=null,vid=null,frames=[],busy=false,stopped=false;
+  const segA=(id,arr,cur)=>`<div class="seg" id="${id}">${arr.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join("")}</div>`;
+  openSheet(`<h3>Animate</h3><p class="sub">${hasRoute?"Your route draws itself, then your":"Your"} share card rises in${cardio?" and the numbers count up":""}. Saved as a video for Stories or Reels.</p>
+    <div class="lab-top"><div class="lab-stage" id="an-stage"><canvas id="an-cv"></canvas></div></div>
+    <div class="row"><button class="btn primary" id="an-save">Save video</button><button class="btn" id="an-back">Back</button></div><p class="hint" id="an-hint">Uses the style you picked on the share screen.</p>
+    <div class="opts" style="--c:#F5F5F7;--ct:#000">
+      <div class="plabel">Frame</div>${segA("an-fr",[["story","Story 9:16"],["post","Post 4:5"],["square","Square"]],A.fr)}
+      <div class="plabel">Background</div>${segA("an-bg",[...(photo?[["photo","Photo"]]:[]),["dark","Dark"],["color","Colour"]],A.bg)}
+      <div class="tchips" style="margin-top:8px"><label class="tchip" for="an-ph" style="cursor:pointer">Use a photo…</label><label class="tchip" for="an-vd" style="cursor:pointer">Use a video clip…</label></div><input id="an-ph" type="file" accept="image/*" hidden><input id="an-vd" type="file" accept="video/*" hidden>
+      ${hasRoute?`<div class="plabel">Route</div>${segA("an-rt",[["1","Draws itself"],["0","Off"]],A.route?"1":"0")}`:""}
+      <div class="plabel">Length</div>${segA("an-len",[["5","5 s"],["8","8 s"],["12","12 s"]],A.len)}
+      ${cardio?`<div class="plabel">Numbers</div>${segA("an-ct",[["1","Count up"],["0","Still"]],"1")}`:""}
+    </div>`);
+  const cv=$("an-cv"),x=cv.getContext("2d");
+  const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});
+  if(photo)img=await loadImg(photo);
+  // the card frames: one per count-up step, the session's distance and time scaled together so pace stays true
+  const build=async()=>{if(busy)return;busy=true;$("an-hint").textContent="Preparing…";
+    const oo={...o,route:A.route?false:o.route};const K=A.count?14:1,out=[];
+    for(let k=0;k<K;k++){const p=K===1?1:.08+.92*Math.pow(k/(K-1),.8),sc=p===1?s:{...s,dist:s.dist?s.dist*p:s.dist,dur:s.dur?Math.round(s.dur*p):s.dur,elev:s.elev?s.elev*p:s.elev,cal:s.cal?s.cal*p:s.cal};
+      try{out.push(o.style==="classic"?await drawShare(sc,oo):await drawPoster(sc,oo));}catch(e){console.warn(e);if(!out.length)throw e;}}
+    frames=out;busy=false;$("an-hint").textContent="Uses the style you picked on the share screen.";};
+  const sizeCv=(scale)=>{const [W,H]=ANIM_FR[A.fr];cv.width=W*scale;cv.height=H*scale;$("an-stage").style.setProperty("--ar",`${W}/${H}`);};
+  let P=null,PK="";
+  const cover=(m,mw,mh,W,H,z)=>{const sc=Math.max(W/mw,H/mh)*z;x.drawImage(m,(W-mw*sc)/2,(H-mh*sc)/2,mw*sc,mh*sc);};
+  const frame=(W,H,t)=>{const u=W/1080,T=A.len,col=TYPE_HEX[s.type]||"#FC4C02";x.save();
+    if(vid&&vid.readyState>=2)cover(vid,vid.videoWidth,vid.videoHeight,W,H,1);
+    else if(A.bg==="photo"&&img)cover(img,img.width,img.height,W,H,1+.08*Math.min(1,t/T));
+    else if(A.bg==="color"){x.fillStyle=col;x.fillRect(0,0,W,H);}
+    else{x.fillStyle="#0B0B0C";x.fillRect(0,0,W,H);const g=x.createRadialGradient(W*.25,H*.25,10,W*.25,H*.25,W);g.addColorStop(0,"rgba(255,255,255,.10)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H);}
+    if(vid||(A.bg==="photo"&&img)){const sh=x.createLinearGradient(0,H*.35,0,H);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.55)");x.fillStyle=sh;x.fillRect(0,H*.35,W,H*.65);}
+    const F=frames[frames.length-1],tall=F&&F.height/F.width>1.25;
+    if(A.route&&hasRoute){const rx=W*.1,ry=tall?H*.2:H*.07,rw=W*.8,rh=tall?H*.45:H*(A.fr==="story"?.4:.36),key=[W,H,tall].join();if(PK!==key){P=projector(s.track,rw,rh,14*u);PK=key;}
+      const n=s.track.length,pr=(z=>z*z*(3-2*z))(Math.max(0,Math.min(1,(t-.25)/(T*.42)))),end=pr*(n-1),ei=Math.floor(end);
+      const fadeR=tall?1-.55*Math.max(0,Math.min(1,(t-T*.5)/.8)):1;
+      x.translate(rx,ry);x.lineJoin="round";x.lineCap="round";
+      x.globalAlpha=.22*fadeR;x.strokeStyle="#FFFFFF";x.lineWidth=8*u;x.beginPath();for(let i=0;i<n;i++){const [a,b]=P(i);i?x.lineTo(a,b):x.moveTo(a,b);}x.stroke();
+      if(pr>0){x.globalAlpha=fadeR;x.strokeStyle=col;x.lineWidth=12*u;x.shadowColor=col;x.shadowBlur=24*u;x.beginPath();for(let i=0;i<=ei;i++){const [a,b]=P(i);i?x.lineTo(a,b):x.moveTo(a,b);}
+        let hx,hy;if(ei<n-1){const [a0,b0]=P(ei),[a1,b1]=P(ei+1),f=end-ei;hx=a0+(a1-a0)*f;hy=b0+(b1-b0)*f;x.lineTo(hx,hy);}else[hx,hy]=P(n-1);x.stroke();x.shadowBlur=0;
+        const [sx,sy]=P(0);x.fillStyle="#FFFFFF";x.beginPath();x.arc(sx,sy,10*u,0,7);x.fill();
+        const pu=(t*2)%1;x.globalAlpha=fadeR*(1-pu)*.6;x.strokeStyle="#FFFFFF";x.lineWidth=4*u;x.beginPath();x.arc(hx,hy,(14+26*pu)*u,0,7);x.stroke();
+        x.globalAlpha=fadeR;x.fillStyle="#FFFFFF";x.beginPath();x.arc(hx,hy,13*u,0,7);x.fill();x.fillStyle=col;x.beginPath();x.arc(hx,hy,7*u,0,7);x.fill();}
+      x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;}
+    if(F){const t0=A.route&&hasRoute?.3+T*.3:.3,q=t-t0;if(q>0){const ci=Math.round((z=>1-Math.pow(1-z,3))(Math.min(1,q/1.8))*(frames.length-1)),Fi=frames[ci];
+      const M=50*u,bx=M,bw=W-2*M,top=tall||!(A.route&&hasRoute)?M:H*(A.fr==="story"?.5:.46),bh=H-top-M,sc=Math.min(bw/Fi.width,bh/Fi.height),dw=Fi.width*sc,dh=Fi.height*sc,dx=(W-dw)/2,dy=tall||!(A.route&&hasRoute)?(H-dh)/2:H-M-dh;
+      const NB=12,bhS=Fi.height/NB;for(let b=0;b<NB;b++){const qb=(z=>1-Math.pow(1-z,3))(Math.max(0,Math.min(1,(q-b*.06)/.6)));if(qb<=0)continue;x.globalAlpha=qb;x.drawImage(Fi,0,b*bhS,Fi.width,bhS,dx,dy+b*bhS*sc+(1-qb)*46*u,dw,bhS*sc+1);}x.globalAlpha=1;}}
+    x.restore();};
+  sizeCv(.5);await build();
+  let st=performance.now(),raf=0;
+  const loop=now=>{if(!document.body.contains(cv)||stopped){cancelAnimationFrame(raf);return;}const T=A.len,t=((now-st)/1000)%(T+.8);if(vid&&vid.paused)vid.play().catch(()=>{});frame(cv.width,cv.height,Math.min(t,T));raf=requestAnimationFrame(loop);};
+  raf=requestAnimationFrame(loop);
+  const restart=()=>{st=performance.now();if(vid)try{vid.currentTime=0;}catch(e){}};
+  const segOn=(id,fn)=>{const el=$(id);if(!el)return;el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));haptic("light");await fn(b.dataset.v);restart();});};
+  segOn("an-fr",v=>{A.fr=v;sizeCv(.5);PK="";});
+  segOn("an-bg",v=>{A.bg=v;if(vid){vid.pause();vid=null;}});
+  segOn("an-rt",async v=>{A.route=v==="1";await build();});
+  segOn("an-len",v=>{A.len=+v;});
+  segOn("an-ct",async v=>{A.count=v==="1";await build();});
+  $("an-ph").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;img=await loadImg(URL.createObjectURL(f));photo=1;A.bg="photo";if(vid){vid.pause();vid=null;}document.querySelectorAll("#an-bg button").forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="photo"));restart();};
+  $("an-vd").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.src=URL.createObjectURL(f);v.play().catch(()=>{});vid=v;document.querySelectorAll("#an-bg button").forEach(z=>z.setAttribute("aria-pressed",false));restart();};
+  $("an-back").onclick=()=>{stopped=true;if(vid)vid.pause();closeSheet();setTimeout(()=>openShare(s),220);};
+  $("an-save").onclick=async()=>{const b=$("an-save");if(b.disabled)return;b.disabled=true;
+    try{if(!window.MediaRecorder||!cv.captureStream)throw new Error("norec");
+      stopped=true;sizeCv(1);PK="";const W=cv.width,H=cv.height,stream=cv.captureStream(30);
+      const types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"],mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+      const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12e6}:{}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};const done=new Promise(r=>rec.onstop=r);
+      if(vid){vid.currentTime=0;await vid.play().catch(()=>{});}
+      const T=A.len+.6;frame(W,H,0);rec.start(250);const t0=performance.now();
+      await new Promise(r=>{const f=()=>{const t=(performance.now()-t0)/1000;frame(W,H,Math.min(t,A.len));b.textContent=`Recording ${Math.min(100,Math.round(t/T*100))}%`;if(t>=T){r();return;}requestAnimationFrame(f);};f();});
+      rec.stop();await done;const type=(mime||chunks[0]&&chunks[0].type||"video/webm").split(";")[0],blob=new Blob(chunks,{type});
+      await saveBlob(blob,(titleOf(s)+" animated").toLowerCase().replace(/[^a-z0-9]+/g,"-")+(type.includes("mp4")?".mp4":".webm"),"Video");
+    }catch(e){console.warn(e);toast(String(e&&e.message)==="norec"?"This browser can't record video":"Couldn't make the video");}
+    finally{b.disabled=false;b.textContent="Save video";if(document.body.contains(cv)){sizeCv(.5);PK="";stopped=false;st=performance.now();raf=requestAnimationFrame(loop);}}};
+}
 function openShare(s){
   const hasRoute=!!(s.track&&s.track.length>1);
   const o={layout:"stack",size:"fit",color:"#FFFFFF",font:"sport",align:"center",bg:"none",title:true,date:true,place:false,route:hasRoute,trophies:false,level:false,shadow:false,outline:false,rcolor:"same",sends:s.type==="climb"&&sendGroups(s).length>0,mus:s.type==="lift"&&!!(s.ex&&s.ex.length),stats:defaultStats(s),
@@ -5915,6 +5999,7 @@ function openShare(s){
   openSheet(`<h3>Share as image</h3><p class="sub">Transparent PNG unless you pick a background. Put it over a photo in Instagram Stories or any photo editor.</p>
     <div class="preview" id="pv"><span style="color:#fff">Drawing…</span></div>
     <div class="row"><button class="btn primary" id="ssave">Save image</button><button class="btn" id="scopy">Copy image</button></div>
+    <button class="btn anim-entry" id="sanim" type="button">▶ Animate it · save as a video</button>
     <p class="hint" id="shint">You can also press and hold the image above and choose "Save to Photos".</p>
     <div class="opts" style="--c:#F5F5F7;--ct:#000" id="sopts" data-style="${o.style}" data-logo="${o.logo}" data-bg="${o.bg}">
       <div class="plabel">Style</div>${segH("o-style","style",[["classic","Classic"],["week","Weekday"],["splits","Splits"]])}${segH("o-style2","style",[["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[])])}${segH("o-style3","style",[["giant","Giant"],["cover","Cover"],["frame","Frame"]])}
@@ -5995,6 +6080,7 @@ function openShare(s){
   if($("o-spos"))$("o-spos").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.spos=b.dataset.v;$("o-spos").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));haptic("light");redraw();});
   $("sback").onclick=()=>openDetail(s);
   const fname=(titleOf(s)+" "+s.date).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
+  $("sanim").onclick=()=>{closeSheet();setTimeout(()=>openShareAnim(s,o),220);};
   $("ssave").onclick=async()=>{
     if(!blob)return;
     const file=new File([blob],fname,{type:"image/png"});
@@ -7377,8 +7463,8 @@ function heroKit(c,top,bot,line){const {x,W,t,I,u,A,cx}=c;x.save();x.globalAlpha
   x.restore();}
 const INTRO_POS=[["minimal","Bottom left"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"]],INTRO_POSV=INTRO_POS.map(p=>p[0]);
 const INTRO_GROUPS=[["Clean",[["classic","Classic"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["corner","Corner"],["panel","Panel"]]],
-  ["Big type",[["hero","Hero"],["echo","Echo"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["cutout","Cutout"],["split","Split"],["stack","Stack"],["fill","Fill"]]],
-  ["Dance floor",[["pulse","Pulse"],["tunnel","Tunnel"],["loop","Loop"],["wave","Wave"]]]];
+  ["Big type",[["hero","Hero"],["echo","Echo"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["stack","Stack"],["fill","Fill"]]],
+  ["Dance floor",[["pulse","Pulse"],["tunnel","Tunnel"],["loop","Loop"]]]];
 const INTRO_LIST=[["off","Off"],...INTRO_POS,...INTRO_GROUPS.flatMap(g=>g[1]).filter(z=>z[0]!=="classic")];
 /* the intro picker: grouped chips, with the five placements of the plain card folded into "Classic" plus a position row */
 function introPickHTML(cur,withOff){const lastPos=(()=>{try{const v=localStorage.getItem("workouts-intro-pos");return INTRO_POSV.includes(v)?v:"minimal";}catch(e){return "minimal";}})(),cp=INTRO_POSV.includes(cur)?cur:lastPos;
@@ -7542,16 +7628,6 @@ const INTRO_X={
     x.textAlign="center";const sc=1+.035*kick*inq*(1-cq);x.translate(cx,cy);x.scale(sc,sc);x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,0,gs*.36);x.globalAlpha=A*.3;x.fillStyle=acc;x.fillText(I.grade,0,gs*.36);x.restore();
     heroKit(c,cy-R*rh-gs*.2,cy+R*rh+gs*.1);
   },
-  wave(c){// each letter rides a slow sine like a crowd's hands, two outline copies trailing underneath
-    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{cq,inq}=beatOf(t);
-    x.save();x.fillStyle=`rgba(0,0,0,${.42*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
-    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?360:260)*u,W*.8,90*u);x.font=SXF.wide(gs);x.textAlign="left";x.lineJoin="round";
-    const ch=[...I.grade],ws=ch.map(z=>x.measureText(z).width),tw=ws.reduce((a,b)=>a+b,0),amp=gs*.11*inq*(1-cq),w0=2*Math.PI*124/60/2;
-    const draw=(lag,dy,fn)=>{let X=cx-tw/2;ch.forEach((z,i)=>{const y=cy+gs*.36+Math.sin(t*w0-i*.75-lag)*amp+dy;fn(z,X,y);X+=ws[i];});};
-    [[1.1,gs*.34,.18],[.55,gs*.17,.38]].forEach(([lag,dy,a])=>{x.globalAlpha=A*inq*a*(1-cq);x.lineWidth=3*u;x.strokeStyle="#FFFFFF";draw(lag,dy*(1-cq),(z,X,y)=>x.strokeText(z,X,y));});
-    x.globalAlpha=A;x.fillStyle="#FFFFFF";draw(0,0,(z,X,y)=>x.fillText(z,X,y));x.globalAlpha=A*.32;x.fillStyle=acc;draw(0,0,(z,X,y)=>x.fillText(z,X,y));x.restore();
-    heroKit(c,cy-gs*.62,cy+gs*.62);
-  },
   echo(c){// the grade three times, stacked: outlines above and below slide in to meet the solid one
     const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47;
     x.save();x.fillStyle=`rgba(0,0,0,${.4*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
@@ -7562,26 +7638,6 @@ const INTRO_X={
     [[-2,.16],[-1,.4],[1,.4],[2,.16]].forEach(([k,a])=>{if(!c.portrait&&Math.abs(k)>1)return;x.globalAlpha=A*a*q*(1-cq*.85);x.lineWidth=3*u;x.strokeStyle="#FFFFFF";x.strokeText(I.grade,cx,cy+gs*.36+k*step*(.55+.45*q)*(1-cq));});
     x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,cx,cy+gs*.36);x.globalAlpha=A*.35;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.restore();
     heroKit(c,cy-n*step-gs*.4,cy+n*step+gs*.36-30*u);
-  },
-  cutout(c){// the grade is a window: everything else goes dark and the climb shows through the letters
-    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{cq}=beatOf(t),q=easeOut(t/.7);
-    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?560:440)*u,W*.94,140*u),sc=(1.25-.25*q)*(1+.15*cq);
-    let L=drawIntro._C;const cw=x.canvas.width,ch=x.canvas.height;if(!L||L.width!==cw||L.height!==ch){L=document.createElement("canvas");L.width=cw;L.height=ch;drawIntro._C=L;}
-    const l=L.getContext("2d");l.setTransform(1,0,0,1,0,0);l.clearRect(0,0,cw,ch);l.setTransform(x.getTransform());
-    l.fillStyle=`rgba(8,8,10,${.82*A*q})`;l.fillRect(0,0,W,H);l.globalCompositeOperation="destination-out";l.save();l.translate(cx,cy);l.scale(sc,sc);l.font=SXF.wide(gs);l.textAlign="center";l.fillText(I.grade,0,gs*.36);l.restore();l.globalCompositeOperation="source-over";
-    x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(L,0,0);x.restore();INTRO_LITF(x);
-    x.save();x.translate(cx,cy);x.scale(sc,sc);x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";x.globalAlpha=A*q;x.lineWidth=4*u/sc;x.strokeStyle=acc;x.strokeText(I.grade,0,gs*.36);x.restore();
-    heroKit(c,cy-gs*.55,cy+gs*.42);
-  },
-  split(c){// the grade cut in two along its middle: the halves slide in from opposite sides and lock on an accent line
-    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{cq}=beatOf(t),q=easeOut(t/.75);
-    x.save();x.fillStyle=`rgba(0,0,0,${.42*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
-    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?460:340)*u,W*.88,110*u),off=(1-q)*W*.7+cq*W*.7,by=cy+gs*.36,mid=by-gs*.36;
-    x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";
-    [[-1,0,mid,"#FFFFFF"],[1,mid,H,null]].forEach(([d,y0,y1,f])=>{x.save();x.beginPath();x.rect(0,y0,W,y1-y0);x.clip();x.globalAlpha=A;const X=cx+d*off;
-      if(f){x.fillStyle=f;x.fillText(I.grade,X,by);x.globalAlpha=A*.3;x.fillStyle=acc;x.fillText(I.grade,X,by);}else{x.lineWidth=4*u;x.strokeStyle="#FFFFFF";x.strokeText(I.grade,X,by);x.globalAlpha=A*.2;x.fillStyle=acc;x.fillText(I.grade,X,by);}x.restore();});
-    const lw=W*.9*easeOut((t-.45)/.5)*(1-cq);x.globalAlpha=A;x.fillStyle=acc;x.fillRect(cx-lw/2,mid-3*u,lw,6*u);x.restore();
-    heroKit(c,cy-gs*.55,cy+gs*.45);
   },
   stack(c){// poster type: grade, result and tries stacked and each set to the same width, alternating solid and outline
     const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,{cq}=beatOf(t),bw=W*(c.portrait?.84:.5);
@@ -7688,7 +7744,7 @@ function drawIntro_(x,W,H,t,D,o,I,sticker){
   const lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
   x.save();x.textBaseline="alphabetic";
   if(INTRO_X[o.intro]){try{const c={x,W,H,t,o,I,u,portrait,cx,col,A,lum};INTRO_X[o.intro](c);
-      if(!["hero","echo","shout","glow","spine","pulse","tunnel","loop","wave","cutout","split","stack","fill"].includes(o.intro)&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
+      if(!["hero","echo","shout","glow","spine","pulse","tunnel","loop","stack","fill"].includes(o.intro)&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
         if(o.intro==="panel"){x.beginPath();x.rect(0,0,PW*easeOut(t/.6),H);x.clip();introTags(x,{...c,W:PW+16*u},(portrait?H*.14:H*.12)+80*u,"left",q,PW-96*u);}
         else if(o.intro==="corner")introTags(x,c,64*u+330*u,"right",q,W*.6);
         else if(o.intro==="frame")introTags(x,c,54*u+110*u,"center",q,W-220*u);
@@ -8100,7 +8156,7 @@ function openTracker(link,back,init){
   const f=link?sendFacts(link.s,link.i):null,gc=f&&f.p.gc;
   const gp=link?placeOf(link.s):placeById(defaultPlaceFor("climb")),hasGL=!!logoOf(gp);
   const o={glogo:"off",gcorner:"tr",skel:"neon",trail:"hips",trailLen:"fade",color:gc?"grade":"#CDF54A",dim:false,timer:false,sound:true,sticker:link?"top":"off",intro:link?"title":"off",introLen:"auto",q:"full",cam:"follow",zoom:"medium",shape:"9:16",box:"off",push:false,preview:false,look:"natural",bars:false,vign:false,meter:false,endStats:false,speed:"off",reveal:true,iHigh:true,iBotw:!!(f&&f.p.botw),iTitle:""};
-  try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","echo","pulse","tunnel","loop","wave","cutout","split","stack","fill","shout","glow","spine","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","echo","pulse","tunnel","loop","stack","fill","shout","glow","spine","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
   const saveO=()=>{try{const sv={};for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])sv[k]=o[k];localStorage.setItem("workouts-motion-v1",JSON.stringify(sv));}catch(e){}};
   const colOf=()=>o.color==="grade"?(gc||"#CDF54A"):o.color;
   let loop=0,pv=null;
