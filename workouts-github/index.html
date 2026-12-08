@@ -7472,7 +7472,7 @@ function drawSpeedBadge(x,r,W,H,u){
   x.textAlign="left";x.textBaseline="middle";x.fillText(txt,X+46*u,Y+27*u);x.restore();
 }
 /* hold reveal: before the video starts, the first frame holds still for a few seconds with the problem lit up */
-const revealDur=(o,ex)=>o&&o.holds&&o.reveal!==false&&ex&&ex.route&&ex.route.holds&&ex.route.holds.length?3:0;
+const revealDur=()=>0;// the freeze was taken out (it made playback stutter); kept as a switch-off so the code paths stay simple
 function drawPoseFrame(x,v,tr,t,W,H,o,extra){
   const rev=extra&&extra.rev!=null?extra.rev:null;if(rev!=null)t=0;
   const cam=extra&&extra.cam,hasIntro=!!(extra&&extra.I&&o.intro&&o.intro!=="off"),D=hasIntro?introDur(o,extra):0;
@@ -7865,7 +7865,7 @@ function openTracker(link,back,init){
         <p class="hint">${f.high?"This is harder than anything you'd sent before at this grade scale, so it's tagged automatically. ":""}${esc(botwName(f.gym))} is saved with this problem.</p>`+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
       ${link?seg("Send sticker","sticker",[["off","Off"],["top","At the top"],["all","Whole video"]]):""}
       ${hasGL?seg(`${esc(gp.name)} logo`,"glogo",[["off","Off"],["tile","Badge"],["color","Logo"],["white","White"]])+`<div id="mt-gc"${o.glogo==="off"?" hidden":""}>${seg("Logo corner","gcorner",[["tl","Top left"],["tr","Top right"],["bl","Bottom left"],["br","Bottom right"]])}</div>`:""}
-      <div class="plabel">Problem holds</div><div class="tchips"><button class="tchip" id="mt-holds">${st.route?"Re-pick the holds":"Pick the holds"}</button>${st.route?`<button class="tchip" data-mt="holds" aria-pressed="${!!o.holds}">Light them up before the climb</button><button class="tchip" data-mt="reveal" aria-pressed="${o.reveal!==false}">Pause 3 s at the start to show them</button>`:""}</div>
+      <div class="plabel">Problem holds</div><div class="tchips"><button class="tchip" id="mt-holds">${st.route?"Re-pick the holds":"Pick the holds"}</button>${st.route?`<button class="tchip" data-mt="holds" aria-pressed="${!!o.holds}">Light them up before the climb</button>`:""}</div>
       <p class="hint" style="margin-top:6px">${st.route?`${st.route.holds.length} holds picked. Before you start, the wall dims and the problem is outlined, with its start and top tagged.`:"Pick your problem's holds on a frame of this video. Before you start, the wall dims and the problem lights up."}</p>
       <div class="plabel">Extras</div><div class="tchips">${[["preview","Show the route first"],["push","Push in at the top"],["meter","Height meter"],["endStats","Stats at the top"],["timer","Climb timer"],["bars","Cinematic bars"],["vign","Vignette"],["dim","Darken video"],["sound","Keep the sound"]].map(([k,t])=>`<button class="tchip" data-mt="${k}" aria-pressed="${!!o[k]}"${k==="push"&&o.cam!=="follow"?" hidden":""}>${t}</button>`).join("")}</div></div>
       <div class="row" style="margin-top:16px"><button class="btn primary" id="mt-save">Save video</button></div>
