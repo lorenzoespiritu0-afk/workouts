@@ -7498,7 +7498,7 @@ function heroKit(c,top,bot,line){const {x,W,t,I,u,A,cx}=c;x.save();x.globalAlpha
   x.restore();}
 const INTRO_POS=[["minimal","Bottom left"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"]],INTRO_POSV=INTRO_POS.map(p=>p[0]);
 const INTRO_GROUPS=[["Clean",[["classic","Classic"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["corner","Corner"],["panel","Panel"]]],
-  ["Big type",[["hero","Hero"],["echo","Echo"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["stack","Stack"],["fill","Fill"]]],
+  ["Big type",[["hero","Hero"],["echo","Echo"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["spread","Spread"],["offset","Offset"],["cascade","Cascade"],["zoom","Zoom"],["stack","Stack"],["fill","Fill"]]],
   ["Dance floor",[["pulse","Pulse"],["tunnel","Tunnel"],["loop","Loop"]]]];
 const INTRO_LIST=[["off","Off"],...INTRO_POS,...INTRO_GROUPS.flatMap(g=>g[1]).filter(z=>z[0]!=="classic")];
 /* the intro picker: grouped chips, with the five placements of the plain card folded into "Classic" plus a position row */
@@ -7674,6 +7674,38 @@ const INTRO_X={
     x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,cx,cy+gs*.36);x.globalAlpha=A*.35;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.restore();
     heroKit(c,cy-n*step-gs*.4,cy+n*step+gs*.36-30*u);
   },
+  spread(c){// Echo turned sideways: outline copies slide out left and right, running off the edges of the frame
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{cq}=beatOf(t),q=easeOut(t/.9);
+    x.save();x.fillStyle=`rgba(0,0,0,${.4*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?300:220)*u,W*.7,90*u);x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";const gw=x.measureText(I.grade).width*1.06;
+    [[-3,.12],[-2,.22],[-1,.42],[1,.42],[2,.22],[3,.12]].forEach(([k,a])=>{x.globalAlpha=A*a*q*(1-cq*.85);x.lineWidth=3*u;x.strokeStyle="#FFFFFF";x.strokeText(I.grade,cx+k*gw*q*(1-cq),cy+gs*.36);});
+    x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,cx,cy+gs*.36);x.globalAlpha=A*.35;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.restore();
+    heroKit(c,cy-gs*.5,cy+gs*.42);
+  },
+  offset(c){// five outline copies step out down and to the right behind the solid grade, like a 3D extrude
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.44:H*.46,{cq}=beatOf(t);
+    x.save();x.fillStyle=`rgba(0,0,0,${.4*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?380:260)*u,W*.74,90*u),d=gs*.06;x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";const gx=cx-d*2.5;
+    for(let k=5;k>=1;k--){const q=easeOut((t-.08*k)/.6)*(1-cq);x.globalAlpha=A*(.6-.09*k)*q;x.lineWidth=3*u;x.strokeStyle=k===1?acc:"#FFFFFF";x.strokeText(I.grade,gx+k*d*q,cy+gs*.36+k*d*q);}
+    x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,gx,cy+gs*.36);x.globalAlpha=A*.35;x.fillStyle=acc;x.fillText(I.grade,gx,cy+gs*.36);x.restore();
+    heroKit(c,cy-gs*.5,cy+gs*.36+5*d);
+  },
+  cascade(c){// the grade sits on top and outline copies drop below it one after another, fading as they fall
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,{cq}=beatOf(t),gs0=(c.portrait?330:200)*u;
+    x.save();x.fillStyle=`rgba(0,0,0,${.42*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,gs0,W*.84,90*u),cs=gs*.46,N=c.portrait?4:2,cy=(c.portrait?H*.36:H*.36);x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";const by=cy+gs*.36;
+    for(let k=1;k<=N;k++){const q=easeOut((t-.12*k)/.55)*(1-cq);if(q<=0)continue;x.save();x.beginPath();x.rect(0,by+(k-1)*cs+4*u,W,cs+gs);x.clip();x.globalAlpha=A*Math.pow(.6,k)*q;x.lineWidth=3*u;x.strokeStyle=k===1?acc:"#FFFFFF";x.strokeText(I.grade,cx,by+k*cs*q);x.restore();}
+    x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,cx,by);x.globalAlpha=A*.35;x.fillStyle=acc;x.fillText(I.grade,cx,by);x.restore();
+    heroKit(c,cy-gs*.5,by+N*cs-20*u);
+  },
+  zoom(c){// outline copies of the grade burst out to bigger sizes behind it, then settle as rings of type
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{cq}=beatOf(t),q=easeOut(t/.9);
+    x.save();x.fillStyle=`rgba(0,0,0,${.45*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?260:190)*u,W*.5,80*u);x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";
+    [[1.55,.4],[2.2,.24],[3,.12]].forEach(([s0,a])=>{const sc=1+(s0-1)*q*(1-cq);x.save();x.translate(cx,cy);x.scale(sc,sc);x.globalAlpha=A*a*q*(1-cq*.8);x.lineWidth=3*u/sc;x.strokeStyle=s0<2?acc:"#FFFFFF";x.strokeText(I.grade,0,gs*.36);x.restore();});
+    x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,cx,cy+gs*.36);x.globalAlpha=A*.35;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.restore();
+    heroKit(c,cy-gs*1.2,cy+gs*1.05);
+  },
   stack(c){// poster type: grade, result and tries stacked and each set to the same width, alternating solid and outline
     const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,{cq}=beatOf(t),bw=W*(c.portrait?.84:.5);
     x.save();x.fillStyle=`rgba(0,0,0,${.45*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
@@ -7779,7 +7811,7 @@ function drawIntro_(x,W,H,t,D,o,I,sticker){
   const lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
   x.save();x.textBaseline="alphabetic";
   if(INTRO_X[o.intro]){try{const c={x,W,H,t,o,I,u,portrait,cx,col,A,lum};INTRO_X[o.intro](c);
-      if(!["hero","echo","shout","glow","spine","pulse","tunnel","loop","stack","fill"].includes(o.intro)&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
+      if(!["hero","echo","shout","glow","spine","pulse","tunnel","loop","stack","fill","spread","offset","cascade","zoom"].includes(o.intro)&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
         if(o.intro==="panel"){x.beginPath();x.rect(0,0,PW*easeOut(t/.6),H);x.clip();introTags(x,{...c,W:PW+16*u},(portrait?H*.14:H*.12)+80*u,"left",q,PW-96*u);}
         else if(o.intro==="corner")introTags(x,c,64*u+330*u,"right",q,W*.6);
         else if(o.intro==="frame")introTags(x,c,54*u+110*u,"center",q,W-220*u);
@@ -8191,7 +8223,7 @@ function openTracker(link,back,init){
   const f=link?sendFacts(link.s,link.i):null,gc=f&&f.p.gc;
   const gp=link?placeOf(link.s):placeById(defaultPlaceFor("climb")),hasGL=!!logoOf(gp);
   const o={glogo:"off",gcorner:"tr",skel:"neon",trail:"hips",trailLen:"fade",color:gc?"grade":"#CDF54A",dim:false,timer:false,sound:true,sticker:link?"top":"off",intro:link?"title":"off",introLen:"auto",q:"full",cam:"follow",zoom:"medium",shape:"9:16",box:"off",push:false,preview:false,look:"natural",bars:false,vign:false,meter:false,endStats:false,speed:"off",reveal:true,iHigh:true,iBotw:!!(f&&f.p.botw),iTitle:""};
-  try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","echo","pulse","tunnel","loop","stack","fill","shout","glow","spine","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","echo","pulse","tunnel","loop","stack","fill","spread","offset","cascade","zoom","shout","glow","spine","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
   const saveO=()=>{try{const sv={};for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])sv[k]=o[k];localStorage.setItem("workouts-motion-v1",JSON.stringify(sv));}catch(e){}};
   const colOf=()=>o.color==="grade"?(gc||"#CDF54A"):o.color;
   let loop=0,pv=null;
