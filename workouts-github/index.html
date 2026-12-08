@@ -5166,7 +5166,8 @@ function defaultStats(s){
 }
 /* several runs in one picture: the same day's sessions of this kind, as a table with a total */
 const shortDist=km=>!(km>0)?"–":dU()==="km"&&km<1?Math.round(km*1000)+" m":toDispDist(km).toFixed(2).replace(/\.?0+$/,"")+" "+dU();
-const multiPeers=s=>live().filter(z=>z.id!==s.id&&z.date===s.date&&z.type===s.type&&z.dist>0).sort(chrono);
+const NOT_CARDIO=["lift","climb","hang"];
+const multiPeers=s=>NOT_CARDIO.includes(s.type)?[]:live().filter(z=>z.id!==s.id&&z.date===s.date&&!NOT_CARDIO.includes(z.type)&&(z.dist>0||z.dur>0)).sort(chrono);
 function effortName(z){if(z.title)return z.title;return z.time?new Date("2000-01-01T"+z.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):titleOf(z);}
 async function drawShare(s,o){
   try{await Promise.all([document.fonts.load('60px "WkWide"'),document.fonts.load('800 150px "Barlow Condensed"'),document.fonts.load('600 40px "Barlow"'),document.fonts.load('700 60px "Barlow"'),document.fonts.load('500 40px "Barlow"')]);}catch(e){}
@@ -5855,6 +5856,7 @@ function openShare(s){
     <p class="hint" id="shint">You can also press and hold the image above and choose "Save to Photos".</p>
     <div class="opts" style="--c:#F5F5F7;--ct:#000" id="sopts" data-style="${o.style}" data-logo="${o.logo}" data-bg="${o.bg}">
       <div class="plabel">Style</div>${segH("o-style","style",[["classic","Classic"],["week","Weekday"],["splits","Splits"]])}${segH("o-style2","style",[["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[])])}${segH("o-style3","style",[["giant","Giant"],["cover","Cover"],["frame","Frame"]])}
+      ${multiPeers(s).length?`<div class="plabel">Add more from this day</div><div class="tchips" id="o-multi">${multiPeers(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z))} · ${esc(z.dist>0?shortDist(z.dist):fmtClock(z.dur||0))}</button>`).join("")}</div><p class="hint" style="margin-top:6px">Shows them together as a table with a total, in the order you did them (Classic style).</p>`:""}
       <div class="oc"><div class="plabel">Layout</div>${segH("o-layout","layout",[["stack","Stacked"],["list","List"],["row","Row"],["grid","Grid"],["hero","Big"]])}</div>
       <div class="op"><div class="hdonly"><div class="plabel">Headline</div>${segH("o-head","head",[["day","Weekday"],["title","Title"],["type","Activity"]])}</div>
         <div class="plabel">Poster</div><div class="tchips" id="o-ptog">${[...(sameDay?[["day","Whole day"]]:[]),...(canSplit?[["splits","Lap table"]]:[]),["depth","Subject in front"],["bw","Black and white photo"],["motion","Motion blur"],["grain","Film grain"]].map(([k,t])=>`<button class="tchip${k==="day"||k==="splits"?" sonly":""}" data-t="${k}" aria-pressed="${o[k]}">${t}</button>`).join("")}</div>
@@ -5863,7 +5865,6 @@ function openShare(s){
       <div class="oc"><div class="plabel">Accent on</div>${segH("o-acc","accOn",[["none","Nothing"],["title","Title"],["hero","First stat"],["values","All stats"]])}</div>
       <div class="plabel">Size</div>${segH("o-size","size",[["fit","Fit to content"],["story","Story 9:16"],["poster","Poster 2:3"],["square","Square"]])}
       <div class="plabel">Stats to show (tap to add or remove, in order)</div><div class="tchips" id="o-stats">${allStats(s).map(st=>`<button class="tchip" data-k="${st.k}" aria-pressed="${o.stats.includes(st.k)}">${st.l}</button>`).join("")}</div>
-      ${multiPeers(s).length?`<div class="oc"><div class="plabel">Add more ${s.type==="run"?"runs":"sessions"} from this day</div><div class="tchips" id="o-multi">${multiPeers(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z))} · ${esc(shortDist(z.dist))}</button>`).join("")}</div><p class="hint" style="margin-top:6px">They show as a table with a total, in the order you did them.</p></div>`:""}
       <div class="plabel">Show</div><div class="tchips" id="o-tog">${toggles.map(([k,t])=>`<button class="tchip${k==="outline"?" conly":""}" data-t="${k}" aria-pressed="${o[k]}">${t}</button>`).join("")}</div>
       ${s.type==="climb"&&sendGroups(s).length?`<div id="o-sposw"><div class="plabel">Where the sends go</div><div class="spos" id="o-spos"><button type="button" class="spos-auto" data-v="auto" aria-pressed="${o.spos==="auto"}">In the layout</button><div class="spos-g" role="group" aria-label="Place the sends on the image">${SPOS.map(([v,t])=>`<button type="button" data-v="${v}" aria-label="${t}" title="${t}" aria-pressed="${o.spos===v}"><i></i></button>`).join("")}</div></div><p class="hint" id="o-sposh" style="margin-top:6px"></p></div>`:""}
       <div class="plabel">Text color</div><div class="swrow" id="o-color">${swatches.map(h=>`<button class="sw" style="--sw:${h}" data-v="${h}" aria-label="${swName(h)}" title="${swName(h)}" aria-pressed="${o.color===h}"></button>`).join("")}</div>
@@ -5924,7 +5925,8 @@ function openShare(s){
       if(o.cutFail){o.depth=false;b.setAttribute("aria-pressed","false");toast("Couldn't load the cutout model here. Check your connection and try again.");redraw();}
       return;}
     redraw();});
-  if($("o-multi"))$("o-multi").querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.dataset.id;o.multi=o.multi||[];const i=o.multi.indexOf(id);if(i>=0)o.multi.splice(i,1);else o.multi.push(id);b.setAttribute("aria-pressed",i<0);haptic("light");redraw();});
+  if($("o-multi"))$("o-multi").querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.dataset.id;o.multi=o.multi||[];const i=o.multi.indexOf(id);if(i>=0)o.multi.splice(i,1);else o.multi.push(id);b.setAttribute("aria-pressed",i<0);haptic("light");
+    if(o.multi.length&&o.style!=="classic"){const cb=document.querySelector('#o-style [data-v="classic"]');if(cb){cb.click();return;}}redraw();});
   $("o-stats").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=o.stats.indexOf(k);if(i>=0)o.stats.splice(i,1);else{if(o.stats.length>=6){toast("Up to 6 stats");return;}o.stats.push(k);}b.setAttribute("aria-pressed",i<0);redraw();});
   $("o-tog").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.t;o[k]=!o[k];b.setAttribute("aria-pressed",o[k]);redraw();});
   if($("o-spos"))$("o-spos").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.spos=b.dataset.v;$("o-spos").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));haptic("light");redraw();});

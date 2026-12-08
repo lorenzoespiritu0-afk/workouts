@@ -1,5 +1,5 @@
 // Offline support: the app shell is cached, so it opens with no connection or a slow one.
-const VERSION = "workouts-v141";
+const VERSION = "workouts-v142";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", (e) => {
