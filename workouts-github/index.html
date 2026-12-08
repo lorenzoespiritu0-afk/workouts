@@ -479,6 +479,10 @@ select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(
 .timer button{padding:7px 10px;border-radius:8px;background:var(--surface);font-weight:600;font-size:.82rem}
 .timer button.on{background:var(--ink);color:var(--surface)}
 .ctimer{margin:12px 0 10px}
+.lab-stage{display:grid;place-items:center;background:#000;border-radius:18px;overflow:hidden;margin:6px 0 10px}.lab-stage canvas{display:block;max-width:100%;max-height:44vh;width:auto;height:auto;aspect-ratio:9/16}.lab-stage[data-o=landscape] canvas{aspect-ratio:16/9;width:100%}
+.lab-bar{display:flex;align-items:center;gap:12px;margin-bottom:6px}.lab-bar .btn{flex:none;min-width:84px;margin:0}.lab-bar input{flex:1}.lab-bar span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:38px;text-align:right}
+.lab-top{position:sticky;top:-24px;z-index:3;background:var(--surface);padding:8px 0 4px;margin:0 -4px;padding-inline:4px}
+.lab-entry{width:100%;margin:4px 0 6px}
 .gch{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--climb) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--climb) 28%,transparent)}
 .gch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.gch-h b{font-size:15px}.gch-h span{font-size:12px;color:var(--muted);text-align:right}
 .gch-r{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}.gch-r:first-of-type{border-top:0}
@@ -6063,6 +6067,7 @@ function openSettings(){
   const htIn=b.height?Math.round(b.height/2.54):null;
   const circuitHTML=()=>circuit.map((c,i)=>`<div class="circ"><input type="color" data-ci="${i}" value="${c.color}" aria-label="Color"><input type="text" data-cn="${i}" value="${esc(c.name)}" maxlength="20" aria-label="Color name"><button class="x" data-cu="${i}" aria-label="Move easier">↑</button><button class="x" data-cr="${i}" aria-label="Remove">×</button></div>`).join("");
   openSheet(`<h3>Settings</h3><p class="sub">Saved on this device and synced to your Claude account.</p>
+    <button class="btn lab-entry" id="s-lab" type="button">🎛 Design lab · preview intros and share cards</button>
     <h4>Your profile</h4>
     <label for="b-name">Name</label><input id="b-name" type="text" maxlength="40" value="${esc(b.name||"")}" placeholder="Shown to friends if you share">
     <div class="grid2" style="margin-top:14px">
@@ -7369,6 +7374,69 @@ function heroKit(c,top,bot,line){const {x,W,t,I,u,A,cx}=c;x.save();x.globalAlpha
     if(I.gc)drawGM(x,I.gl||I.grade,I.gc,sx+22*u,ly-16*u,22*u);x.fillStyle="#FFFFFF";x.textAlign="left";x.fillText(ln,sx+mk,ly);});
   if(I.name)riseIn(x,W,ly+40*u,60*u,easeOut((t-.6)/.5),()=>{const ns=fit2(x,`“${I.name}”`,WSF.ital,46*u,W*.84,24*u);x.font=WSF.ital(ns);x.fillStyle="rgba(255,255,255,.9)";x.textAlign="center";x.fillText(`“${I.name}”`,cx,ly+84*u);});
   x.restore();}
+const INTRO_LIST=[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["echo","Echo"],["pulse","Pulse"],["tunnel","Tunnel"],["loop","Loop"],["wave","Wave"],["stutter","Stutter"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["corner","Corner"],["panel","Panel"]];
+/* Design lab: plays every video intro on a looping stand-in scene with sample data, so designs can be judged
+   without recording or tracking a climb. Nothing here is saved to your log. */
+const LAB={st:"echo",grade:"V4",gc:"",gl:"",word:"Flash",tries:"1st try",gym:"",name:"",high:true,botw:false,orient:"portrait",speed:1,len:3,play:true,t:0,img:null,bg:"wall"};
+function labScene(x,W,H,t){
+  if(LAB.img){const im=LAB.img,z=1.06+.04*Math.sin(t*.4),sc=Math.max(W/im.width,H/im.height)*z;x.drawImage(im,(W-im.width*sc)/2+Math.sin(t*.3)*W*.01,(H-im.height*sc)/2,im.width*sc,im.height*sc);return;}
+  const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,"#5d6a74");g.addColorStop(.55,"#3a434c");g.addColorStop(1,"#1f252c");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const u=Math.min(W,H)/1080,rnd=seededR("labwall"),cols=["#F5C518","#2BAA5B","#2F6BFF","#E03A3A","#8E4FE0","#F4F4F4","#FF8A2B","#111"],dx=Math.sin(t*.35)*14*u,dy=Math.cos(t*.28)*10*u;
+  for(let i=0;i<70;i++){const hx=rnd()*W,hy=rnd()*H,r=(14+rnd()*34)*u,c=cols[Math.floor(rnd()*cols.length)];x.save();x.translate(hx+dx,hy+dy);x.rotate(rnd()*6);x.scale(1,.6+rnd()*.5);
+    x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.arc(4*u,6*u,r,0,7);x.fill();x.fillStyle=c;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.fillStyle="rgba(255,255,255,.18)";x.beginPath();x.arc(-r*.3,-r*.3,r*.4,0,7);x.fill();x.restore();}
+  const v=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.45)");x.fillStyle=v;x.fillRect(0,0,W,H);
+}
+function labI(){const gym=placeById(LAB.gym);return {grade:LAB.gc?LAB.gl:(LAB.grade||"V4"),gl:LAB.gc?LAB.gl:(LAB.grade||"V4"),gc:LAB.gc||null,word:LAB.word,tries:LAB.tries,gym:gym?gym.name:"Good Climbs",
+  date:fmtDate(keyOf(new Date()),{month:"short",day:"numeric",year:"numeric"}),name:"",tags:[],high:LAB.high,top:!LAB.high,moves:["Heel hook","Dyno"]};}
+async function openLab(){
+  const gyms=places().filter(p=>p.kind==="climbgym");if(!LAB.gym&&gyms.length)LAB.gym=gyms[0].id;
+  const circ=()=>circuitFor(LAB.gym).filter(c=>!gradeKind(c.name,c.color).wild);
+  const chips=(id,arr,cur)=>`<div class="tchips" id="${id}" style="--c:var(--climb)">${arr.map(([v,t])=>`<button type="button" class="tchip" data-v="${esc(v)}" aria-pressed="${String(cur)===String(v)}">${esc(t)}</button>`).join("")}</div>`;
+  openSheet(`<h3>Design lab</h3><p class="sub">Every video intro, playing on a stand-in scene with sample data. Nothing here is saved to your log.</p>
+    <div class="lab-top"><div class="lab-stage" id="lab-stage" data-o="${LAB.orient}"><canvas id="lab-cv"></canvas></div>
+    <div class="lab-bar"><button type="button" class="btn" id="lab-play" aria-label="Play or pause">${LAB.play?"Pause":"Play"}</button><input id="lab-t" type="range" min="0" max="1000" value="0" aria-label="Scrub"><span id="lab-tl">0.0s</span></div></div>
+    <div class="plabel">Intro</div>${chips("lab-st",INTRO_LIST.filter(([v])=>v!=="off"),LAB.st)}
+    <div class="plabel">Grade</div><div class="grid2"><div><input id="lab-g" type="text" maxlength="8" value="${esc(LAB.grade)}" placeholder="V4"><p class="hint">Type any grade</p></div><div><select id="lab-gym">${gyms.map(p=>`<option value="${p.id}"${p.id===LAB.gym?" selected":""}>${esc(p.name)}</option>`).join("")||`<option>Good Climbs</option>`}</select><p class="hint">Gym (for colours and names)</p></div></div>
+    <div class="tchips" id="lab-gc" style="margin-top:8px"></div>
+    <div class="plabel">Result</div>${chips("lab-w",[["Flash","Flash"],["Sent","Sent"],["Project sent","Project sent"]],LAB.word)}
+    ${chips("lab-tr",[["1st try","1st try"],["3 tries","3 tries"],["12 tries","12 tries"],["","No tries"]],LAB.tries)}
+    <div class="plabel">Badges</div><div class="tchips" style="--c:var(--climb)"><button type="button" class="tchip" id="lab-hi" aria-pressed="${LAB.high}">New hardest send</button><button type="button" class="tchip" id="lab-bw" aria-pressed="${LAB.botw}">Boulder of the week</button></div>
+    <label for="lab-n">Title</label><input id="lab-n" type="text" maxlength="40" value="${esc(LAB.name)}" placeholder="e.g. Pink slab">
+    <div class="plabel">Frame</div>${chips("lab-o",[["portrait","Portrait 9:16"],["landscape","Landscape 16:9"]],LAB.orient)}
+    ${chips("lab-len",[["3","3 s intro"],["5","5 s intro"]],LAB.len)}${chips("lab-sp",[["0.5","½ speed"],["1","Normal speed"]],LAB.speed)}
+    <div class="plabel">Background</div><div class="tchips" style="--c:var(--climb)"><button type="button" class="tchip" id="lab-wall" aria-pressed="${!LAB.img}">Sample wall</button><label class="tchip" for="lab-ph" style="cursor:pointer">Use a photo…</label><input id="lab-ph" type="file" accept="image/*" hidden></div>
+    <h4>Share cards</h4><p class="hint">Opens the real share screens with your own data, with every style to flip through.</p>
+    <div class="row"><button class="btn" id="lab-pr">PR card designs</button><button class="btn" id="lab-run">Latest run share</button></div>
+    <div class="row"><button class="btn primary" id="lab-x">Done</button></div>`);
+  try{await Promise.all(['100px "WkWide"','40px "WkSans"','italic 40px "WkSerif"','600 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
+  const cv=$("lab-cv"),x=cv.getContext("2d");let last=performance.now(),raf=0;
+  const size=()=>{const P=LAB.orient==="portrait";cv.width=P?720:1280;cv.height=P?1280:720;$("lab-stage").dataset.o=LAB.orient;};size();
+  const period=()=>+LAB.len+1.2;
+  const frame=now=>{if(!document.body.contains(cv)){cancelAnimationFrame(raf);return;}
+    const dt=Math.min(.1,(now-last)/1000);last=now;if(LAB.play)LAB.t=(LAB.t+dt*LAB.speed)%period();
+    const W=cv.width,H=cv.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);INTRO_LIT=null;labScene(x,W,H,LAB.t);
+    try{drawIntro(x,W,H,LAB.t,+LAB.len,{intro:LAB.st,col:TYPE_HEX.climb,iHigh:LAB.high,iBotw:LAB.botw,iTitle:LAB.name},labI(),null);}catch(e){console.warn(e);}
+    $("lab-t").value=Math.round(LAB.t/period()*1000);$("lab-tl").textContent=LAB.t.toFixed(1)+"s";raf=requestAnimationFrame(frame);};
+  raf=requestAnimationFrame(frame);
+  const gcDraw=()=>{$("lab-gc").innerHTML=`<button type="button" class="tchip" data-gc="" aria-pressed="${!LAB.gc}">No colour</button>`+circ().map(c=>`<button type="button" class="cdot gmk" data-gc="${esc(c.color)}" data-gl="${esc(c.name)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" aria-pressed="${LAB.gc===c.color&&LAB.gl===c.name}">${gm(c.name,c.color)}</button>`).join("");
+    $("lab-gc").querySelectorAll("[data-gc]").forEach(b=>b.onclick=()=>{LAB.gc=b.dataset.gc;LAB.gl=b.dataset.gl||"";haptic("light");gcDraw();});};gcDraw();
+  const seg=(id,key,cb)=>$(id).querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{LAB[key]=b.dataset.v;$(id).querySelectorAll("[data-v]").forEach(z=>z.setAttribute("aria-pressed",z===b));haptic("light");if(cb)cb();});
+  seg("lab-st","st",()=>{LAB.t=0;});seg("lab-w","word");seg("lab-tr","tries");seg("lab-o","orient",size);seg("lab-len","len",()=>{LAB.t=0;});seg("lab-sp","speed",()=>{LAB.speed=+LAB.speed;});
+  $("lab-g").oninput=e=>{LAB.grade=e.target.value.trim();if(LAB.gc){LAB.gc="";gcDraw();}};
+  $("lab-n").oninput=e=>{LAB.name=e.target.value;};
+  $("lab-gym").onchange=e=>{LAB.gym=e.target.value;LAB.gc="";gcDraw();};
+  $("lab-hi").onclick=e=>{LAB.high=!LAB.high;e.currentTarget.setAttribute("aria-pressed",LAB.high);};
+  $("lab-bw").onclick=e=>{LAB.botw=!LAB.botw;e.currentTarget.setAttribute("aria-pressed",LAB.botw);};
+  $("lab-play").onclick=()=>{LAB.play=!LAB.play;$("lab-play").textContent=LAB.play?"Pause":"Play";};
+  $("lab-t").oninput=e=>{LAB.play=false;$("lab-play").textContent="Play";LAB.t=e.target.value/1000*period();};
+  $("lab-wall").onclick=()=>{LAB.img=null;$("lab-wall").setAttribute("aria-pressed",true);};
+  $("lab-ph").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{LAB.img=im;$("lab-wall").setAttribute("aria-pressed",false);};im.src=URL.createObjectURL(f);};
+  $("lab-pr").onclick=()=>{const pl=places().map(p=>[p,placePRs(p).length]).sort((a,b)=>b[1]-a[1])[0];if(pl&&pl[1]){closeSheet();setTimeout(()=>openPRShare(null,pl[0]),220);}
+    else{const z=live().filter(z=>{const r=getC().by[z.id];return r&&r.medals.length;}).sort(chrono).pop();if(z){closeSheet();setTimeout(()=>openPRShare(z),220);}else toast("Log a PR first to preview PR cards");}};
+  $("lab-run").onclick=()=>{const z=live().filter(z=>z.type==="run").sort(chrono).pop();if(z){closeSheet();setTimeout(()=>openShare(z),220);}else toast("No runs yet");};
+  $("lab-x").onclick=closeSheet;
+}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#s-lab")){closeSheet();setTimeout(openLab,220);}});
 const INTRO_X={
   ledger(c){// a spec sheet: label on the left, value on the right, hairlines drawing in row by row
     const {x,W,H,t,I,u,A,col}=c,acc=I.gc||col,M=72*u,LW=210*u;
@@ -8085,7 +8153,7 @@ function openTracker(link,back,init){
       ${seg("Color","color",cols)}
       ${seg("Look","look",[["natural","Natural"],["warm","Warm"],["cool","Cool"],["mono","Mono"],["punchy","Punchy"]])}
       ${seg("Speed up still parts","speed",[["off","Off"],["2","2×"],["4","4×"],["fit","Fit to 1 min"]])}<p class="hint" id="mt-spd" style="margin-top:6px"></p>
-      ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["echo","Echo"],["pulse","Pulse"],["tunnel","Tunnel"],["loop","Loop"],["wave","Wave"],["stutter","Stutter"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["corner","Corner"],["panel","Panel"]].map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
+      ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${INTRO_LIST.map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
         +`<div class="tchips" style="margin-top:10px">${f.high||f.top?`<button class="tchip" data-mi="iHigh" aria-pressed="${o.iHigh!==false}">${f.high?"New hardest send":"Hardest of the day"}</button>`:""}<button class="tchip" data-mi="iBotw" aria-pressed="${!!o.iBotw}">★ ${esc(botwName(f.gym))}</button></div>
         <label for="mt-ititle" style="margin-top:10px">Title on the card</label><input id="mt-ititle" type="text" maxlength="40" placeholder="${esc(f.name||"e.g. The Blue Crimp, Comp final, Birthday send")}" value="${esc(o.iTitle)}">
         <p class="hint">${f.high?"This is harder than anything you'd sent before at this grade scale, so it's tagged automatically. ":""}${esc(botwName(f.gym))} is saved with this problem.</p>`+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
@@ -11262,7 +11330,7 @@ let tt;function toast(m,act){const t=$("toast");t.textContent=m;t.classList.togg
   t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show","act"),act?5200:2600)}
 
 symObs.observe(document.body,{childList:true,subtree:true,characterData:true});symbolize(document.body);
-loadLocal();loadActive();seedGyms();render();
+loadLocal();loadActive();seedGyms();render();if(/^#lab\b/.test(location.hash))setTimeout(()=>{try{openLab();}catch(e){}},500);
 let onboardChecked=false;
 function maybePrompt(){
   if(onboardChecked||viewer)return;onboardChecked=true;
