@@ -4917,6 +4917,7 @@ function openDetail(s){
   if(r&&(r.medals.length||r.acc.length||(r.ymedals||[]).length)){
     html+=`<h4>Trophies</h4><div class="tlist">${r.acc.map(A=>`<button class="trow" data-acc2="${A.id}"><span class="mdot" style="background:linear-gradient(145deg,#FFD66B,#E2A400);font-size:.95rem">${A.icon}</span><div class="tx"><b>${esc(A.name)}</b><span>${esc(A.desc)}</span></div></button>`).join("")}${medalRows(r)}</div>${!viewer&&(r.medals.length||(r.ymedals||[]).length)?`<div class="row" style="margin-top:10px"><button class="btn" id="dpr">Share PRs as image</button></div>`:""}`;
   }
+  if(!viewer&&placeOf(s)&&placePRs(placeOf(s)).length)html+=`<div class="row" style="margin-top:${r&&(r.medals.length||(r.ymedals||[]).length)?2:10}px"><button class="btn" id="dplpr">🏅 All my PRs at ${esc(placeOf(s).name)}</button></div>`;
   const E=EFFORTS[s.type];
   if(E&&s.efforts&&Object.keys(s.efforts).length){
     html+=`<h4>Best efforts</h4><table><thead><tr><th>Distance</th><th>Time</th><th>Pace</th></tr></thead><tbody>${E.filter(([D])=>s.efforts[String(D)]).map(([D,name])=>{const t=s.efforts[String(D)];return `<tr><td>${name}</td><td>${fmtClock(t)}</td><td>${s.type==="ride"?fmtSpeed(D/1000,t):fmtPace(t/(D/1000))}</td></tr>`}).join("")}</tbody></table>`;
@@ -4938,7 +4939,7 @@ function openDetail(s){
   if(viewer)return;
   if(["lift","hang","climb"].includes(s.type)&&$("dshare")){const b=document.createElement("button");b.className="btn";b.textContent="Save as routine";b.onclick=()=>saveRoutineFrom(s);($("dsec")||$("dshare").parentNode).appendChild(b);}
   $("dedit").onclick=()=>openForm(s);initElevProfile(s);document.querySelectorAll("#sheet [data-ss]").forEach(b=>b.onclick=()=>{haptic("light");openSendShare(s,+b.dataset.ss);});if($("pmore"))$("pmore").onclick=e=>{const l=document.querySelector("#sheet .probs-long");if(l)l.classList.add("open");e.currentTarget.remove();};
-  $("dshare").onclick=()=>openShare(s);if($("dpr"))$("dpr").onclick=()=>openPRShare(s);
+  $("dshare").onclick=()=>openShare(s);if($("dpr"))$("dpr").onclick=()=>openPRShare(s);if($("dplpr"))$("dplpr").onclick=()=>openPRShare(s,placeOf(s));
   if($("dseg"))$("dseg").onclick=()=>createSegment(s);
   $("sheet").querySelectorAll("[data-seg2]").forEach(b=>b.onclick=()=>openSegment(segments[b.dataset.seg2]));
   $("sheet").querySelectorAll("[data-acc2]").forEach(b=>b.onclick=()=>openAccolade(b.dataset.acc2));
@@ -6104,6 +6105,13 @@ function openSettings(){
 
 /* ---------- places ---------- */
 function placeSessions(p){return live().filter(s=>s.placeId===p.id).sort((a,b)=>chrono(b,a));}
+/* every all-time PR earned at a place: for each kind of record, the best one you set there (latest gold wins, else your best rank) */
+function placePRs(p){
+  if(!p)return [];const by=new Map(),C=getC();
+  for(const z of placeSessions(p)){const r=C.by[z.id];if(!r)continue;
+    r.medals.forEach(m=>{const k=m.title,cur=by.get(k);if(!cur||m.rank<cur.rank)by.set(k,{...m,date:z.date,sid:z.id,type:z.type});});}
+  return [...by.values()].sort((a,b)=>a.rank-b.rank||b.date.localeCompare(a.date));
+}
 function renderPlaces(){
   const ps=places();
   let html=`<div class="top"><h1>Places</h1><div class="headbtns"><button class="chip" data-go="projects">Projects</button><button class="chip" data-go="gear">Gear</button><button class="chip" data-newplace="">+ Add</button></div></div>`;
@@ -6149,8 +6157,10 @@ function openPlace(p){
   else html+=`<div class="empty" style="background:var(--bg)">No workouts tagged here yet. Pick this place when adding a workout.</div>`;
   const defs=Object.entries(settings.defPlace||{}).filter(([,v])=>v===p.id).map(([t])=>TYPES[t].toLowerCase());
   if(defs.length)html+=`<p class="hint">Default place for ${defs.join(" and ")} sessions.</p>`;
+  const pprs=placePRs(p);
+  if(pprs.length)html+=`<h4>PRs here</h4><p class="hint" style="margin-top:-4px">${pprs.length} record${pprs.length===1?"":"s"} set here, ${pprs.filter(m=>m.rank===1).length} of them all-time bests.</p><div class="row"><button class="btn" id="pprs">🏅 Share all my PRs here</button></div>`;
   html+=`<div class="row"><button class="btn" id="pedit">Edit place</button><button class="btn primary" id="pclose">Close</button></div>`;
-  openSheet(html);
+  openSheet(html);if($("pprs"))$("pprs").onclick=()=>openPRShare(null,p);
   $("sheet").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>openDetail(sessions[b.dataset.o]));
   $("pclose").onclick=closeSheet;$("pedit").onclick=()=>openPlaceEditor(p,()=>openPlace(placeById(p.id)));
 }
@@ -6476,7 +6486,7 @@ async function drawPRCanvas(s,ent,o){
   c.width=W;c.height=tot;
   if(o.canvas!=="none"){x.fillStyle=o.canvas==="dark"?"#14171F":"#F4F5F7";x.fillRect(0,0,W,tot);}
   let y=(tot-H)/2+M;
-  if(o.header){const hc=o.style==="none"?o.color:(o.canvas==="light"?"#14171F":"#FFFFFF");x.fillStyle=hc;x.textAlign="center";x.font='700 54px "Barlow",system-ui,sans-serif';x.fillText(titleOf(s),W/2,y+54);x.globalAlpha=.75;x.font='500 34px "Barlow",system-ui,sans-serif';x.fillText(fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"}),W/2,y+96);x.globalAlpha=1;y+=head;}
+  if(o.header){const hc=o.style==="none"?o.color:(o.canvas==="light"?"#14171F":"#FFFFFF");x.fillStyle=hc;x.textAlign="center";x.font='700 54px "Barlow",system-ui,sans-serif';x.fillText(o.headT||titleOf(s),W/2,y+54);x.globalAlpha=.75;x.font='500 34px "Barlow",system-ui,sans-serif';x.fillText(o.headS||fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"}),W/2,y+96);x.globalAlpha=1;y+=head;}
   if(ent.length)drawPRBlock(x,(W-bw)/2,y,bw,ent,o);
   return c;
 }
@@ -8043,21 +8053,31 @@ function openTrophyShare(id){
     {label:"Text color (no card only)",key:"color",opts:[["#FFFFFF","White"],["#121212","Black"]]}],
     [["date","Date earned"],["xp","Tier and XP"]],o,()=>openAccolade(id));
 }
-function openPRShare(s){
-  const r=getC().by[s.id];if(!r)return;
-  const all=[...r.medals.map((m,i)=>({...m,k:"a"+i})),...(r.ymedals||[]).map((m,i)=>({...m,k:"y"+i}))].sort((a,b)=>a.rank-b.rank||(a.year?1:0)-(b.year?1:0));
-  const o={style:"dark",radius:"28",size:"fit",canvas:"none",color:"#FFFFFF",header:false,width:"card",hex:TYPE_HEX[s.type],picked:new Set(all.slice(0,4).map(m=>m.k))};
+function openPRShare(s,pl){
+  const r=s&&getC().by[s.id];if(!pl&&!r)return;
+  const sp=s&&placeOf(s),spPR=sp?placePRs(sp):[];
+  let all,o;
+  if(pl){const ss=placeSessions(pl),tc={};ss.forEach(z=>tc[z.type]=(tc[z.type]||0)+1);const mt=Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0]||"run";
+    all=placePRs(pl).sort((a,b)=>s?(a.type===s.type?0:1)-(b.type===s.type?0:1):0).map((m,i)=>({...m,k:"p"+i,caption:`${fmtDate(m.date,{month:"short",day:"numeric",year:"numeric"})} · ${m.rank===1?"All-time best":m.rank===2?"2nd best all-time":"3rd best all-time"}`}));
+    const yrs=ss.length?[ss[ss.length-1].date.slice(0,4),ss[0].date.slice(0,4)]:[];
+    o={style:"dark",radius:"28",size:"fit",canvas:"none",color:"#FFFFFF",header:true,width:"card",hex:TYPE_HEX[mt],picked:new Set((s&&all.some(m=>m.type===s.type)?all.filter(m=>m.type===s.type):all).slice(0,6).map(m=>m.k)),
+      headT:pl.name,headS:`All my PRs here · ${ss.length} visit${ss.length===1?"":"s"}${yrs.length?` · ${yrs[0]===yrs[1]?yrs[0]:yrs[0]+"–"+yrs[1]}`:""}`};}
+  else{all=[...r.medals.map((m,i)=>({...m,k:"a"+i})),...(r.ymedals||[]).map((m,i)=>({...m,k:"y"+i}))].sort((a,b)=>a.rank-b.rank||(a.year?1:0)-(b.year?1:0));
+    o={style:"dark",radius:"28",size:"fit",canvas:"none",color:"#FFFFFF",header:false,width:"card",hex:TYPE_HEX[s.type],picked:new Set(all.slice(0,4).map(m=>m.k))};}
   const ent=()=>all.filter(m=>o.picked.has(m.k)).map(m=>m);
-  const redraw=imageSheet("Share PRs","Your medals from this workout, ranked like Strava's best-effort card. Pick which ones to include.",()=>drawPRCanvas(s,ent(),{...o,radius:+o.radius}),(titleOf(s)+" prs").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png",[
+  const redraw=imageSheet(pl?"PRs at "+pl.name:"Share PRs",pl?"Every record you set here, one per kind (your best one). Pick up to 8.":"Your medals from this workout, ranked like Strava's best-effort card. Pick which ones to include.",()=>drawPRCanvas(s,ent(),{...o,radius:+o.radius}),((pl?pl.name:titleOf(s))+" prs").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png",[
     {label:"Card",key:"style",opts:[["dark","Dark"],["glass","Glass"],["light","Light"],["color","Color"],["none","No card"]]},
     {label:"Corners",key:"radius",opts:[["28","Rounded"],["56","Extra round"],["0","Square"]]},
     {label:"Width",key:"width",opts:[["card","Card"],["full","Full width"]]},
     {label:"Behind the card",key:"canvas",opts:[["none","Transparent"],["dark","Dark"],["light","Light"]]},
     {label:"Size",key:"size",opts:[["fit","Fit"],["story","Story 9:16"],["square","Square"]]},
     {label:"Text color (no card only)",key:"color",opts:[["#FFFFFF","White"],["#121212","Black"],["#FC4C02","Strava orange"]]}],
-    [["header","Workout title"]],o,()=>openDetail(s));
-  $("is-extra").innerHTML=`<div class="plabel" style="margin-top:12px">Medals to include</div><div class="tchips" style="--c:#F5F5F7;--ct:#000">${all.map(m=>`<button class="tchip" data-pk="${m.k}" aria-pressed="${o.picked.has(m.k)}">${m.rank===1?"🥇":m.rank===2?"🥈":"🥉"} ${esc(m.title)}${m.year?" ("+m.year+")":""}</button>`).join("")}</div>`;
-  document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;if(o.picked.has(k))o.picked.delete(k);else{if(o.picked.size>=6){toast("Up to 6 medals");return;}o.picked.add(k);}b.setAttribute("aria-pressed",o.picked.has(k));redraw();});
+    [["header",pl?"Place name":"Workout title"]],o,()=>s?openDetail(s):openPlace(pl));
+  const scope=sp&&spPR.length&&r&&(r.medals.length||(r.ymedals||[]).length)?`<div class="plabel" style="margin-top:12px">PRs from</div><div class="seg" id="pr-scope"><button data-v="one" aria-pressed="${!pl}">This workout</button><button data-v="pl" aria-pressed="${!!pl}">All at ${esc(sp.name)}</button></div>`:"";
+  $("is-extra").innerHTML=scope+`<div class="plabel" style="margin-top:12px">Medals to include</div><div class="tchips" style="--c:#F5F5F7;--ct:#000">${all.map(m=>`<button class="tchip" data-pk="${m.k}" aria-pressed="${o.picked.has(m.k)}">${m.rank===1?"🥇":m.rank===2?"🥈":"🥉"} ${esc(m.title)}${m.year?" ("+m.year+")":""}${pl?" · "+esc(fmtDate(m.date,{month:"short",day:"numeric"})):""}</button>`).join("")}</div>`;
+  if($("pr-scope"))$("pr-scope").querySelectorAll("button").forEach(b=>b.onclick=()=>{haptic("light");openPRShare(s,b.dataset.v==="pl"?sp:null);});
+  const cap=pl?8:6;
+  document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;if(o.picked.has(k))o.picked.delete(k);else{if(o.picked.size>=cap){toast(`Up to ${cap} medals`);return;}o.picked.add(k);}b.setAttribute("aria-pressed",o.picked.has(k));redraw();});
 }
 
 /* ================= hold mapping =================
