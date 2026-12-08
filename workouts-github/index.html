@@ -7166,11 +7166,11 @@ function introInfo(f){
 }
 /* lit holds stay lit under the intro card: the frame is copied right after the route is drawn, and each intro style
    paints that copy back inside the holds just after laying its dark scrim, so only the text sits above them */
-let INTRO_LIT=null;
+let INTRO_LIT=null,INTRO_D=0;
 function INTRO_LITF(x){const L=INTRO_LIT;if(!L)return;x.save();try{x.globalAlpha=1;x.setTransform(L.M);x.transform(L.sx,0,0,L.sy,L.ox,L.oy);x.clip(L.path);
   x.setTransform(1,0,0,1,0,0);x.drawImage(L.S,0,0);x.setTransform(L.M);x.transform(L.sx,0,0,L.sy,L.ox,L.oy);}finally{x.restore();}}
 function drawIntro(x,W,H,t,D,o,I,sticker){
-  if(t>D+.05)return;
+  if(t>D+.05)return;INTRO_D=D;
   // the card is drawn with no exits of its own, then the whole layer fades out at once
   const f0=D-.55,fade=t<=f0?1:1-easeOut((t-f0)/.55);if(fade<=0)return;
   if(fade>=1){x.save();try{drawIntro_(x,W,H,t,1e9,o,I,sticker);}finally{x.restore();x.globalAlpha=1;}return;}
@@ -7261,7 +7261,9 @@ const INTRO_X={
     x.save();x.fillStyle=`rgba(0,0,0,${.4*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
     const gs=fit2(x,I.grade,SXF.wide,(c.portrait?340:190)*u,W*.86,90*u),step=gs*.8,q=easeOut(t/.8),n=c.portrait?2:1;
     x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";
-    [[-2,.16],[-1,.4],[1,.4],[2,.16]].forEach(([k,a])=>{if(!c.portrait&&Math.abs(k)>1)return;x.globalAlpha=A*a*q;x.lineWidth=3*u;x.strokeStyle="#FFFFFF";x.strokeText(I.grade,cx,cy+gs*.36+k*step*(.55+.45*q));});
+    // on the way out the echoes fold back into the solid grade before the card fades
+    const Dr=INTRO_D||1e9,cl=Math.min(1,Math.max(0,(t-(Dr-1.15))/.65)),cq=cl*cl*(3-2*cl);
+    [[-2,.16],[-1,.4],[1,.4],[2,.16]].forEach(([k,a])=>{if(!c.portrait&&Math.abs(k)>1)return;x.globalAlpha=A*a*q*(1-cq*.85);x.lineWidth=3*u;x.strokeStyle="#FFFFFF";x.strokeText(I.grade,cx,cy+gs*.36+k*step*(.55+.45*q)*(1-cq));});
     x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,cx,cy+gs*.36);x.globalAlpha=A*.35;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.restore();
     heroKit(c,cy-n*step-gs*.4,cy+n*step+gs*.36-30*u);
   },
