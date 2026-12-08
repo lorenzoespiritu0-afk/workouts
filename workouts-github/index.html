@@ -478,7 +478,15 @@ select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(
 .timer b{font-family:var(--num);font-size:1.5rem;min-width:64px}
 .timer button{padding:7px 10px;border-radius:8px;background:var(--surface);font-weight:600;font-size:.82rem}
 .timer button.on{background:var(--ink);color:var(--surface)}
-.ctimer{margin:12px 0 10px}.ctimer b{color:var(--climb)}
+.ctimer{margin:12px 0 10px}
+.gch{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--climb) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--climb) 28%,transparent)}
+.gch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.gch-h b{font-size:15px}.gch-h span{font-size:12px;color:var(--muted);text-align:right}
+.gch-r{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}.gch-r:first-of-type{border-top:0}
+.gch-r i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid color-mix(in srgb,var(--climb) 60%,transparent);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#000}
+.gch-r span{flex:1;text-wrap:pretty}.gch-r em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:4px}.gch-r>b{font-size:13px;color:var(--climb);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gch-r.done i{background:var(--climb);border-color:var(--climb)}.gch-r.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.gch-r.pop i{animation:gchPop .42s cubic-bezier(.2,1.4,.4,1)}@keyframes gchPop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.gch-r.pop i{animation:none}}.ctimer b{color:var(--climb)}
 .cal{background:var(--surface);border-radius:16px;padding:12px}
 .calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .calh b{font-family:var(--num);font-size:1.5rem;font-weight:800}
@@ -1395,6 +1403,41 @@ function defaultPlaceFor(type){
   const last=live().filter(s=>s.type===type&&s.placeId&&placeById(s.placeId)&&placeFits(placeById(s.placeId),type)).sort(chrono).pop();
   return last?last.placeId:"";
 }
+/* gym bonus challenges: three a week for each gym, pitched at your level there (your top send at that gym over the
+   8 weeks before), using the gym's own grades. One flash challenge every week plus two drawn from the rest. */
+const GCH_KINDS={
+  flash:{xp:50,mk:(R,t)=>({g:R[Math.max(0,t-1)]}),lab:(c,L)=>`Flash a ${L[c.g].label}`,val:(P,c)=>P.some(p=>p.res==="flash"&&p.g>=c.g)?1:0,n:()=>1},
+  stretch:{xp:120,mk:(R,t)=>({g:R[Math.min(R.length-1,t+1)],n:t+1>=R.length?2:1}),lab:(c,L)=>c.n>1?`Send 2 × ${L[c.g].label}`:`Send a ${L[c.g].label}`,val:(P,c)=>P.filter(p=>p.res!=="attempt"&&p.g>=c.g).length,n:c=>c.n||1},
+  volume:{xp:70,mk:(R,t)=>({g:R[Math.max(0,t-1)],n:4}),lab:(c,L)=>`Send 4 at ${L[c.g].label} or harder`,val:(P,c)=>P.filter(p=>p.res!=="attempt"&&p.g>=c.g).length,n:c=>c.n},
+  flashN:{xp:60,mk:(R,t)=>({g:R[Math.max(0,t-2)],n:3}),lab:(c,L)=>`Flash 3 at ${L[c.g].label} or harder`,val:(P,c)=>P.filter(p=>p.res==="flash"&&p.g>=c.g).length,n:c=>c.n},
+  ladder:{xp:80,mk:(R,t)=>{const top=Math.max(2,Math.min(R.length-1,t));return {gs:[R[top-2],R[top-1],R[top]]};},lab:(c,L)=>`Ladder: send a ${c.gs.map(g=>L[g].label).join(", ")}`,val:(P,c)=>c.gs.filter(g=>P.some(p=>p.res!=="attempt"&&p.g===g)).length,n:c=>c.gs.length},
+  quick:{xp:80,mk:(R,t)=>({g:R[Math.min(R.length-1,t)]}),lab:(c,L)=>`Send a ${L[c.g].label} in 3 tries or fewer`,val:(P,c)=>P.some(p=>p.res!=="attempt"&&p.g>=c.g&&(p.att||1)<=3)?1:0,n:()=>1}
+};
+const GCH_CACHE=new Map();
+function gymChallenges(placeId,gs,wk,list){
+  const L=gradeList(gs,placeId),key=placeId+"|"+gs+"|"+wk+"|"+L.length;if(GCH_CACHE.has(key))return GCH_CACHE.get(key);
+  const R=L.map((it,i)=>i).filter(i=>!(gs==="color"&&gradeKind(L[i].label,L[i].color).wild));
+  let out=[];
+  if(R.length>=3){
+    const from=keyOf(addDays(parseDate(wk),-56));let top=-1,topAll=-1;
+    for(const z of list){if(z.type!=="climb"||z.placeId!==placeId||(z.gs||"v")!==gs||z.board||z.date>=wk)continue;
+      for(const p of z.probs||[])if(p.res!=="attempt"){const ri=R.indexOf(p.g);if(ri<0)continue;if(ri>topAll)topAll=ri;if(z.date>=from&&ri>top)top=ri;}}
+    if(top<0)top=topAll;if(top<0)top=Math.min(R.length-1,Math.max(1,Math.round(R.length*.25)));
+    const rnd=seeded("gch"+key),rest=["stretch","volume","flashN","ladder","quick"];
+    for(let i=rest.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}
+    out=["flash",...rest.slice(0,2)].map(k=>{const K=GCH_KINDS[k],c={k,...K.mk(R,top)};c.id=key+"|"+k;c.label=K.lab(c,L);c.need=K.n(c);c.xp=K.xp;return c;});
+  }
+  GCH_CACHE.set(key,out);return out;
+}
+const gchVal=(c,P)=>Math.min(c.need,GCH_KINDS[c.k].val(P,c));
+function gchHTML(d,list){
+  if(d.type!=="climb"||!d.placeId||d.board||!placeById(d.placeId))return "";
+  const gs=d.gs||"v",wk=weekKey(d.date),chs=gymChallenges(d.placeId,gs,wk,live().slice().sort(chrono));if(!chs.length)return "";
+  const prev=live().filter(z=>z.id!==d.id&&z.type==="climb"&&z.placeId===d.placeId&&(z.gs||"v")===gs&&!z.board&&weekKey(z.date)===wk).flatMap(z=>z.probs||[]),P=[...prev,...(d.probs||[])];
+  const fun=d.date>=(settings.funStart||keyOf(new Date()));
+  return `<div class="gch" id="gch"><div class="gch-h"><b>Bonus challenges</b><span>${esc(placeById(d.placeId).name)} · resets Monday</span></div>${chs.map(c=>{const v=gchVal(c,P),done=v>=c.need,pv=gchVal(c,prev)>=c.need;
+    return `<div class="gch-r${done?" done":""}"><i aria-hidden="true">${done?"✓":""}</i><span>${esc(c.label)}${c.need>1&&!done?` <em>${v}/${c.need}</em>`:""}</span><b>${pv?"Done":"+"+c.xp+" XP"}</b></div>`;}).join("")}${fun?"":`<p class="hint" style="margin:6px 0 0">Bonus XP counts for workouts from when fun features started.</p>`}</div>`;
+}
 function gradeList(gs,placeId){
   if(gs==="v")return VGRADES.map(l=>({label:l}));
   if(gs==="font")return FGRADES.map(l=>({label:l}));
@@ -2116,6 +2159,11 @@ function compute(){
     // speed pays: every km run faster than 7:30 /km earns more, and quick runs of 3 km or more get a tier bonus
     if(s.type==="run"&&s.dist>=1&&s.dur){const pace=s.dur/60/s.dist;if(pace>2.5&&pace<7.5){add(s.dist*(7.5-pace)*5,`Pace, ${fmtPace(pace*60)}`);
       const tier=[[3.5,90,"Sub-3:30"],[4,60,"Sub-4:00"],[4.5,40,"Sub-4:30"],[5,25,"Sub-5:00"],[6,10,"Sub-6:00"]].find(t=>pace<t[0]);if(tier&&s.dist>=3)add(tier[1],`${tier[2]} run`);}}
+    // short and strenuous: a run under 3 km is scored by what it's worth over 5 km (Riegel: t × (5/d)^1.06),
+    // so an all-out 400 m or 1 km pays like the fast 5K it's equivalent to, not like 70 seconds of jogging
+    if(s.type==="run"&&s.dist>=.2&&s.dist<3&&s.dur){const p5=s.dur*Math.pow(5/s.dist,1.06)/5/60;if(p5>2.5&&p5<8){
+      add(Math.min(70,(8-p5)*14),`Speed work, ${fmtPace(p5*60)} 5K-equivalent`);
+      const tier=[[3.5,50,"Sub-3:30"],[4,40,"Sub-4:00"],[4.5,30,"Sub-4:30"],[5,20,"Sub-5:00"],[6,10,"Sub-6:00"]].find(t=>p5<t[0]);if(tier)add(tier[1],`${tier[2]} 5K-equivalent`);}}
     if(s.type==="ride"&&s.dist>=5&&s.dur){const sp=s.dist/(s.dur/3600);if(sp>18&&sp<60)add(s.dist*(sp-18)*.15,`Speed, ${sp.toFixed(1)} km/h`);}
     // lifting: the weight you moved counts as much as the time, and heavy sets (85%+ of your best for that lift so far) earn extra,
     // so a short heavy session isn't beaten by a long easy one or by lots of light reps
@@ -2147,6 +2195,7 @@ function compute(){
       arr.push(c.value);yarr.push(c.value);
     }
     add(mxp,"Medals");
+    if(s.type==="run"&&s.dist>0&&s.dist<3){const g=r.medals.filter(m=>m.rank===1).length;if(g)add(25*g,"Short-distance PR");}
     // projects
     if(s.type==="climb")for(const q of s.probs||[]){
       if(!q.proj||projDone.has(q.proj)||q.res==="attempt")continue;
@@ -2215,6 +2264,10 @@ function compute(){
     if(FUN&&ctx.lastDay&&ctx.lastDay<s.date){const gap=Math.round((parseDate(s.date)-parseDate(ctx.lastDay))/864e5);if(gap>=8){r.comeback=gap;add(100,"Welcome back");}}
     // supply drops: every third real workout (15 min or more, one a day) opens a drop of random rarity
     if(FUN&&(s.dur||0)>=900&&ctx.dropDay!==s.date){ctx.dropN=(ctx.dropN||0)+1;if(ctx.dropN%DROP_EVERY===0){ctx.dropDay=s.date;const d=rollDrop(s,ctx);r.drop=d;add(d.xp,d.rar+" supply drop");(ctx.drops=ctx.drops||[]).push({rar:d.rar,xp:d.xp,title:d.title||null,date:s.date});}}
+    // gym bonus challenges
+    if(FUN&&s.type==="climb"&&s.placeId&&!s.board){const gs=s.gs||"v",wk2=weekKey(s.date),chs=gymChallenges(s.placeId,gs,wk2,list);
+      if(chs.length){const GP=(ctx.gchP=ctx.gchP||{}),k2=s.placeId+"|"+gs+"|"+wk2,P0=GP[k2]||(GP[k2]=[]),bef=chs.map(c=>gchVal(c,P0));P0.push(...(s.probs||[]));
+        chs.forEach((c,i)=>{if(bef[i]<c.need&&gchVal(c,P0)>=c.need){(r.gch=r.gch||[]).push(c);ctx.gchDone=(ctx.gchDone||0)+1;add(c.xp,"Gym challenge: "+c.label);}});}}
     // daily quest
     {const DQ=(ctx.dq=ctx.dq||{}),dl=(DQ[s.date]=DQ[s.date]||[]),q=questFor(s.date,ALLT);const before=q?q.ok(dl,ctx.lastBeforeDay):true;dl.push(s);if(q&&!before&&q.ok(dl,ctx.lastBeforeDay)){r.quest=q;ctx.questsDone=(ctx.questsDone||0)+1;add(q.xp,"Daily quest");}}
     if(ctx.lastDay!==s.date)ctx.lastBeforeDay=ctx.lastSession||null;
@@ -4396,6 +4449,7 @@ function openForm(existing,preset){
       ${d.gs==="color"?`<p class="hint">${placeById(d.placeId)&&placeById(d.placeId).circuit?`Using ${esc(placeById(d.placeId).name)}'s circuit. Edit it from the Places tab.`:`Using your default circuit. To give ${placeById(d.placeId)?esc(placeById(d.placeId).name):"a gym"} its own colors, edit the place in the Places tab.`}</p>`:d.gs==="custom"?`<p class="hint">Edit your custom grades in Settings, from easiest to hardest.</p>`:""}
 </div>
       <div class="timer ctimer" aria-label="Rest between attempts"><b id="rt">${restLeft()?fmtClock(restLeft()):"Rest"}</b>${[60,120,180,240,300].map(t=>`<button type="button" data-rest="${t}">${t/60} min</button>`).join("")}<button type="button" data-radd="30" aria-label="Add 30 seconds">+30s</button><button type="button" data-rest="0">Stop</button></div>
+      ${gchHTML(d)}
       ${tallyHTML(list)}
       <label>Problems</label><p class="hint" id="csum" style="margin:-2px 0 8px"></p><div id="plist">${d.probs.length?"":`<p class="hint" style="margin:0 0 8px">Tap a grade above each time you send, or add a problem to log attempts, style and holds.</p>`}${d.probs.map((p,i)=>{const L=list[p.g],det=!!(p.name||p.proj||p.style||(p.holds&&p.holds.length)||(p.moves&&p.moves.length))||openProbs.has(i);return `<div class="prob" style="--c:var(--climb)" data-res="${p.res}">
         <div class="ph"><span class="pgrade">${L&&L.color?`<i class="pdot">${gm(L.label,L.color)}</i>`:""}<b id="ph${i}">${esc(L?L.label:"?")}</b><span class="pnum">#${i+1}</span></span><div><button class="x xshare" data-pshr="${i}" aria-label="Share this ${p.res==="attempt"?"attempt":"send"}">${icon("share")}</button><button class="x" data-pdup="${i}" aria-label="Duplicate problem">⧉</button><button class="x" data-prm="${i}" aria-label="Remove problem">×</button></div></div>
@@ -4584,7 +4638,7 @@ function openForm(existing,preset){
     if($("f-pw")){$("f-pw").oninput=wk;wk();}
     if(d.type==="climb"){
       const list=gradeList(d.gs,d.placeId);
-      const sum=()=>{const n=d.probs.filter(p=>p.res!=="attempt").length,f=d.probs.filter(p=>p.res==="flash").length;let h=null;d.probs.forEach(p=>{if(p.res!=="attempt"&&(h==null||p.g>h))h=p.g;});$("csum").textContent=!d.probs.length?"":`${n} sent of ${d.probs.length}${f?`, ${f} flashed`:""}${h!=null?`, hardest ${list[h].label}`:""}`;};
+      const sum=()=>{const n=d.probs.filter(p=>p.res!=="attempt").length,f=d.probs.filter(p=>p.res==="flash").length;let h=null;d.probs.forEach(p=>{if(p.res!=="attempt"&&(h==null||p.g>h))h=p.g;});$("csum").textContent=!d.probs.length?"":`${n} sent of ${d.probs.length}${f?`, ${f} flashed`:""}${h!=null?`, hardest ${list[h].label}`:""}`;const G=$("gch");if(G){const t=document.createElement("div");t.innerHTML=gchHTML(d);const nG=t.firstElementChild;if(nG){nG.querySelectorAll(".gch-r.done").forEach((r,i)=>{const o=G.querySelectorAll(".gch-r")[[...nG.querySelectorAll(".gch-r")].indexOf(r)];if(o&&!o.classList.contains("done")){r.classList.add("pop");haptic("success");}});G.replaceWith(nG);}}};
       sum();
       const sh=$("sheet");
       const press=(sel,b,on)=>{if(on===undefined){sh.querySelectorAll(sel).forEach(z=>z.setAttribute("aria-pressed",z===b));}else b.setAttribute("aria-pressed",on);};
@@ -7303,6 +7357,8 @@ function drawIntro(x,W,H,t,D,o,I,sticker){
 function rrPath(x,X,Y,w,h,r){r=Math.min(r,h/2,w/2);x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
 // a line of content that rises out of its own mask
 function riseIn(x,W,y,h,q,draw){x.save();x.beginPath();x.rect(0,y-12,W,h+24);x.clip();x.translate(0,(1-q)*(h+20));x.globalAlpha*=Math.min(1,q*1.6);draw();x.restore();}
+/* the beat every dance-floor intro moves to (124 BPM house), plus the shared exit fold and entrance */
+function beatOf(t){const B=60/124,n=Math.floor(t/B),bp=(t%B)/B,Dr=INTRO_D||1e9,cl=Math.min(1,Math.max(0,(t-(Dr-1.15))/.65));return {B,n,bp,kick:Math.exp(-bp*5),cq:cl*cl*(3-2*cl),inq:easeOut(t/.6)};}
 /* hero caption kit: tags and gym · date above the giant word, result line (with the grade mark) and title below */
 function heroKit(c,top,bot,line){const {x,W,t,I,u,A,cx}=c;x.save();x.globalAlpha=A;
   const meta=[I.gym,I.date].filter(Boolean).join("   ·   ").toUpperCase();
@@ -7376,6 +7432,54 @@ const INTRO_X={
     x.restore();
   },
   // ---- the hero family: one giant word as the picture, the same small caption kit around it ----
+  // ---- the dance-floor family: Echo's cousins, moving on a 124 BPM house beat; all fold back into the grade on exit ----
+  pulse(c){// the grade kicks on every beat and throws outline rings out like a speaker cone
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{bp,kick,cq,inq}=beatOf(t);
+    x.save();x.fillStyle=`rgba(0,0,0,${.42*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?400:280)*u,W*.8,100*u);x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";
+    for(let j=0;j<3;j++){const age=(bp+j)/3,sc=1+age*.75;x.save();x.translate(cx,cy);x.scale(sc,sc);x.globalAlpha=A*inq*(1-age)*.55*(1-cq);x.lineWidth=3*u/sc;x.strokeStyle=j?"#FFFFFF":acc;x.strokeText(I.grade,0,gs*.36);x.restore();}
+    const sc=1+.06*kick*inq*(1-cq);x.save();x.translate(cx,cy);x.scale(sc,sc);x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,0,gs*.36);x.globalAlpha=A*(.25+.3*kick*(1-cq));x.fillStyle=acc;x.fillText(I.grade,0,gs*.36);x.restore();x.restore();
+    heroKit(c,cy-gs*.62,cy+gs*.5);
+  },
+  tunnel(c){// outlines stream out of the grade's centre forever, a zoom tunnel behind the solid word
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{cq,inq}=beatOf(t);
+    x.save();x.fillStyle=`rgba(0,0,0,${.48*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?300:220)*u,W*.62,90*u);x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";
+    const N=7,f=(t*60/124/2)%1;
+    for(let i=N-1;i>=0;i--){const z=(i+f)/N,sc=.4+z*z*2.6,a=Math.sin(Math.min(1,z*1.15)*Math.PI);x.save();x.translate(cx,cy);x.scale(sc,sc);x.globalAlpha=A*inq*a*.5*(1-cq);x.lineWidth=2.5*u/sc;x.strokeStyle=i%2?"#FFFFFF":acc;x.strokeText(I.grade,0,gs*.36);x.restore();}
+    x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,cx,cy+gs*.36);x.globalAlpha=A*.32;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.restore();
+    heroKit(c,cy-gs*.62,cy+gs*.5);
+  },
+  loop(c){// a festival poster: the grade on every row, rows scrolling opposite ways; the middle one holds still and solid
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.46:H*.48,{kick,cq,inq}=beatOf(t);
+    x.save();x.fillStyle=`rgba(0,0,0,${.5*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?190:150)*u,W*.7,70*u),rh=gs*.92,R=c.portrait?3:2;x.font=SXF.wide(gs);x.textBaseline="alphabetic";x.textAlign="left";x.lineJoin="round";
+    const unit=I.grade+"    ",pw=x.measureText(unit).width;
+    for(let k=-R;k<=R;k++){if(!k)continue;const y=cy+k*rh*(1-cq*.9)+gs*.36,dir=k%2?1:-1,off=((dir*t*120*u+k*pw*.37)%pw+pw)%pw;
+      x.globalAlpha=A*inq*(.5-.07*Math.abs(k))*(1-cq);x.lineWidth=2.5*u;x.strokeStyle=Math.abs(k)===1?acc:"#FFFFFF";
+      for(let X=off-pw;X<W;X+=pw)x.strokeText(unit,X,y);}
+    x.textAlign="center";const sc=1+.035*kick*inq*(1-cq);x.translate(cx,cy);x.scale(sc,sc);x.globalAlpha=A;x.fillStyle="#FFFFFF";x.fillText(I.grade,0,gs*.36);x.globalAlpha=A*.3;x.fillStyle=acc;x.fillText(I.grade,0,gs*.36);x.restore();
+    heroKit(c,cy-R*rh-gs*.2,cy+R*rh+gs*.1);
+  },
+  wave(c){// each letter rides a slow sine like a crowd's hands, two outline copies trailing underneath
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{cq,inq}=beatOf(t);
+    x.save();x.fillStyle=`rgba(0,0,0,${.42*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?360:260)*u,W*.8,90*u);x.font=SXF.wide(gs);x.textAlign="left";x.lineJoin="round";
+    const ch=[...I.grade],ws=ch.map(z=>x.measureText(z).width),tw=ws.reduce((a,b)=>a+b,0),amp=gs*.11*inq*(1-cq),w0=2*Math.PI*124/60/2;
+    const draw=(lag,dy,fn)=>{let X=cx-tw/2;ch.forEach((z,i)=>{const y=cy+gs*.36+Math.sin(t*w0-i*.75-lag)*amp+dy;fn(z,X,y);X+=ws[i];});};
+    [[1.1,gs*.34,.18],[.55,gs*.17,.38]].forEach(([lag,dy,a])=>{x.globalAlpha=A*inq*a*(1-cq);x.lineWidth=3*u;x.strokeStyle="#FFFFFF";draw(lag,dy*(1-cq),(z,X,y)=>x.strokeText(z,X,y));});
+    x.globalAlpha=A;x.fillStyle="#FFFFFF";draw(0,0,(z,X,y)=>x.fillText(z,X,y));x.globalAlpha=A*.32;x.fillStyle=acc;draw(0,0,(z,X,y)=>x.fillText(z,X,y));x.restore();
+    heroKit(c,cy-gs*.62,cy+gs*.62);
+  },
+  stutter(c){// the grade sliced into strips that jump on each beat and snap back, with a colour-split ghost, like a DJ stutter edit
+    const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47,{n,kick,cq,inq}=beatOf(t);
+    x.save();x.fillStyle=`rgba(0,0,0,${.45*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
+    const gs=fit2(x,I.grade,SXF.wide,(c.portrait?400:290)*u,W*.8,100*u);x.font=SXF.wide(gs);x.textAlign="center";
+    const S=7,top=cy-gs*.42,sh=gs*.84/S,rnd=i=>{const v=Math.sin(i*12.9898+n*78.233)*43758.5453;return v-Math.floor(v)-.5;},amt=kick*(1-cq)*inq;
+    const sl=(fill,dx0,al)=>{for(let i=0;i<S;i++){x.save();x.beginPath();x.rect(0,top+i*sh-(i?0:gs*.2),W,sh+(i===S-1?gs*.3:0)+(i?0:gs*.2));x.clip();x.globalAlpha=al;x.fillStyle=fill;x.fillText(I.grade,cx+dx0+rnd(i)*gs*.5*amt,cy+gs*.36);x.restore();}};
+    sl(acc,14*u*amt,A*.8);sl("#FFFFFF",-6*u*amt,A);x.globalAlpha=A*.22;x.fillStyle=acc;x.fillText(I.grade,cx,cy+gs*.36);x.restore();
+    heroKit(c,cy-gs*.62,cy+gs*.5);
+  },
   echo(c){// the grade three times, stacked: outlines above and below slide in to meet the solid one
     const {x,W,H,t,I,u,A,col,cx}=c,acc=I.gc||col,cy=c.portrait?H*.45:H*.47;
     x.save();x.fillStyle=`rgba(0,0,0,${.4*A})`;x.fillRect(0,0,W,H);INTRO_LITF(x);
@@ -7472,7 +7576,7 @@ function drawIntro_(x,W,H,t,D,o,I,sticker){
   const lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
   x.save();x.textBaseline="alphabetic";
   if(INTRO_X[o.intro]){try{const c={x,W,H,t,o,I,u,portrait,cx,col,A,lum};INTRO_X[o.intro](c);
-      if(!["hero","echo","shout","glow","spine"].includes(o.intro)&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
+      if(!["hero","echo","shout","glow","spine","pulse","tunnel","loop","wave","stutter"].includes(o.intro)&&I.tags.length){const q=easeOut((t-.5)/.5),PW=Math.min(W*.5,560*u);x.save();x.textBaseline="alphabetic";
         if(o.intro==="panel"){x.beginPath();x.rect(0,0,PW*easeOut(t/.6),H);x.clip();introTags(x,{...c,W:PW+16*u},(portrait?H*.14:H*.12)+80*u,"left",q,PW-96*u);}
         else if(o.intro==="corner")introTags(x,c,64*u+330*u,"right",q,W*.6);
         else if(o.intro==="frame")introTags(x,c,54*u+110*u,"center",q,W-220*u);
@@ -7884,7 +7988,7 @@ function openTracker(link,back,init){
   const f=link?sendFacts(link.s,link.i):null,gc=f&&f.p.gc;
   const gp=link?placeOf(link.s):placeById(defaultPlaceFor("climb")),hasGL=!!logoOf(gp);
   const o={glogo:"off",gcorner:"tr",skel:"neon",trail:"hips",trailLen:"fade",color:gc?"grade":"#CDF54A",dim:false,timer:false,sound:true,sticker:link?"top":"off",intro:link?"title":"off",introLen:"auto",q:"full",cam:"follow",zoom:"medium",shape:"9:16",box:"off",push:false,preview:false,look:"natural",bars:false,vign:false,meter:false,endStats:false,speed:"off",reveal:true,iHigh:true,iBotw:!!(f&&f.p.botw),iTitle:""};
-  try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","echo","shout","glow","spine","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem("workouts-motion-v1")||"{}");for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])if(sv[k]!=null)o[k]=sv[k];if(o.color==="grade"&&!gc)o.color="#CDF54A";if(!["off","minimal","top","center","right","under","ledger","lower","frame","hero","echo","pulse","tunnel","loop","wave","stutter","shout","glow","spine","corner","panel"].includes(o.intro))o.intro="minimal";if(!link)o.intro="off";else if(o.intro==="off"&&!localStorage.getItem("workouts-motion-intro"))o.intro="minimal";}catch(e){}
   const saveO=()=>{try{const sv={};for(const k of ["skel","trail","trailLen","color","dim","timer","sound","q","cam","zoom","shape","box","push","introLen","intro","preview","look","bars","vign","meter","endStats","speed","glogo","gcorner"])sv[k]=o[k];localStorage.setItem("workouts-motion-v1",JSON.stringify(sv));}catch(e){}};
   const colOf=()=>o.color==="grade"?(gc||"#CDF54A"):o.color;
   let loop=0,pv=null;
@@ -7981,7 +8085,7 @@ function openTracker(link,back,init){
       ${seg("Color","color",cols)}
       ${seg("Look","look",[["natural","Natural"],["warm","Warm"],["cool","Cool"],["mono","Mono"],["punchy","Punchy"]])}
       ${seg("Speed up still parts","speed",[["off","Off"],["2","2×"],["4","4×"],["fit","Fit to 1 min"]])}<p class="hint" id="mt-spd" style="margin-top:6px"></p>
-      ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["echo","Echo"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["corner","Corner"],["panel","Panel"]].map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
+      ${link?`<div class="plabel">Intro card</div><div class="tchips mt-ichips" data-mk="intro">${[["off","Off"],["minimal","Minimal"],["top","Top"],["center","Centered"],["right","Right"],["under","Underline"],["ledger","Ledger"],["lower","Lower third"],["frame","Frame"],["hero","Hero"],["echo","Echo"],["pulse","Pulse"],["tunnel","Tunnel"],["loop","Loop"],["wave","Wave"],["stutter","Stutter"],["shout","Shout"],["glow","Glow"],["spine","Spine"],["corner","Corner"],["panel","Panel"]].map(([v,t])=>`<button class="tchip" data-v="${v}" aria-pressed="${o.intro===v}">${t}</button>`).join("")}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
         +`<div class="tchips" style="margin-top:10px">${f.high||f.top?`<button class="tchip" data-mi="iHigh" aria-pressed="${o.iHigh!==false}">${f.high?"New hardest send":"Hardest of the day"}</button>`:""}<button class="tchip" data-mi="iBotw" aria-pressed="${!!o.iBotw}">★ ${esc(botwName(f.gym))}</button></div>
         <label for="mt-ititle" style="margin-top:10px">Title on the card</label><input id="mt-ititle" type="text" maxlength="40" placeholder="${esc(f.name||"e.g. The Blue Crimp, Comp final, Birthday send")}" value="${esc(o.iTitle)}">
         <p class="hint">${f.high?"This is harder than anything you'd sent before at this grade scale, so it's tagged automatically. ":""}${esc(botwName(f.gym))} is saved with this problem.</p>`+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
