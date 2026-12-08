@@ -8141,7 +8141,8 @@ function openPRShare(s,pl){
   const sp=s&&placeOf(s),spPR=sp?placePRs(sp):[];
   let all,o;
   if(pl){const ss=placeSessions(pl),tc={};ss.forEach(z=>tc[z.type]=(tc[z.type]||0)+1);const mt=Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0]||"run";
-    all=placePRs(pl).sort((a,b)=>s?(a.type===s.type?0:1)-(b.type===s.type?0:1):0).map((m,i)=>({...m,k:"p"+i,caption:`${fmtDate(m.date,{month:"short",day:"numeric",year:"numeric"})} · ${m.rank===1?"All-time best":m.rank===2?"2nd best all-time":"3rd best all-time"}`}));
+    const pre=new RegExp("\\s*\\("+pl.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[^)]*\\)","i");
+    all=placePRs(pl).sort((a,b)=>s?(a.type===s.type?0:1)-(b.type===s.type?0:1):0).map((m,i)=>({...m,title:m.title.replace(pre,""),k:"p"+i,caption:`${fmtDate(m.date,{month:"short",day:"numeric",year:"numeric"})} · ${m.rank===1?"All-time best":m.rank===2?"2nd best all-time":"3rd best all-time"}`}));
     const yrs=ss.length?[ss[ss.length-1].date.slice(0,4),ss[0].date.slice(0,4)]:[];
     o={style:"dark",radius:"28",size:"fit",canvas:"none",color:"#FFFFFF",header:true,width:"card",hex:TYPE_HEX[mt],picked:new Set((s&&all.some(m=>m.type===s.type)?all.filter(m=>m.type===s.type):all).slice(0,6).map(m=>m.k)),
       headT:pl.name,headS:`All my PRs here · ${ss.length} visit${ss.length===1?"":"s"}${yrs.length?` · ${yrs[0]===yrs[1]?yrs[0]:yrs[0]+"–"+yrs[1]}`:""}`};}
