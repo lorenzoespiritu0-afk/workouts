@@ -5164,6 +5164,10 @@ function defaultStats(s){
   const out=pref.filter(k=>have.includes(k)).slice(0,s.type==="ride"&&s.pw?4:3);
   return out.length?out:have.slice(0,3);
 }
+/* several runs in one picture: the same day's sessions of this kind, as a table with a total */
+const shortDist=km=>!(km>0)?"–":dU()==="km"&&km<1?Math.round(km*1000)+" m":toDispDist(km).toFixed(2).replace(/\.?0+$/,"")+" "+dU();
+const multiPeers=s=>live().filter(z=>z.id!==s.id&&z.date===s.date&&z.type===s.type&&z.dist>0).sort(chrono);
+function effortName(z){if(z.title)return z.title;return z.time?new Date("2000-01-01T"+z.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):titleOf(z);}
 async function drawShare(s,o){
   try{await Promise.all([document.fonts.load('60px "WkWide"'),document.fonts.load('800 150px "Barlow Condensed"'),document.fonts.load('600 40px "Barlow"'),document.fonts.load('700 60px "Barlow"'),document.fonts.load('500 40px "Barlow"')]);}catch(e){}
   const F=FONTS[o.font]||FONTS.sport,W=1080,P=72,ink=o.color,left=o.align==="left";
@@ -5176,13 +5180,18 @@ async function drawShare(s,o){
   const X0=left?P:W/2,maxW=W-2*P;
   const showRoute=o.route&&s.track&&s.track.length>1;
   if(showRoute){const rh=o.layout==="row"?400:480;ops.push({route:1,y,h:rh});y+=rh+56;}
-  if(o.title){y+=62;ops.push({t:titleOf(s),f:F.title,s:62,y,a:1,x:X0,mw:maxW});}
+  if(o.title){y+=62;const mt=(o.multi||[]).length?`${fmtDate(s.date,{weekday:"long"})} ${({run:"runs",ride:"rides",swim:"swims",walk:"walks",hike:"hikes",row:"rows"})[s.type]||"sessions"}`:titleOf(s);ops.push({t:mt,f:F.title,s:62,y,a:1,x:X0,mw:maxW});}
   const pn=o.place?placeName(s):"";
   if(o.date||pn){y+=o.title?50:38;let dl=o.date?fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"})+(s.time?", "+new Date("2000-01-01T"+s.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):""):"";if(pn)dl=dl?pn+", "+dl:pn;ops.push({t:dl,f:F.label,s:36,y,a:.8,x:X0,mw:maxW});}
   if(o.notes&&s.notes){x.font=fnt(F.label,38);const lines=wrapLines(x,s.notes,maxW,4);lines.forEach(l=>{y+=50;ops.push({t:l,f:F.label,s:38,y,a:.9,x:X0,fixed:1});});}
   if(o.title||o.date||pn||(o.notes&&s.notes))y+=76;
   const LS=40,VS=168*F.k;
-  if(o.layout==="list"){
+  const ML=(o.multi||[]).length?[s,...o.multi.map(id=>live().find(z=>z.id===id)).filter(Boolean)].sort(chrono):null;
+  if(ML){// one row per effort: name, distance, time, pace; then the total
+    const rows=ML.map(z=>({n:effortName(z),d:shortDist(z.dist),t:fmtClock(z.dur||0),p:z.dist>0&&z.dur?fmtPace(z.dur/z.dist).replace(" /"+dU(),""):"–"}));
+    const td=ML.reduce((a,z)=>a+(z.dist||0),0),tt=ML.reduce((a,z)=>a+(z.dur||0),0);
+    y+=30;ops.push({multi:1,y,rows,tot:{n:"Total",d:shortDist(td),t:fmtClock(tt),p:td>0?fmtPace(tt/td).replace(" /"+dU(),""):"–"}});y+=52+rows.length*124+40+110;
+  }else if(o.layout==="list"){
     stats.forEach((st,i)=>{y+=(i?72:46);ops.push({list:1,l:st.l,v:st.v,y});});
   }else if(o.layout==="stack"){
     stats.forEach(st=>{y+=LS;ops.push({t:st.l,f:F.label,s:LS,y,a:.85,x:X0,mw:maxW});y+=VS;ops.push({t:st.v,f:F.num,s:VS,y,a:1,x:X0,mw:maxW});y+=54;});
@@ -5230,6 +5239,17 @@ async function drawShare(s,o){
   const ACC=o.accent||"#E8323C",AO=o.accOn||"none";let heroDone=false;
   for(const op of ops){
     if(op.logo){logoAt(x,o,LB,W,P,off+op.y,TYPE_HEX[s.type]);continue;}
+    if(op.multi){x.save();const yy=off+op.y;let Y=yy+34;const all=[...op.rows,op.tot],gap=34;
+      const fitW=(f,sz,arr)=>{x.font=fnt(f,sz);return Math.max(...arr.map(t=>x.measureText(t).width));};
+      let ns=44;while(fitW(F.label,ns,all.map(r=>r.n))>maxW*.34&&ns>24)ns-=2;const nameW=Math.min(maxW*.34,fitW(F.label,ns,all.map(r=>r.n)));
+      const colW=(maxW-nameW-3*gap)/3;let vs=84*F.k;while(Math.max(fitW(F.num,vs,all.map(r=>r.d)),fitW(F.num,vs,all.map(r=>r.t)),fitW(F.num,vs,all.map(r=>r.p)))>colW&&vs>28)vs-=3;
+      const e3=W-P,e2=e3-colW-gap,e1=e2-colW-gap;
+      const cell=(t,f,sz,cx,al,a,acc)=>{x.font=fnt(f,sz);x.textAlign=al;x.globalAlpha=a;const fc=x.fillStyle;if(acc)x.fillStyle=ACC;if(o.outline){x.lineWidth=5;x.strokeStyle=contrast;x.strokeText(t,cx,Y);}x.fillText(t,cx,Y);x.fillStyle=fc;};
+      cell("Distance",F.label,30,e1,"right",.7);cell("Time",F.label,30,e2,"right",.7);cell(`Pace /${dU()}`,F.label,30,e3,"right",.7);Y+=18;
+      const row=(r,big,acc)=>{Y+=big?110:124;cell(r.n,F.label,ns,P,"left",big?1:.9);const v2=big?vs*1.08:vs;
+        cell(r.d,F.num,v2,e1,"right",1,acc&&(AO==="values"||AO==="hero"));cell(r.t,F.num,v2,e2,"right",1,acc&&AO==="values");cell(r.p,F.num,v2,e3,"right",1,acc&&AO==="values");};
+      op.rows.forEach(r=>row(r,false,true));
+      Y+=34;x.globalAlpha=.5;x.fillRect(P,Y,maxW,3);x.globalAlpha=1;row(op.tot,true,false);x.restore();continue;}
     if(op.list){
       x.save();x.globalAlpha=1;x.fillStyle=ink;x.font=fnt(F.label,46);x.textAlign="left";
       if(o.outline){x.lineWidth=5;x.strokeStyle=contrast;x.strokeText(op.l,P,off+op.y);}
@@ -5843,6 +5863,7 @@ function openShare(s){
       <div class="oc"><div class="plabel">Accent on</div>${segH("o-acc","accOn",[["none","Nothing"],["title","Title"],["hero","First stat"],["values","All stats"]])}</div>
       <div class="plabel">Size</div>${segH("o-size","size",[["fit","Fit to content"],["story","Story 9:16"],["poster","Poster 2:3"],["square","Square"]])}
       <div class="plabel">Stats to show (tap to add or remove, in order)</div><div class="tchips" id="o-stats">${allStats(s).map(st=>`<button class="tchip" data-k="${st.k}" aria-pressed="${o.stats.includes(st.k)}">${st.l}</button>`).join("")}</div>
+      ${multiPeers(s).length?`<div class="oc"><div class="plabel">Add more ${s.type==="run"?"runs":"sessions"} from this day</div><div class="tchips" id="o-multi">${multiPeers(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z))} · ${esc(shortDist(z.dist))}</button>`).join("")}</div><p class="hint" style="margin-top:6px">They show as a table with a total, in the order you did them.</p></div>`:""}
       <div class="plabel">Show</div><div class="tchips" id="o-tog">${toggles.map(([k,t])=>`<button class="tchip${k==="outline"?" conly":""}" data-t="${k}" aria-pressed="${o[k]}">${t}</button>`).join("")}</div>
       ${s.type==="climb"&&sendGroups(s).length?`<div id="o-sposw"><div class="plabel">Where the sends go</div><div class="spos" id="o-spos"><button type="button" class="spos-auto" data-v="auto" aria-pressed="${o.spos==="auto"}">In the layout</button><div class="spos-g" role="group" aria-label="Place the sends on the image">${SPOS.map(([v,t])=>`<button type="button" data-v="${v}" aria-label="${t}" title="${t}" aria-pressed="${o.spos===v}"><i></i></button>`).join("")}</div></div><p class="hint" id="o-sposh" style="margin-top:6px"></p></div>`:""}
       <div class="plabel">Text color</div><div class="swrow" id="o-color">${swatches.map(h=>`<button class="sw" style="--sw:${h}" data-v="${h}" aria-label="${swName(h)}" title="${swName(h)}" aria-pressed="${o.color===h}"></button>`).join("")}</div>
@@ -5903,6 +5924,7 @@ function openShare(s){
       if(o.cutFail){o.depth=false;b.setAttribute("aria-pressed","false");toast("Couldn't load the cutout model here. Check your connection and try again.");redraw();}
       return;}
     redraw();});
+  if($("o-multi"))$("o-multi").querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.dataset.id;o.multi=o.multi||[];const i=o.multi.indexOf(id);if(i>=0)o.multi.splice(i,1);else o.multi.push(id);b.setAttribute("aria-pressed",i<0);haptic("light");redraw();});
   $("o-stats").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=o.stats.indexOf(k);if(i>=0)o.stats.splice(i,1);else{if(o.stats.length>=6){toast("Up to 6 stats");return;}o.stats.push(k);}b.setAttribute("aria-pressed",i<0);redraw();});
   $("o-tog").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.t;o[k]=!o[k];b.setAttribute("aria-pressed",o[k]);redraw();});
   if($("o-spos"))$("o-spos").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.spos=b.dataset.v;$("o-spos").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));haptic("light");redraw();});
