@@ -7883,18 +7883,20 @@ function openTracker(link,back,init){
       el.textContent=o.speed==="off"?"Plays at normal speed. Turn this on to fast-forward the stretches where you hang still.":!m?"":!m.runs?"No still stretches long enough to speed up in this clip.":!m.rate?`Already under a minute (${fmtS(d)}), so nothing needs speeding up.`:`Fast-forwards ${m.runs} still stretch${m.runs===1?"":"es"}${o.speed==="fit"?` at up to ${Math.round(m.R*10)/10}×`:""}: ${fmtS(d)} becomes ${fmtS(m.out)}.${m.out>60?" Still over a minute.":""} Sound is left off when sped up.`;};
     setTimeout(spdHint,0);
     const frame=()=>{if(!document.body.contains(cv)){stopPreview();return;}o.col=colOf();
-      {const R=revealDur(o,st),now=performance.now();if(pv.currentTime<.05&&(st._lt||0)>.5)st.revState=undefined;st._lt=pv.currentTime;
-        if(R&&st.revState===undefined&&pv.currentTime<.05&&pv.readyState>=2&&!pv.paused){st.revState=now+R*1000;pv.pause();}
+      {const R=revealDur(o,st),now=performance.now(),ct=pv.currentTime;
+        // the clip looped back to the start: freeze on the first frame again before it plays (and before the intro)
+        if(R&&typeof st.revState!=="number"&&ct+.5<(st._lt||0)){pv.pause();try{pv.currentTime=0;}catch(e){}st.revState=now+R*1000;}
+        st._lt=ct;
         if(!R&&typeof st.revState==="number"){st.revState="done";pv.play().catch(()=>{});}
         if(typeof st.revState==="number"){if(now>=st.revState){st.revState="done";pv.play().catch(()=>{});}else{drawPoseFrame(x,pv,tr,0,cv.width,cv.height,o,{...st,rev:R-(st.revState-now)/1000});loop=requestAnimationFrame(frame);return;}}}
       {const m=o.speed!=="off"?speedMap(tr,st.cam,o,st,tr.dur||pv.duration||0):null,r=m&&m.rate?m.stepAt(pv.currentTime):1,now=performance.now();
         if(Math.abs(pv.playbackRate-r)>.01&&(!st._rateT||now-st._rateT>220)){st._rateT=now;try{pv.playbackRate=r;}catch(e){}}}if(pv.readyState>=2){drawPoseFrame(x,pv,tr,pv.currentTime,cv.width,cv.height,o,st);if(st.recId&&!st._thumb&&pv.currentTime>Math.min(1.5,(pv.duration||2)/2)){st._thumb=1;try{const t=document.createElement("canvas"),k=120/cv.height;t.width=Math.round(cv.width*k);t.height=120;t.getContext("2d").drawImage(cv,0,0,t.width,t.height);trkMeta(st.recId,{thumb:t.toDataURL("image/jpeg",.7)});}catch(e){}}}const sk=$("mt-seek");if(sk&&!sk.matches(":active")&&pv.duration)sk.value=Math.round(pv.currentTime/pv.duration*1000);loop=requestAnimationFrame(frame);};
-    vidReady(pv).then(()=>{pv.play().catch(()=>{});frame();});
+    vidReady(pv).then(()=>{if(revealDur(o,st)){st.revState=performance.now()+revealDur(o,st)*1000;try{pv.currentTime=0;}catch(e){}}else pv.play().catch(()=>{});frame();});
     const setPlay=()=>{const b=$("mt-play");if(!b||!pv)return;const pl=!pv.paused;b.innerHTML=icon(pl?"pause":"play");b.setAttribute("aria-label",pl?"Pause":"Play");b.classList.toggle("off",!pl);};
     pv.addEventListener("play",setPlay);pv.addEventListener("pause",setPlay);
     const tog=()=>{if(typeof st.revState==="number"){st.revState="done";pv.play().catch(()=>{});return;}if(pv.paused)pv.play().catch(()=>{});else pv.pause();};
     $("mt-play").onclick=tog;cv.onclick=tog;
-    $("mt-seek").oninput=e=>{if(typeof st.revState==="number"){st.revState="done";}if(pv.duration)pv.currentTime=e.target.value/1000*pv.duration;};
+    $("mt-seek").oninput=e=>{if(typeof st.revState==="number"){st.revState="done";}if(pv.duration){pv.currentTime=e.target.value/1000*pv.duration;st._lt=0;}};
     document.querySelectorAll("[data-mk]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{o[el.dataset.mk]=b.dataset.v;el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));saveO();prep();haptic("light");
       if(el.dataset.mk==="shape")setStage();if(el.dataset.mk==="glogo"&&$("mt-gc"))$("mt-gc").hidden=o.glogo==="off";if(el.dataset.mk==="speed"||el.dataset.mk==="intro")spdHint();if(el.dataset.mk==="intro"){$("mt-ilen").hidden=o.intro==="off";try{localStorage.setItem("workouts-motion-intro","1");}catch(e){}if(pv){pv.currentTime=0;pv.play().catch(()=>{});}}if(el.dataset.mk==="cam"){$("mt-follow").hidden=o.cam!=="follow";const pb=document.querySelector('[data-mt="push"]');if(pb)pb.hidden=o.cam!=="follow";}}));
     document.querySelectorAll("[data-mi]").forEach(b=>b.onclick=()=>{const k=b.dataset.mi;o[k]=k==="iHigh"?o.iHigh===false:!o[k];b.setAttribute("aria-pressed",k==="iHigh"?o.iHigh!==false:o[k]);haptic("light");
