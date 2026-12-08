@@ -7485,7 +7485,7 @@ function drawPoseFrame(x,v,tr,t,W,H,o,extra){
   applyLook(x,W,H,o.look);
   if(o.dim){x.fillStyle="rgba(6,8,12,.42)";x.fillRect(0,0,W,H);}
   if(o.vign)drawVignette(x,W,H);
-  if(o.holds&&extra&&extra.route){const r=extra.route,ct=extra.climbT??0,te=hasIntro?Math.max(ct-.4,D-.3):ct-.4,a=rev!=null?easeOut(rev/.6):t<te?1:Math.max(0,1-(t-te)/.9);
+  if(o.holds&&extra&&extra.route){const r=extra.route,ct=extra.climbT??0,te=Math.max(hasIntro?Math.max(ct-.4,D-.3):ct-.4,revealDur(o,extra)?1:0),fo=Math.min(1,Math.max(0,(t-te)/1.6)),a=rev!=null?easeOut(rev/.6):t<te?1:1-fo*fo*(3-2*fo);
     if(a>0){const kx=W/vp[2],ky=H/vp[3],sx=kx*tr.w/r.gw,sy=ky*tr.h/r.gh;hmDrawRoute(x,r,sx,sy,-vp[0]*kx,-vp[1]*ky,a,{u:Math.min(W,H)/1080,high:false,dim:.62});
       if(hasIntro&&t<D+.1){const cw=x.canvas.width,ch=x.canvas.height;let S=drawPoseFrame._lit;if(!S||S.width!==cw||S.height!==ch){S=document.createElement("canvas");S.width=cw;S.height=ch;drawPoseFrame._lit=S;}
         const sc=S.getContext("2d");sc.setTransform(1,0,0,1,0,0);sc.clearRect(0,0,cw,ch);sc.drawImage(x.canvas,0,0);const path=new Path2D();r.holds.forEach(hd=>path.addPath(hmHoldPath(hd)));
