@@ -7078,7 +7078,42 @@ async function drawSendS(s,i,o){
   x.restore();
   return c;
 }
+/* Big-type send stickers in the Echo intro's type: the wide grade with outline copies, spaced caps for the gym and
+   date, the result line with the grade mark, the problem name in italic serif. Transparent PNGs. */
+const SE_LAYOUTS=["echoS","offset","cascade"];
+async function drawSendE(s,i,o){
+  const f0=sendFacts(s,i),LI=gradeList(s.gs||"v",s.placeId)[f0.p.g]||{},f={...f0,p:{...f0.p,gl:f0.p.gl||LI.label,gc:f0.p.gc||LI.color}};
+  try{await Promise.all(['100px "WkWide"','40px "WkSans"','italic 40px "WkSerif"'].map(z=>document.fonts.load(z)));}catch(e){}
+  const W=1080,ink=o.color,acc=o.accent==="grade"&&f.p.gc?f.p.gc:ink,glass=o.bg==="glass",M=glass?80:56,cx=W/2,L=o.layout;
+  const c=document.createElement("canvas"),x=c.getContext("2d"),g=f.p.gl||"?";
+  const lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
+  const ext=L==="offset"?.3:0;x.font=SXF.wide(100);const gs=Math.min(L==="echoS"?330:360,100*(W-2*M)*(1-ext)/x.measureText(g).width);
+  const step=gs*.64,d=gs*.055,cs=gs*.44;
+  const blk=L==="echoS"?[gs*.72+2*step,2*step]:L==="offset"?[gs*.72,5*d]:[gs*.72,3*cs];// height above and below the baseline
+  const meta=[o.gym&&f.gym,o.date&&f.date].filter(Boolean).join("   ·   ").toUpperCase();
+  const tries=o.tries&&f.tries?f.tries.toLowerCase():"",line=`${f.result}${tries?"  ·  "+tries:""}`,nm=o.name&&f.name?f.name:"",hi=o.high&&f.high;
+  let H=M+(hi?76:0)+(meta?84:0)+blk[0]+blk[1]+30+76+(nm?70:0)+M;
+  c.width=W;c.height=Math.ceil(H);x.textBaseline="alphabetic";
+  if(glass){x.fillStyle="rgba(0,0,0,.55)";rrPath(x,16,16,W-32,H-32,48);x.fill();}
+  const fx=on=>{if(on&&o.shadow&&!glass){x.shadowColor=lum(ink)>.5?"rgba(0,0,0,.5)":"rgba(255,255,255,.4)";x.shadowBlur=18;x.shadowOffsetY=3;}else{x.shadowColor="transparent";x.shadowBlur=0;x.shadowOffsetY=0;}};
+  let y=M;
+  if(hi){const t="NEW HIGH POINT",fs=26,w=capsW(x,t,WSF.caps(fs),fs*.22)+48,bg=f.p.gc||"#FC4C02";rrPath(x,cx-w/2,y,w,52,26);x.fillStyle=bg;x.fill();x.fillStyle=lum(bg)>.6?"#111114":"#FFFFFF";capsT(x,t,cx,y+35,WSF.caps(fs),fs*.22,"center");y+=76;}
+  if(meta){x.fillStyle=ink;x.globalAlpha=.9;fx(1);const fs=Math.min(30,30*(W-2*M)/Math.max(1,capsW(x,meta,WSF.caps(30),30*.34)));capsT(x,meta,cx,y+34,WSF.caps(fs),fs*.34,"center");x.globalAlpha=1;y+=84;}
+  const base=y+blk[0];x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";fx(0);
+  if(L==="echoS"){[[-2,.16],[-1,.42],[1,.42],[2,.16]].forEach(([k,a])=>{x.globalAlpha=a;x.lineWidth=3;x.strokeStyle=ink;x.strokeText(g,cx,base+k*step);});}
+  else if(L==="offset"){const gw=x.measureText(g).width;for(let k=5;k>=1;k--){x.globalAlpha=.55-.08*k;x.lineWidth=3;x.strokeStyle=k===1&&acc!==ink?acc:ink;x.strokeText(g,cx-d*2.5+k*d,base+k*d);}}
+  else{[[1,.45],[2,.25],[3,.12]].forEach(([k,a])=>{x.save();x.beginPath();x.rect(0,base+(k-1)*cs+4,W,cs+gs);x.clip();x.globalAlpha=a;x.lineWidth=3;x.strokeStyle=ink;x.strokeText(g,cx,base+k*cs);x.restore();});}
+  const gx=L==="offset"?cx-d*2.5:cx;
+  x.globalAlpha=1;fx(1);x.fillStyle=ink;x.fillText(g,gx,base);fx(0);if(acc!==ink){x.globalAlpha=.4;x.fillStyle=acc;x.fillText(g,gx,base);x.globalAlpha=1;}
+  y=base+blk[1]+30;
+  {fx(1);const fs0=52;x.font=WSF.caps(fs0);let fs=fs0;while(fs>26&&x.measureText(line).width+(f.p.gc?70:0)>W-2*M){fs-=2;x.font=WSF.caps(fs);}
+    const lw=x.measureText(line).width,mk=f.p.gc?70:0,sx=cx-(lw+mk)/2;if(f.p.gc){fx(0);drawGM(x,f.p.gl,f.p.gc,sx+24,y+fs*.72-fs*.36,24);fx(1);}
+    x.fillStyle=o.accent==="grade"&&f.p.gc?ink:acc;x.textAlign="left";x.fillText(line,sx+mk,y+fs*.8);y+=76;}
+  if(nm){x.font=WSF.ital(48);x.textAlign="center";x.fillStyle=ink;x.globalAlpha=.92;let t=`“${nm}”`;while(x.measureText(t).width>W-2*M&&t.length>4)t=t.slice(0,-2)+"”";x.fillText(t,cx,y+50);x.globalAlpha=1;}
+  fx(0);return c;
+}
 async function drawSendCard(s,i,o){
+  if(SE_LAYOUTS.includes(o.layout))return drawSendE(s,i,o);
   if(SX_LAYOUTS.includes(o.layout))return drawSendX(s,i,o);
   if(STORY_LAYOUTS.includes(o.layout))return drawSendS(s,i,o);
   if(WALL_LAYOUTS.includes(o.layout))return drawSendW(s,i,o);
@@ -8342,6 +8377,7 @@ function openSendShare(s,i,back){
   const segs=[{label:"Layout",key:"layout",opts:[["stack","Stack"],["strip","Strip"],["badge","Badge"],["headline","Headline"]]},
     {label:"",key:"layout",opts:[["card","Card"],["pill","Pill"],["side","Side"]]},
     {label:"Marker",key:"layout",opts:[["tick","Tick"],["circle","Circle"],["underline","Underline"],["tally","Tally"],["topout","Top-out"]]},
+    {label:"Big type",key:"layout",opts:[["echoS","Echo"],["offset","Offset"],["cascade","Cascade"]]},
     {label:"Aura",key:"layout",opts:[["aura","Aura"],["plaque","Plaque"],["seal","Seal"],["chrome","Chrome"]]},
     {label:"Story, full frame",key:"layout",opts:[["viewfinder","Viewfinder"],["scoreboard","Scoreboard"],["cover","Cover"]]},
     {label:"Background",key:"bg",opts:[["none","None"],["glass","Glass"]]},
