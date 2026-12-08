@@ -5168,7 +5168,9 @@ function defaultStats(s){
 const shortDist=km=>!(km>0)?"–":dU()==="km"&&km<1?Math.round(km*1000)+" m":toDispDist(km).toFixed(2).replace(/\.?0+$/,"")+" "+dU();
 const NOT_CARDIO=["lift","climb","hang"];
 const multiPeers=s=>NOT_CARDIO.includes(s.type)?[]:live().filter(z=>z.id!==s.id&&z.date===s.date&&!NOT_CARDIO.includes(z.type)&&(z.dist>0||z.dur>0)).sort(chrono);
-function effortName(z){if(z.title)return z.title;return z.time?new Date("2000-01-01T"+z.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):titleOf(z);}
+const multiOther=s=>NOT_CARDIO.includes(s.type)?[]:live().filter(z=>z.id!==s.id&&z.date!==s.date&&!NOT_CARDIO.includes(z.type)&&(z.dist>0||z.dur>0)&&Math.abs(Date.parse(z.date)-Date.parse(s.date))<=120*864e5).sort(chrono).reverse().slice(0,40);
+const hasMedals=z=>{const r=getC().by[z.id];return !!(r&&(r.medals.length||(r.ymedals||[]).length));};
+function effortName(z,ref){if(ref&&z.date!==ref.date)return `${fmtDate(z.date,{month:"short",day:"numeric"})} · ${z.title||titleOf(z)}`;if(z.title)return z.title;return z.time?new Date("2000-01-01T"+z.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):titleOf(z);}
 async function drawShare(s,o){
   try{await Promise.all([document.fonts.load('60px "WkWide"'),document.fonts.load('800 150px "Barlow Condensed"'),document.fonts.load('600 40px "Barlow"'),document.fonts.load('700 60px "Barlow"'),document.fonts.load('500 40px "Barlow"')]);}catch(e){}
   const F=FONTS[o.font]||FONTS.sport,W=1080,P=72,ink=o.color,left=o.align==="left";
@@ -5181,15 +5183,15 @@ async function drawShare(s,o){
   const X0=left?P:W/2,maxW=W-2*P;
   const showRoute=o.route&&s.track&&s.track.length>1;
   if(showRoute){const rh=o.layout==="row"?400:480;ops.push({route:1,y,h:rh});y+=rh+56;}
-  if(o.title){y+=62;const mt=(o.multi||[]).length?`${fmtDate(s.date,{weekday:"long"})} ${({run:"runs",ride:"rides",swim:"swims",walk:"walks",hike:"hikes",row:"rows"})[s.type]||"sessions"}`:titleOf(s);ops.push({t:mt,f:F.title,s:62,y,a:1,x:X0,mw:maxW});}
+  if(o.title){y+=62;const MS=(o.multi||[]).map(id=>live().find(z=>z.id===id)).filter(Boolean),pl=({run:"runs",ride:"rides",swim:"swims",walk:"walks",hike:"hikes",row:"rows"})[s.type]||"sessions",md=MS.some(z=>z.date!==s.date);const mt=MS.length?(md?pl[0].toUpperCase()+pl.slice(1):`${fmtDate(s.date,{weekday:"long"})} ${pl}`):titleOf(s);ops.push({t:mt,f:F.title,s:62,y,a:1,x:X0,mw:maxW});}
   const pn=o.place?placeName(s):"";
-  if(o.date||pn){y+=o.title?50:38;let dl=o.date?fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"})+(s.time?", "+new Date("2000-01-01T"+s.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):""):"";if(pn)dl=dl?pn+", "+dl:pn;ops.push({t:dl,f:F.label,s:36,y,a:.8,x:X0,mw:maxW});}
+  if(o.date||pn){y+=o.title?50:38;const DS=[s.date,...(o.multi||[]).map(id=>(live().find(z=>z.id===id)||{}).date).filter(Boolean)].sort(),multiD=DS[0]!==DS[DS.length-1];let dl=o.date&&multiD?`${fmtDate(DS[0],{month:"short",day:"numeric"})} – ${fmtDate(DS[DS.length-1],{month:"short",day:"numeric",year:"numeric"})}`:o.date?fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"})+(s.time?", "+new Date("2000-01-01T"+s.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):""):"";if(pn)dl=dl?pn+", "+dl:pn;ops.push({t:dl,f:F.label,s:36,y,a:.8,x:X0,mw:maxW});}
   if(o.notes&&s.notes){x.font=fnt(F.label,38);const lines=wrapLines(x,s.notes,maxW,4);lines.forEach(l=>{y+=50;ops.push({t:l,f:F.label,s:38,y,a:.9,x:X0,fixed:1});});}
   if(o.title||o.date||pn||(o.notes&&s.notes))y+=76;
   const LS=40,VS=168*F.k;
   const ML=(o.multi||[]).length?[s,...o.multi.map(id=>live().find(z=>z.id===id)).filter(Boolean)].sort(chrono):null;
   if(ML){// one row per effort: name, distance, time, pace; then the total
-    const rows=ML.map(z=>({n:effortName(z),d:shortDist(z.dist),t:fmtClock(z.dur||0),p:z.dist>0&&z.dur?fmtPace(z.dur/z.dist).replace(" /"+dU(),""):"–"}));
+    const mdays=ML.some(z=>z.date!==ML[0].date),rows=ML.map(z=>({n:mdays?fmtDate(z.date,{month:"short",day:"numeric"})+(z.title?" · "+z.title:""):effortName(z),d:shortDist(z.dist),t:fmtClock(z.dur||0),p:z.dist>0&&z.dur?fmtPace(z.dur/z.dist).replace(" /"+dU(),""):"–"}));
     const td=ML.reduce((a,z)=>a+(z.dist||0),0),tt=ML.reduce((a,z)=>a+(z.dur||0),0);
     y+=30;ops.push({multi:1,y,rows,tot:{n:"Total",d:shortDist(td),t:fmtClock(tt),p:td>0?fmtPace(tt/td).replace(" /"+dU(),""):"–"}});y+=52+rows.length*124+40+110;
   }else if(o.layout==="list"){
@@ -5218,7 +5220,7 @@ async function drawShare(s,o){
   }
   if(o.sends&&s.type==="climb"){const G=sendGroups(s).slice(0,8);if(G.length){const cols=Math.min(4,G.length),rows=Math.ceil(G.length/cols),cellH=210;y+=60;ops.push({sends:1,y,G,cols,cellH});y+=rows*cellH;}}
   if(o.mus&&s.type==="lift"){const v=musLoad(s);if(Object.keys(v).length){const mh=Math.round(Math.min(560,maxW*.92*412/430));y+=70;ops.push({mus:1,y,h:mh,v});y+=mh+76;}}
-  if(o.prs){const r=getC().by[s.id];const ent=r?[...r.medals,...(r.ymedals||[])].sort((a,b)=>a.rank-b.rank).slice(0,4):[];if(ent.length){y+=70;const h=prBlockHeight(ent.length);ops.push({prblock:1,y,h,ent});y+=h;}}
+  if(o.prs){const ids=[s.id,...(o.multi||[])],ent=ids.flatMap(id=>{const r=getC().by[id];return r?[...r.medals,...(r.ymedals||[])]:[];}).sort((a,b)=>a.rank-b.rank).slice(0,ids.length>1?6:4);if(ent.length){y+=70;const h=prBlockHeight(ent.length);ops.push({prblock:1,y,h,ent});y+=h;}}
   const extra=[];
   if(o.level)extra.push("Level "+levelOf(getC().xp));
   if(o.trophies){const r=getC().by[s.id];if(r){const cnt=[0,0,0];r.medals.forEach(m=>cnt[m.rank-1]++);const parts=[];if(cnt[0])parts.push(cnt[0]+" gold");if(cnt[1])parts.push(cnt[1]+" silver");if(cnt[2])parts.push(cnt[2]+" bronze");if(parts.length)extra.push(parts.join(", ")+(r.medals.length===1?" medal":" medals"));if(r.acc.length)extra.push(r.acc.length+(r.acc.length===1?" accolade":" accolades"));}}
@@ -5572,7 +5574,7 @@ async function posterExtras(s,o,skip){
   if(o.sends&&!skip.sends&&s.type==="climb"){const G=sendGroups(s).slice(0,8);if(G.length){const cols=Math.min(4,G.length),rows=Math.ceil(G.length/cols),cell=230;parts.push({h:rows*cell,draw:(x,y)=>{x.save();x.shadowColor="transparent";const cw=Math.min(240,(W-2*P)/cols);G.forEach((g,i)=>{const r=Math.floor(i/cols),inR=Math.min(cols,G.length-r*cols),cx=W/2-(inR*cw)/2+cw*(i%cols)+cw/2,top=y+r*cell;
     if(g.gc)drawGM(x,g.gl,g.gc,cx,top+50,46);else{x.font=PF.wide(48);x.textAlign="center";x.fillStyle=o.accent||"#E8323C";x.fillText(g.gl,cx,top+68);}
     x.fillStyle=ink;x.textAlign="center";x.font=PF.wide(52);x.fillText("×"+g.n,cx,top+170);x.font=PF.mono(26);x.globalAlpha=.85;if(g.fl&&o.flashes!==false)x.fillText(g.fl+" flash"+(g.fl===1?"":"ed"),cx,top+210);x.globalAlpha=1;});x.restore();}});}}
-  if(o.prs){const r=getC().by[s.id];const ent=r?[...r.medals,...(r.ymedals||[])].sort((a,b)=>a.rank-b.rank).slice(0,4):[];if(ent.length){const hh=prBlockHeight(ent.length);parts.push({h:hh,draw:(x,y)=>{x.save();x.shadowColor="transparent";const bw=Math.min(W-2*P,880);drawPRBlock(x,(W-bw)/2,y,bw,ent,{style:"glass",radius:28});x.restore();}});}}
+  if(o.prs){const ids=[s.id,...(o.multi||[])],ent=ids.flatMap(id=>{const r=getC().by[id];return r?[...r.medals,...(r.ymedals||[])]:[];}).sort((a,b)=>a.rank-b.rank).slice(0,ids.length>1?6:4);if(ent.length){const hh=prBlockHeight(ent.length);parts.push({h:hh,draw:(x,y)=>{x.save();x.shadowColor="transparent";const bw=Math.min(W-2*P,880);drawPRBlock(x,(W-bw)/2,y,bw,ent,{style:"glass",radius:28});x.restore();}});}}
   const extra=[];if(o.level&&!skip.level)extra.push("Level "+levelOf(getC().xp));
   if(o.trophies){const r=getC().by[s.id];if(r){const cnt=[0,0,0];r.medals.forEach(m=>cnt[m.rank-1]++);const ps=[];if(cnt[0])ps.push(cnt[0]+" gold");if(cnt[1])ps.push(cnt[1]+" silver");if(cnt[2])ps.push(cnt[2]+" bronze");if(ps.length)extra.push(ps.join(", ")+(r.medals.length===1?" medal":" medals"));if(r.acc.length)extra.push(r.acc.length+(r.acc.length===1?" accolade":" accolades"));}}
   if(extra.length)parts.push({h:56,draw:(x,y)=>{x.fillStyle=ink;x.font=PF.uiB(38);x.textAlign="center";x.fillText(extra.join("     "),W/2,y+42,W-2*P);}});
@@ -5848,7 +5850,7 @@ function openShare(s){
   const swatches=[...new Set(["#FFFFFF","#121212",STRAVA,TYPE_HEX[s.type],"#FFD23F","#FF6FB5","#7CF2C0"])];
   const swName=h=>h===STRAVA?"Strava orange":h==="#FFFFFF"?"White":h==="#121212"?"Black":"Color "+h;
   const segH=(id,key,opts)=>`<div class="seg" id="${id}">${opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${o[key]===v}">${t}</button>`).join("")}</div>`;
-  const rr=getC().by[s.id],hasPR=!!(rr&&(rr.medals.length||(rr.ymedals||[]).length));
+  const rr=getC().by[s.id],hasPR=!!(rr&&(rr.medals.length||(rr.ymedals||[]).length))||[...multiPeers(s),...multiOther(s)].some(hasMedals);
   const toggles=[["title","Title"],["date","Date and time"],...(placeName(s)?[["place","Place"]]:[]),...(s.notes?[["notes","Notes"]]:[]),...(hasPR?[["prs","PR card"]]:[]),...(s.type==="climb"&&sendGroups(s).length?[["sends","Sends by grade"]]:[]),...(s.type==="climb"&&sendGroups(s).some(g=>g.fl)?[["flashes","Flash counts"]]:[]),...(s.type==="lift"&&s.ex&&s.ex.length?[["mus","Muscles worked"]]:[]),...(hasRoute?[["route","Route"]]:[]),["trophies","Medals"],["level","Level"],["shadow","Shadow"],["outline","Outline"]];
   openSheet(`<h3>Share as image</h3><p class="sub">Transparent PNG unless you pick a background. Put it over a photo in Instagram Stories or any photo editor.</p>
     <div class="preview" id="pv"><span style="color:#fff">Drawing…</span></div>
@@ -5856,7 +5858,7 @@ function openShare(s){
     <p class="hint" id="shint">You can also press and hold the image above and choose "Save to Photos".</p>
     <div class="opts" style="--c:#F5F5F7;--ct:#000" id="sopts" data-style="${o.style}" data-logo="${o.logo}" data-bg="${o.bg}">
       <div class="plabel">Style</div>${segH("o-style","style",[["classic","Classic"],["week","Weekday"],["splits","Splits"]])}${segH("o-style2","style",[["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[])])}${segH("o-style3","style",[["giant","Giant"],["cover","Cover"],["frame","Frame"]])}
-      ${multiPeers(s).length?`<div class="plabel">Add more from this day</div><div class="tchips" id="o-multi">${multiPeers(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z))} · ${esc(z.dist>0?shortDist(z.dist):fmtClock(z.dur||0))}</button>`).join("")}</div><p class="hint" style="margin-top:6px">Shows them together as a table with a total, in the order you did them (Classic style).</p>`:""}
+      ${multiPeers(s).length||multiOther(s).length?`<div class="plabel">Add more ${s.type==="run"?"runs":"sessions"}</div><div class="tchips" id="o-multi">${multiPeers(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z))} · ${esc(z.dist>0?shortDist(z.dist):fmtClock(z.dur||0))}${hasMedals(z)?" 🏅":""}</button>`).join("")}${multiOther(s).length?`<button class="tchip" id="o-moreday" aria-expanded="false">Other days…</button>`:""}</div><div class="tchips" id="o-multi2" hidden style="margin-top:8px;max-height:220px;overflow:auto">${multiOther(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z,s))} · ${esc(z.dist>0?shortDist(z.dist):fmtClock(z.dur||0))}${hasMedals(z)?" 🏅":""}</button>`).join("")}</div><p class="hint" style="margin-top:6px">Same day or other days, shown together as a table with a total (Classic style). Turn on PR card to put all their PRs in one card. 🏅 = has PRs.</p>`:""}
       <div class="oc"><div class="plabel">Layout</div>${segH("o-layout","layout",[["stack","Stacked"],["list","List"],["row","Row"],["grid","Grid"],["hero","Big"]])}</div>
       <div class="op"><div class="hdonly"><div class="plabel">Headline</div>${segH("o-head","head",[["day","Weekday"],["title","Title"],["type","Activity"]])}</div>
         <div class="plabel">Poster</div><div class="tchips" id="o-ptog">${[...(sameDay?[["day","Whole day"]]:[]),...(canSplit?[["splits","Lap table"]]:[]),["depth","Subject in front"],["bw","Black and white photo"],["motion","Motion blur"],["grain","Film grain"]].map(([k,t])=>`<button class="tchip${k==="day"||k==="splits"?" sonly":""}" data-t="${k}" aria-pressed="${o[k]}">${t}</button>`).join("")}</div>
@@ -5925,7 +5927,8 @@ function openShare(s){
       if(o.cutFail){o.depth=false;b.setAttribute("aria-pressed","false");toast("Couldn't load the cutout model here. Check your connection and try again.");redraw();}
       return;}
     redraw();});
-  if($("o-multi"))$("o-multi").querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.dataset.id;o.multi=o.multi||[];const i=o.multi.indexOf(id);if(i>=0)o.multi.splice(i,1);else o.multi.push(id);b.setAttribute("aria-pressed",i<0);haptic("light");
+  if($("o-moreday"))$("o-moreday").onclick=()=>{const l=$("o-multi2"),op=l.hidden;l.hidden=!op;$("o-moreday").setAttribute("aria-expanded",op);haptic("light");};
+  if($("o-multi"))document.querySelectorAll("#o-multi button[data-id],#o-multi2 button[data-id]").forEach(b=>b.onclick=()=>{const id=b.dataset.id;o.multi=o.multi||[];const i=o.multi.indexOf(id);if(i>=0)o.multi.splice(i,1);else o.multi.push(id);b.setAttribute("aria-pressed",i<0);haptic("light");
     if(o.multi.length&&o.style!=="classic"){const cb=document.querySelector('#o-style [data-v="classic"]');if(cb){cb.click();return;}}redraw();});
   $("o-stats").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=o.stats.indexOf(k);if(i>=0)o.stats.splice(i,1);else{if(o.stats.length>=6){toast("Up to 6 stats");return;}o.stats.push(k);}b.setAttribute("aria-pressed",i<0);redraw();});
   $("o-tog").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.t;o[k]=!o[k];b.setAttribute("aria-pressed",o[k]);redraw();});
