@@ -498,6 +498,19 @@ select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(
 .gt-grid i{height:34px;border-radius:9px;background:color-mix(in srgb,var(--climb) calc(var(--a)*100%),var(--surface));display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#000;font-variant-numeric:tabular-nums}.gt-grid i.e{background:var(--chip)}
 .gch-h .linkbtn{margin-left:auto;margin-right:8px;background:none;border:0;color:var(--climb);font-weight:700;font-size:13px;padding:4px}
 .hms{display:flex;gap:6px}.hms label{flex:1;position:relative;margin:0;display:block}.hms input{width:100%;padding-right:36px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}.hms input::-webkit-inner-spin-button,.hms input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.hms span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.rest-banner{display:block}.rest-banner b{display:block}.rest-banner span{display:block;margin-top:2px}.rest-banner .linkbtn{background:none;border:0;color:var(--accent);font-weight:700;padding:6px 0 0;font-size:14px}
+.usual{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:0 0 10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--ink);text-align:left}
+.usual i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#000}.usual i svg{width:18px;height:18px}.usual span{flex:1;min-width:0}.usual small{display:block;color:var(--muted);font-size:12px}.usual b{display:block;font-size:15px}.usual em{font-style:normal;font-weight:700;color:var(--c);font-size:14px}
+.today-card{padding:16px;border-radius:22px;background:var(--surface);border:1px solid var(--line);margin:0 0 14px}.tc-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.tc-h b{font-size:20px}.tc-h span{color:var(--muted);font-size:13px}
+.tc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.tc-stats>*{background:var(--chip);border:0;border-radius:14px;padding:10px;text-align:left;color:var(--ink)}.tc-stats small{display:block;color:var(--muted);font-size:11px}.tc-stats b{font-size:15px;font-variant-numeric:tabular-nums}
+.tc-rest{margin:0 0 10px;font-weight:600}.tc-ch{display:block;width:100%;text-align:left;border:0;background:color-mix(in srgb,var(--climb) 12%,transparent);color:var(--ink);padding:10px 12px;border-radius:12px;margin-bottom:10px;font-weight:600}
+.qrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.qlog{flex:1 0 auto;min-width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:14px;border:0;background:color-mix(in srgb,var(--c) 14%,var(--chip));color:var(--ink);font-size:12px;font-weight:600}.qlog svg{width:20px;height:20px;color:var(--c)}
+.focus-card{padding:22px 20px;border-radius:26px;margin:0 0 14px;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),var(--surface);border:1px solid var(--line)}.focus-card small{color:var(--muted);font-size:13px}.focus-card h2{margin:4px 0 6px;font-size:28px;line-height:1.1;text-wrap:balance}.focus-card p{margin:0 0 14px;color:var(--muted);text-wrap:pretty}.focus-card .btn{width:100%;margin:0 0 14px}
+.fc-row{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.fc-row b{color:var(--ink);font-size:17px;margin-right:3px;font-variant-numeric:tabular-nums}
+.compact-top{margin:0 0 12px}.ct-line{margin:8px 2px 0;color:var(--muted);font-size:13px}
+.bal-bars{display:flex;gap:10px;align-items:flex-end;height:120px;margin:12px 0 6px}.bb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}.bcol{display:flex;flex-direction:column-reverse;border-radius:8px;overflow:hidden;min-height:2px}.bcol i{display:block;min-height:2px}.bb span{text-align:center;font-size:11px;color:var(--muted);margin-top:4px}
+.bal-key{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted)}.bal-key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}.bal-note{margin:10px 0 0;font-size:14px;text-wrap:pretty}
+.pyr-v{margin:10px 4px 0;font-size:13.5px;color:var(--muted);line-height:1.45;text-wrap:pretty}.pyr-v b{color:var(--ink)}.pyr-v.ok b{color:var(--climb)}
 .lab-entry{width:100%;margin:4px 0 6px}
 .gch{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--climb) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--climb) 28%,transparent)}
 .gch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.gch-h b{font-size:15px}.gch-h span{font-size:12px;color:var(--muted);text-align:right}
@@ -3094,11 +3107,11 @@ function renderLog(){
   let html=viewer?`<div class="top"><h1>${esc(viewer.name?viewer.name+"'s":"Shared")} workouts</h1><div class="topr"><button class="lvpill" data-go="trophies">Level ${L}</button></div></div>
   <div class="banner">${viewer.shared?"You're viewing a shared workout log. It's read-only. Refresh the page to see anything new they've logged.":"Nothing has been shared here yet. The owner can turn on sharing in Settings."}</div>`
   :`<div class="top"><h1>Workouts</h1><div class="topr"><button class="lvpill" data-go="trophies" style="display:flex;align-items:center;gap:4px">${svcList().length?serviceMedalSVG(svcList()[svcList().length-1].year,svcIndexInYear(svcList().length-1),22):""}<span class="lvk">Lv</span> ${L}${L>=40?" ★":""}</button>${live().length?`<button class="iconbtn" data-logmode="${logMode==="cal"?"list":"cal"}" aria-label="${logMode==="cal"?"Show list":"Show calendar"}">${icon(logMode==="cal"?"log":"calendar")}</button>`:""}<button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div></div>
-  ${live().length&&logMode!=="cal"?weekStrip():""}${!viewer&&logMode!=="cal"&&!logSearch?leagueStrip():""}
+  ${!viewer&&logMode!=="cal"&&!logSearch?homeTop():""}${live().length&&logMode!=="cal"&&settings.homeLayout!=="focus"?weekStrip():""}${!viewer&&logMode!=="cal"&&!logSearch?leagueStrip():""}
   ${logSearch?`<div class="lsearch"><span class="lsi">${icon("search")}</span><input id="lq" type="search" placeholder="Search titles, places, lifts, problems" value="${esc(logQ)}" autocomplete="off" enterkeyhint="search" aria-label="Search workouts"><button class="lsx" data-act="lsclose" aria-label="Close search">${icon("close")}</button></div>${qq?`<p class="lscount">${list.length} ${list.length===1?"workout":"workouts"} match</p>`:""}`:""}
   <div class="chips">${!viewer&&!logSearch&&live().length>4?`<button class="chip lsbtn" data-act="lsopen" aria-label="Search workouts">${icon("search")}</button>`:""}${[["all","All"],...Object.entries(TYPES)].map(([k,v])=>`<button class="chip" data-filter="${k}" aria-pressed="${filter===k}">${k==="all"?"":`<i class="fdot" style="--d:${col(k)}"></i>`}${v}</button>`).join("")}</div>`;
   const pfHTML=!viewer&&places().length?`<select class="pfilter" id="pfilter" aria-label="Filter by place"><option value="">All places</option>${places().map(p=>`<option value="${p.id}"${placeFilter===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}</select>`:"";let pfPlaced=false;
-  if(!viewer)html+=activeBanner()+backupBanner();
+  if(!viewer)html+=activeBanner()+backupBanner()+(["today","focus"].includes(settings.homeLayout)?"":restBanner());
   if(logMode==="cal"&&live().length)return html+(pfHTML?`<div class="mrow">${pfHTML}</div>`:"")+renderCalendar(list);
   if(!live().length&&viewer)return html;
   if(!live().length)return html+`<div class="empty"><strong>No workouts yet</strong>Tap + to add one. Type in the numbers from Strava, Hevy, or any other app, or import a GPX file to get your route, best efforts, and elevation automatically. Every workout earns XP, and new bests earn medals.</div>`;
@@ -3587,7 +3600,9 @@ function renderClimbRecords(all){
     const max=Math.max(...counts);if(!max)continue;
     const rows=list.map((g,i)=>({g,n:counts[i]})).filter(x=>x.n).reverse();
     html+=`<div class="chart"><div class="l" style="font-size:.82rem;color:var(--muted);margin:0 0 8px 4px">Grade pyramid, ${esc(sysName(smp))}</div><div class="pyr">${rows.map(r=>`<div><span style="font-weight:700">${r.g.color?`${gm(r.g.label,r.g.color,"gm-inl")} `:""}${esc(r.g.label)}</span><i style="width:${r.n/max*100}%"></i><em>${r.n}</em></div>`).join("")}</div></div>`;
+    html+=pyramidVerdict(climbs.filter(s=>sysKey(s)===k&&!s.board),list,smp.gs||"v");
   }
+  html+=boardBenchHTML(climbs);
   return html;
 }
 function sparkline(vals){
@@ -4299,6 +4314,7 @@ function renderInsights(){
       <div class="acts">${[["lift","Lift"],["run","Run"],["ride","Ride"],["hike","Hike"],["climb","Boulder"],["hang","Board"],["core","Core"],["timer","Timer"]].map(([t,n])=>`<button class="actbtn" data-plan="${t}" style="--c:${t==="timer"?"var(--ink)":col(t)}"><i>${icon(t)}</i>${n}</button>`).join("")}</div>
       <p class="hint">Pick an activity and I'll build a session around your time, energy, recovery, and goals.</p></div>`;
     html+=goalsCard();
+    html+=balanceCard();
     if(!live().length)return html+`<div class="empty"><strong>Nothing to analyze yet</strong>Log a few workouts and rate how hard each one felt. Recovery advice and recommendations will appear here.</div>`;
     const recs=recommendations().filter(r=>!/recovered|Take it easy today|Nearly recovered/.test(r.t));
     const shown=coachAllRecs?recs:recs.slice(0,3);
@@ -4444,7 +4460,8 @@ function openForm(existing,preset){
     let body=tgtFormHTML(d)+(isClimb&&!existing?`<h3>Bouldering session</h3><p class="sub">Tap + on a grade every time you send. Your count is kept on this phone until you save, even if you close the app.</p>`:`<h3>${existing?"Edit workout":"Add workout"}</h3><p class="sub">Copy the numbers from your other app, or import a GPX file. Only time is required.</p>`);
     if(!noRoute){
       body+=d.track?`<div class="gpx" style="--c:${col(d.type)}"><div class="route" style="margin:0;width:88px;flex:none">${routeSVG(d.track,{w:220,h:160,pad:12,sw:5})}</div><p style="flex:1">Route attached with ${d.track.length} points.${Object.keys(d.efforts).length?" Best efforts were calculated from it.":""}</p><button class="btn" id="rmroute">Remove</button></div>`
-      :`<div class="gpx"><button class="btn primary" id="importgpx">Import GPX</button><p>Adds your route, elevation, and best efforts automatically. TCX files work too.</p></div>`;
+      :`<div class="gpx"><button class="btn primary" id="importgpx">Import GPX</button><p>Adds your route, elevation, and best efforts automatically. TCX files work too.</p></div>
+        <div class="gpx"><button class="btn" id="ocrlog" type="button">📷 Read a photo</button><p>A treadmill screen or a screenshot from Strava or your watch app. It fills in distance, time and more for you to check.</p></div>`;
     }
     body+=`<label>Type</label><div class="typepick">${Object.entries(TYPES).map(([k,t])=>`<button style="--c:${col(k)}" data-type="${k}" aria-pressed="${d.type===k}">${t}</button>`).join("")}</div>
     <label for="f-place">Place</label><select id="f-place"><option value="">No place</option>${placesFor(d.type,d.placeId).map(p=>`<option value="${p.id}"${d.placeId===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}<option value="__new"${addingPlace?" selected":""}>+ Add a new place</option></select>
@@ -5013,6 +5030,7 @@ function openDetail(s){
   if(s.photo&&!viewer)photoURL(s.id).then(u=>{const el=$("d-photo");if(el&&u)el.innerHTML=`<img src="${u}" alt="Workout photo" style="width:100%;border-radius:14px;display:block">`;else if(el)el.remove();});
   if(viewer)return;
   if(["lift","hang","climb"].includes(s.type)&&$("dshare")){const b=document.createElement("button");b.className="btn";b.textContent="Save as routine";b.onclick=()=>saveRoutineFrom(s);($("dsec")||$("dshare").parentNode).appendChild(b);}
+  if(s.type==="climb"&&!viewer&&$("dshare")&&(s.probs||[]).some(p=>p.res!=="attempt")){const b=document.createElement("button");b.className="btn";b.textContent="Share tick list";b.onclick=()=>openTickList(s);($("dsec")||$("dshare").parentNode).appendChild(b);}
   $("dedit").onclick=()=>openForm(s);initElevProfile(s);document.querySelectorAll("#sheet [data-ss]").forEach(b=>b.onclick=()=>{haptic("light");openSendShare(s,+b.dataset.ss);});if($("pmore"))$("pmore").onclick=e=>{const l=document.querySelector("#sheet .probs-long");if(l)l.classList.add("open");e.currentTarget.remove();};
   $("dshare").onclick=()=>openShare(s);if($("dpr"))$("dpr").onclick=()=>openPRShare(s);if($("dplpr"))$("dplpr").onclick=()=>openPRShare(s,placeOf(s));
   if($("dseg"))$("dseg").onclick=()=>createSegment(s);
@@ -6168,7 +6186,8 @@ function openSettings(){
   const htIn=b.height?Math.round(b.height/2.54):null;
   const circuitHTML=()=>circuit.map((c,i)=>`<div class="circ"><input type="color" data-ci="${i}" value="${c.color}" aria-label="Color"><input type="text" data-cn="${i}" value="${esc(c.name)}" maxlength="20" aria-label="Color name"><button class="x" data-cu="${i}" aria-label="Move easier">↑</button><button class="x" data-cr="${i}" aria-label="Remove">×</button></div>`).join("");
   openSheet(`<h3>Settings</h3><p class="sub">Saved on this device and synced to your Claude account.</p>
-    <button class="btn lab-entry" id="s-lab" type="button">🎛 Design lab · preview intros and share cards</button>
+    <button class="btn lab-entry" id="s-lab" type="button">🎛 Design lab · intros, share cards, home layouts</button>
+    <button class="btn lab-entry" id="s-nudge" type="button">${nudgeBtnHTML()}</button>
     <h4>Your profile</h4>
     <label for="b-name">Name</label><input id="b-name" type="text" maxlength="40" value="${esc(b.name||"")}" placeholder="Shown to friends if you share">
     <div class="grid2" style="margin-top:14px">
@@ -7553,6 +7572,8 @@ async function openLab(){
     <div class="plabel">Frame</div>${chips("lab-o",[["portrait","Portrait 9:16"],["landscape","Landscape 16:9"]],LAB.orient)}
     ${chips("lab-len",[["3","3 s intro"],["5","5 s intro"]],LAB.len)}${chips("lab-sp",[["0.5","½ speed"],["1","Normal speed"]],LAB.speed)}
     <div class="plabel">Background</div><div class="tchips" style="--c:var(--climb)"><button type="button" class="tchip" id="lab-wall" aria-pressed="${!LAB.img}">Sample wall</button><label class="tchip" for="lab-ph" style="cursor:pointer">Use a photo…</label><input id="lab-ph" type="file" accept="image/*" hidden></div>
+    <h4>Home layout</h4><p class="hint">Changes your home tab right away. Close the lab to see it; switch back any time.</p>
+    <div class="seg" id="lab-home">${HOME_LAYOUTS.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${(settings.homeLayout||"classic")===v}">${t}</button>`).join("")}</div>
     <h4>Share cards</h4><p class="hint">Opens the real share screens with your own data, with every style to flip through.</p>
     <div class="row"><button class="btn" id="lab-pr">PR card designs</button><button class="btn" id="lab-run">Latest run share</button></div>
     <div class="row"><button class="btn primary" id="lab-x">Done</button></div>`);
@@ -7582,6 +7603,7 @@ async function openLab(){
   $("lab-pr").onclick=()=>{const pl=places().map(p=>[p,placePRs(p).length]).sort((a,b)=>b[1]-a[1])[0];if(pl&&pl[1]){closeSheet();setTimeout(()=>openPRShare(null,pl[0]),220);}
     else{const z=live().filter(z=>{const r=getC().by[z.id];return r&&r.medals.length;}).sort(chrono).pop();if(z){closeSheet();setTimeout(()=>openPRShare(z),220);}else toast("Log a PR first to preview PR cards");}};
   $("lab-run").onclick=()=>{const z=live().filter(z=>z.type==="run").sort(chrono).pop();if(z){closeSheet();setTimeout(()=>openShare(z),220);}else toast("No runs yet");};
+  $("lab-home").querySelectorAll("button").forEach(b=>b.onclick=()=>{settings.homeLayout=b.dataset.v;settings.updatedAt=Date.now();saveLocal();pushSettings();$("lab-home").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));haptic("light");render();toast(`Home layout: ${b.textContent}`);});
   $("lab-x").onclick=closeSheet;
 }
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#s-lab")){closeSheet();setTimeout(openLab,220);}});
@@ -11652,6 +11674,149 @@ async function openWeekRecap(wk){
     catch(e){console.warn(e);toast(String(e&&e.message)==="norec"?"This browser can't record video":"Couldn't make the video");}finally{cv.width=540;cv.height=960;busy=false;b.disabled=false;b.textContent="Save video";st=performance.now();}};
   $("wr-x").onclick=closeSheet;
 }
+/* ================= Round 2: smart templates, home layouts, rest-day nudges, training balance, pyramid verdict,
+   tick-list sticker, board benchmarks, photo to log ================= */
+const DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+/* the sessions you usually do on a weekday: same type (and place) on that weekday in 3 of the last 6 weeks */
+function usualFor(dk){const day=parseDate(dk).getDay(),from=keyOf(addDays(parseDate(dk),-42)),g={};
+  for(const z of live()){if(z.date<from||z.date>=dk||parseDate(z.date).getDay()!==day)continue;const k=z.type+"|"+(z.placeId||"")+"|"+(z.board||"");const e=g[k]||(g[k]={weeks:new Set(),last:z});e.weeks.add(weekKey(z.date));if(chrono(z,e.last)>0)e.last=z;}
+  const done=new Set(live().filter(z=>z.date===dk).map(z=>z.type));
+  return Object.values(g).filter(e=>e.weeks.size>=3&&!done.has(e.last.type)).sort((a,b)=>b.weeks.size-a.weeks.size).map(e=>({s:e.last,n:e.weeks.size,label:`${TYPES[e.last.type]}${placeOf(e.last)?" at "+placeOf(e.last).name:""}`}));}
+function logFromTemplate(id){const L=live().find(z=>z.id===id);if(!L)return;const c=JSON.parse(JSON.stringify(L));["id","created","updatedAt","track","efforts","photo","notes"].forEach(k=>delete c[k]);c.date=keyOf(new Date());const n=new Date();c.time=pad(n.getHours())+":"+pad(n.getMinutes());c.title="";if(c.probs)c.probs=[];openForm(null,c);toast("Filled in from your usual. Adjust and save.");}
+/* rest-day nudge: the coach's own "take it easy" call, or a big jump in load (7-day load over 1.5× your 4-week average) */
+function loadRatio(){const t=keyOf(new Date()),a7=keyOf(addDays(new Date(),-7)),a28=keyOf(addDays(new Date(),-28));let ac=0,ch=0;live().forEach(z=>{if(z.date>a28&&z.date<=t){const l=loadOf(z);ch+=l;if(z.date>a7)ac+=l;}});const weeks=(()=>{const f=live().map(z=>z.date).sort()[0];return f?Math.min(4,Math.max(1,(Date.now()-parseDate(f))/6048e5)):1;})();return ch>0&&weeks>=3?ac/(ch/weeks):null;}
+function restNudge(){try{const r=recommendations().find(x=>/Take it easy today/.test(x.t));if(r)return {t:"Take it easy today",x:r.x};}catch(e){}
+  const q=loadRatio();if(q!=null&&q>1.5)return {t:"Rest or go easy today",x:`Your last 7 days were ${q.toFixed(1)}× your usual weekly load. A rest day now keeps the gains and lowers injury risk.`};
+  const rd=readiness();if(rd!=null&&rd<40)return {t:"Low readiness today",x:"Your check-in says you're not recovered. Keep it light, or take the day off."};return null;}
+function restBanner(){const n=restNudge(),k="workouts-restdismiss";if(!n)return "";try{if(localStorage.getItem(k)===keyOf(new Date()))return "";}catch(e){}
+  return `<div class="banner rest-banner"><b>😴 ${esc(n.t)}</b><span>${esc(n.x)}</span><button type="button" class="linkbtn" data-act="restok">Got it</button></div>`;}
+function maybeNotifyRest(){try{if(!settings.restNudge||!("Notification" in window)||Notification.permission!=="granted")return;const k="workouts-restnote",d=keyOf(new Date());if(localStorage.getItem(k)===d)return;const n=restNudge();if(!n)return;localStorage.setItem(k,d);
+  const opt={body:n.x,tag:"rest-"+d,icon:"icon-192.png"};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(n.t,opt)).catch(()=>{try{new Notification(n.t,opt);}catch(e){}});else new Notification(n.t,opt);}catch(e){}}
+async function toggleRestNudge(){if(settings.restNudge){settings.restNudge=false;}else{if(!("Notification" in window)){toast("Notifications aren't available here. You'll still see the banner on the home screen.");settings.restNudge=false;}
+    else{const p=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;settings.restNudge=p==="granted";if(p!=="granted")toast("Notifications are off for this app. You'll still see the banner at home.");}}
+  settings.updatedAt=Date.now();saveLocal();pushSettings();const b=$("s-nudge");if(b)b.innerHTML=nudgeBtnHTML();if(settings.restNudge){toast("Rest-day nudges on");maybeNotifyRest();}}
+const nudgeBtnHTML=()=>`😴 Rest-day nudges: <b>${settings.restNudge?"On":"Off"}</b>`;
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(maybeNotifyRest,1500);});
+setInterval(maybeNotifyRest,30*60*1000);
+/* ---- home layouts: Classic (as before), Today card, Focus and Compact ---- */
+const HOME_LAYOUTS=[["classic","Classic"],["today","Today card"],["focus","Focus"],["compact","Compact"]];
+function quickTypes(){const c={};live().filter(z=>z.date>=keyOf(addDays(new Date(),-60))).forEach(z=>c[z.type]=(c[z.type]||0)+1);const t=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,4);return t.length?t:["run","climb","lift"];}
+function homeTop(){
+  const lay=settings.homeLayout||"classic";if(viewer||!live().length)return "";
+  const t=keyOf(new Date()),us=usualFor(t),tm=usualFor(keyOf(addDays(new Date(),1))),c=getC(),stk=c.ctx.streak||0,rd=readiness(),rn=restNudge();
+  const gp=climbGyms()[0];let chOpen=0,chXP=0;if(gp){const last=live().filter(z=>z.type==="climb"&&z.placeId===gp&&!z.board).sort(chrono).pop(),gs=(last&&last.gs)||"v",wk=weekKey(t),chs=gymChallenges(gp,gs,wk,live().slice().sort(chrono)),P=live().filter(z=>z.type==="climb"&&z.placeId===gp&&(z.gs||"v")===gs&&!z.board&&weekKey(z.date)===wk).flatMap(z=>z.probs||[]);chs.forEach(ch=>{if(gchVal(ch,P)<ch.need){chOpen++;chXP+=ch.xp;}});}
+  const wkS=live().filter(z=>z.date>=weekKey(t)),wkMin=Math.round(wkS.reduce((a,z)=>a+(z.dur||0),0)/60);
+  const qbtn=ty=>`<button type="button" class="qlog" style="--c:${col(ty)}" data-qlog="${ty}">${icon(ty==="hang"?"timer":ty)}<span>${TYPES[ty]}</span></button>`;
+  const usualBtn=(u,when)=>`<button type="button" class="usual" data-tmpl="${u.s.id}" style="--c:${col(u.s.type)}"><i>${icon(u.s.type)}</i><span><small>${when}</small><b>${esc(u.label)}</b></span><em>Log</em></button>`;
+  const rdTxt=rd!=null?`${rd} · ${readyWord(rd)}`:"Check in";
+  if(lay==="today")return `<div class="today-card"><div class="tc-h"><b>Today</b><span>${fmtDate(t,{weekday:"long",month:"short",day:"numeric"})}</span></div>
+    <div class="tc-stats"><button type="button" data-go="insights"><small>Readiness</small><b>${esc(rdTxt)}</b></button><div><small>Week streak</small><b>${stk} 🔥</b></div><div><small>This week</small><b>${wkS.length} · ${wkMin} min</b></div></div>
+    ${rn?`<p class="tc-rest">😴 ${esc(rn.t)}</p>`:""}
+    ${us.length?us.slice(0,2).map(u=>usualBtn(u,`Your usual ${DOW[parseDate(t).getDay()]}`)).join(""):tm.length?usualBtn(tm[0],`Tomorrow, usually`):""}
+    ${chOpen?`<button type="button" class="tc-ch" data-act="nextclimb">🎯 ${chOpen} bonus challenge${chOpen===1?"":"s"} open · ${chXP} XP</button>`:""}
+    <div class="qrow">${quickTypes().map(qbtn).join("")}</div></div>`;
+  if(lay==="focus"){const main=rn?{t:rn.t,x:rn.x,b:""}:us[0]?{t:`Your usual ${DOW[parseDate(t).getDay()]}`,x:us[0].label,b:`<button type="button" class="btn primary" data-tmpl="${us[0].s.id}">Log it</button>`}:{t:"Ready when you are",x:"Start a workout and I'll build it around your time and energy.",b:`<button type="button" class="btn primary" data-act="plan">Start a workout</button>`};
+    const h=new Date().getHours(),hi=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+    return `<div class="focus-card"><small>${hi}</small><h2>${esc(main.t)}</h2><p>${esc(main.x)}</p>${main.b}
+      <div class="fc-row"><span><b>${stk}</b> week streak</span><span><b>${wkS.length}</b> this week</span><span><b>${rd!=null?rd:"–"}</b> readiness</span>${chOpen?`<span><b>${chOpen}</b> challenges</span>`:""}</div></div>`;}
+  if(lay==="compact")return `<div class="compact-top"><div class="qrow">${quickTypes().map(qbtn).join("")}${us[0]?`<button type="button" class="qlog usualq" data-tmpl="${us[0].s.id}" style="--c:${col(us[0].s.type)}">${icon(us[0].s.type)}<span>Usual</span></button>`:""}</div>
+    <p class="ct-line">${stk} week streak · ${rd!=null?`readiness ${rd}`:"no check-in"}${chOpen?` · ${chOpen} challenges open`:""}${rn?" · 😴 easy day":""}</p></div>`;
+  return us.length?usualBtn(us[0],`Your usual ${DOW[parseDate(t).getDay()]}`):"";
+}
+/* ---- training balance: last 4 weeks of load (effort × minutes) by sport ---- */
+const BAL_G=[["Climbing",["climb","hang"],"var(--climb)"],["Running",["run","walk","hike"],"var(--run)"],["Lifting",["lift"],"var(--lift)"],["Other",null,"#8E8E93"]];
+function balanceCard(){
+  const wk0=weekKey(keyOf(new Date())),wks=[3,2,1,0].map(i=>keyOf(addDays(parseDate(wk0),-7*i)));
+  const grp=ty=>BAL_G.findIndex(g=>!g[1]||g[1].includes(ty));
+  const M=wks.map(()=>BAL_G.map(()=>0));live().forEach(z=>{const wi=wks.findIndex((w,i)=>z.date>=w&&(i===3||z.date<wks[i+1]));if(wi<0)return;M[wi][grp(z.type)]+=loadOf(z);});
+  const tot=M.map(r=>r.reduce((a,b)=>a+b,0)),all=M.reduce((a,r)=>a.map((v,i)=>v+r[i]),BAL_G.map(()=>0)),allT=all.reduce((a,b)=>a+b,0);if(!allT)return "";
+  const mx=Math.max(...tot),avg3=(tot[0]+tot[1]+tot[2])/3,notes=[];
+  const dom=all.findIndex(v=>v/allT>.7);if(dom>=0&&BAL_G[dom][0]!=="Other")notes.push(`${BAL_G[dom][0]} is ${Math.round(all[dom]/allT*100)}% of your load. If you're training for more than that, add a session of something else.`);
+  if(avg3>0&&tot[3]>avg3*1.3)notes.push(`This week is already ${Math.round(tot[3]/avg3*100)}% of your recent average. Keep the rest of it easy.`);
+  if(tot[0]<tot[1]&&tot[1]<tot[2]&&tot[2]>avg3*1.1&&avg3>0)notes.push("Three weeks of rising load. Plan a lighter week soon: about two thirds of your usual volume.");
+  if(!notes.length)notes.push("Balanced. Your load is steady and spread out.");
+  return `<div class="ins bal"><h3>Training balance</h3><p class="hint" style="margin-top:2px">Load is effort × minutes, over the last 4 weeks.</p>
+    <div class="bal-bars">${M.map((r,i)=>`<div class="bb"><div class="bcol" style="height:${Math.round(tot[i]/mx*100)}%">${r.map((v,j)=>v?`<i style="flex:${v};background:${BAL_G[j][2]}"></i>`:"").join("")}</div><span>${i===3?"This wk":fmtDate(wks[i],{month:"short",day:"numeric"})}</span></div>`).join("")}</div>
+    <div class="bal-key">${BAL_G.map((g,j)=>all[j]?`<span><i style="background:${g[2]}"></i>${g[0]} ${Math.round(all[j]/allT*100)}%</span>`:"").join("")}</div>
+    ${notes.map(n=>`<p class="bal-note">${esc(n)}</p>`).join("")}</div>`;
+}
+/* ---- grade pyramid verdict: to try the next grade, aim for 2 sends at your top grade, 4 below it and 8 below that (last 90 days) ---- */
+function pyramidVerdict(ss,list,gs){
+  const R=list.map((_,i)=>i).filter(i=>!(gs==="color"&&gradeKind(list[i].label,list[i].color).wild)),from=keyOf(addDays(new Date(),-90)),cnt={};
+  ss.filter(z=>z.date>=from).forEach(z=>sends(z).forEach(p=>{const ri=R.indexOf(p.g);if(ri>=0)cnt[ri]=(cnt[ri]||0)+1;}));
+  const ks=Object.keys(cnt).map(Number);if(!ks.length)return "";const top=Math.max(...ks);if(top>=R.length-1)return `<p class="pyr-v ok">You've sent the top grade here in the last 90 days.</p>`;
+  const need=[[top,2],[top-1,4],[top-2,8]].filter(([i])=>i>=0),miss=need.map(([i,n])=>[i,Math.max(0,n-(cnt[i]||0))]).filter(([,m])=>m>0);
+  const nm=i=>list[R[i]];const lb=i=>`${nm(i).color?gm(nm(i).label,nm(i).color,"gm-inl")+" ":""}${esc(nm(i).label)}`;
+  return miss.length?`<p class="pyr-v"><b>Next grade, ${lb(top+1)}: not yet.</b> Build the base first: ${miss.map(([i,m])=>`${m} more at ${lb(i)}`).join(", ")}. The 2-4-8 rule from the last 90 days.</p>`
+    :`<p class="pyr-v ok"><b>Ready for ${lb(top+1)}.</b> Your base (${need.map(([i,n])=>`${cnt[i]} at ${esc(nm(i).label)}`).join(", ")}) can support projecting the next grade.</p>`;
+}
+/* ---- board benchmarks ---- */
+function boardBenchHTML(climbs){
+  const bs=climbs.filter(z=>z.board);if(!bs.length)return "";let html="";
+  for(const bk of [...new Set(bs.map(z=>z.board))]){const B=(typeof BOARDS!=="undefined"&&BOARDS[bk])||{name:bk};const ss=bs.filter(z=>z.board===bk),list=gradeList(ss[0].gs||"v",null),seen=new Map();
+    ss.slice().sort(chrono).forEach(z=>(z.probs||[]).forEach(p=>{if(!p.bench||p.res==="attempt")return;const k=(p.name||"").toLowerCase()||("#"+z.id+p.g);if(!seen.has(k))seen.set(k,{p,date:z.date});}));
+    const tries=ss.reduce((a,z)=>a+(z.probs||[]).filter(p=>p.bench).length,0);if(!tries)continue;
+    const by={};seen.forEach(v=>by[v.p.g]=(by[v.p.g]||0)+1);const gk=Object.keys(by).map(Number).sort((a,b)=>b-a),mx=Math.max(1,...Object.values(by));
+    html+=`<div class="chart"><div class="l" style="font-size:.82rem;color:var(--muted);margin:0 0 8px 4px">Benchmarks, ${esc(B.name)}: ${seen.size} sent</div>
+      ${gk.length?`<div class="pyr">${gk.map(g=>`<div><span style="font-weight:700">${esc((list[g]||{}).label||"?")}</span><i style="width:${by[g]/mx*100}%"></i><b>${by[g]}</b></div>`).join("")}</div>`:`<p class="hint">No benchmark sends yet. Tag a problem as Benchmark when you log a board session.</p>`}
+      ${seen.size?`<p class="hint" style="margin:8px 4px 0">Latest: ${[...seen.values()].slice(-4).reverse().map(v=>esc(v.p.name||"Unnamed")+" ("+esc((list[v.p.g]||{}).label||"?")+")").join(", ")}</p>`:""}</div>`;}
+  return html;
+}
+/* ---- tick list sticker: a session's sends in Echo-style type ---- */
+async function drawTickList(s,o){
+  try{await Promise.all(['100px "WkWide"','40px "WkSans"','italic 40px "WkSerif"'].map(z=>document.fonts.load(z)));}catch(e){}
+  const L=gradeList(s.gs||"v",s.placeId),ps=(s.probs||[]).filter(p=>o.att||p.res!=="attempt").slice().sort((a,b)=>b.g-a.g||(a.res==="flash"?-1:1)),n=(s.probs||[]).filter(p=>p.res!=="attempt").length;
+  const W=1080,glass=o.bg==="glass",dark=o.bg==="dark",M=glass||dark?84:56,ink=o.color,rows=ps.slice(0,14),RH=76;
+  const c=document.createElement("canvas"),x=c.getContext("2d"),big=`${n} SEND${n===1?"":"S"}`;x.font=SXF.wide(100);const gs=Math.min(230,100*(W-2*M)/x.measureText(big).width);
+  const H=M+74+gs*(1.3+.55)+40+rows.length*RH+(ps.length>14?50:0)+M;c.width=W;c.height=Math.ceil(H);
+  if(glass||dark){x.fillStyle=dark?"#0E0E10":"rgba(0,0,0,.55)";rrPath(x,16,16,W-32,H-32,48);x.fill();}
+  const cx=W/2;let y=M;x.fillStyle=ink;x.globalAlpha=.85;const meta=[(placeOf(s)||{}).name,fmtDate(s.date,{month:"short",day:"numeric",year:"numeric"})].filter(Boolean).join("   ·   ").toUpperCase();capsT(x,meta,cx,y+30,WSF.caps(28),28*.34,"center");x.globalAlpha=1;y+=74;
+  x.font=SXF.wide(gs);x.textAlign="center";x.lineJoin="round";const by=y+gs*1.3;
+  [[-1,.35],[1,.35]].forEach(([k,a])=>{x.globalAlpha=a;x.lineWidth=3;x.strokeStyle=ink;x.strokeText(big,cx,by+k*gs*.55);});x.globalAlpha=1;x.fillStyle=ink;x.fillText(big,cx,by);y=by+gs*.55+40;
+  rows.forEach((p,i)=>{const it=L[p.g]||{},yy=y+i*RH;x.globalAlpha=p.res==="attempt"?.5:1;x.fillStyle=ink;x.globalAlpha*=.18;x.fillRect(M,yy,W-2*M,2);x.globalAlpha=p.res==="attempt"?.5:1;
+    let lx=M+8;if(it.color){drawGM(x,it.label,it.color,lx+22,yy+RH/2+2,22);lx+=58;}x.textAlign="left";x.font=SXF.wide(40);x.fillStyle=ink;x.fillText(it.label||"?",lx,yy+RH/2+15);
+    const lw=x.measureText(it.label||"?").width;if(o.names&&p.name){x.font=WSF.ital(34);x.globalAlpha*=.8;let t=p.name;while(x.measureText(t).width>W-2*M-lw-lx+M-260&&t.length>3)t=t.slice(0,-1);x.fillText(t!==p.name?t+"…":t,lx+lw+24,yy+RH/2+12);x.globalAlpha=p.res==="attempt"?.5:1;}
+    x.textAlign="right";capsT(x,p.res==="flash"?"FLASH":p.res==="attempt"?`${p.att||1} TRIES`:(p.att||1)<=1?"SENT":`SENT · ${p.att} TRIES`,W-M-8,yy+RH/2+10,WSF.caps(24),24*.3,"right");});
+  x.globalAlpha=.7;if(ps.length>14){x.textAlign="center";x.fillStyle=ink;x.font=WSF.ital(32);x.fillText(`and ${ps.length-14} more`,cx,y+rows.length*RH+40);}x.globalAlpha=1;return c;
+}
+function openTickList(s){const o={bg:"none",color:"#FFFFFF",names:true,att:false};
+  imageSheet("Tick list","Everything you sent this session, hardest first. A transparent sticker for your story.",()=>drawTickList(s,o),`tick-list-${s.date}.png`,
+    [{label:"Background",key:"bg",opts:[["none","Clear"],["glass","Glass"],["dark","Dark"]]},{label:"Text",key:"color",opts:[["#FFFFFF","White"],["#121212","Black"]]}],[["names","Problem names"],["att","Attempts too"]],o,()=>openDetail(s));}
+/* ---- photo to log: read a treadmill screen or app screenshot with on-device OCR ---- */
+let OCR_P=null;
+function loadOCR(){if(window.Tesseract)return Promise.resolve();if(OCR_P)return OCR_P;OCR_P=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=res;sc.onerror=()=>{OCR_P=null;rej(new Error("load"));};document.head.appendChild(sc);});return OCR_P;}
+function parseWorkoutText(raw){
+  const t=raw.replace(/(\d),(\d)/g,"$1.$2").replace(/[Oo](?=\d)|(?<=\d)[Oo]/g,"0"),out={};
+  const dm=t.match(/(\d{1,3}(?:\.\d{1,3})?)\s*(km|kilometers?|mi|miles?)\b/i);if(dm){const v=+dm[1];out.dist=/^mi/i.test(dm[2])?v*1.609344:v;}
+  else{const m=t.match(/(\d{3,5})\s*m\b(?!\s*\/)/i);if(m&&/dist/i.test(t.slice(Math.max(0,m.index-40),m.index+20)))out.dist=+m[1]/1000;}
+  const paces=[],times=[];const re=/(\d{1,2}:\d{2}(?::\d{2})?)(\s*(?:min)?\s*\/\s*(km|mi)|\s*(am|pm))?/gi;let m;
+  while((m=re.exec(t))){if(m[4])continue;const sec=parseClock(m[1]);if(m[3])paces.push({sec:/mi/i.test(m[3])?sec/1.609344:sec});else{const ctx=t.slice(Math.max(0,m.index-30),m.index).toLowerCase();times.push({sec,ctx});}}
+  const tm=times.find(z=>/moving/.test(z.ctx))||times.find(z=>/(time|duration|elapsed)/.test(z.ctx))||times.sort((a,b)=>b.sec-a.sec)[0];if(tm&&tm.sec>=30)out.dur=tm.sec;
+  if(paces[0])out.pace=paces[0].sec;
+  if(!out.dist&&out.dur&&out.pace)out.dist=out.dur/out.pace;if(!out.dur&&out.dist&&out.pace)out.dur=Math.round(out.dist*out.pace);
+  const el=t.match(/(?:elev(?:ation)?(?:\s*gain)?|climb|ascent)[^\d]{0,20}(\d{1,4})\s*(m|ft)?/i)||t.match(/(\d{1,4})\s*(m|ft)\b[^\n]{0,20}(?:elev|gain)/i);if(el)out.elev=/ft/i.test(el[2]||"")?+el[1]*.3048:+el[1];
+  const cal=t.match(/(\d{2,4})\s*(?:k?cal|calories)\b/i)||t.match(/\b(?:k?cal|calories)\b[^\d]{0,15}(\d{2,4})/i);if(cal)out.cal=+cal[1];
+  const hr=t.match(/(\d{2,3})\s*bpm/i)||t.match(/(?:avg|average)\s*(?:heart rate|hr)[^\d]{0,15}(\d{2,3})/i);if(hr&&+hr[1]>60&&+hr[1]<220)out.hr=+hr[1];
+  return out;
+}
+async function ocrIntoForm(file,btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent="Reading…";
+  try{await loadOCR();const r=await Tesseract.recognize(file,"eng");const f=parseWorkoutText(r.data.text||"");
+    const set=(id,v)=>{const el=$(id);if(el&&v!=null&&isFinite(v)){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}};
+    if(f.dist)set("f-dist",+toDispDist(f.dist).toFixed(2));if(f.dur){set("f-h",Math.floor(f.dur/3600)||"");set("f-m",Math.floor(f.dur%3600/60));set("f-s",Math.round(f.dur%60));}
+    if(f.elev)set("f-elev",Math.round(f.elev));if(f.cal)set("f-cal",f.cal);if(f.hr)set("f-hr",f.hr);
+    const got=[f.dist&&fmtDist(f.dist),f.dur&&fmtDur(f.dur),f.elev&&Math.round(f.elev)+" m up",f.cal&&f.cal+" kcal",f.hr&&f.hr+" bpm"].filter(Boolean);
+    toast(got.length?`Read ${got.join(", ")}. Check them before saving.`:"Couldn't find workout numbers in that photo. Try a sharper, straight-on shot.");}
+  catch(e){console.warn(e);toast(String(e&&e.message)==="load"?"Photo reading needs an internet connection the first time":"Couldn't read that photo");}
+  finally{btn.disabled=false;btn.textContent=old;}
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qlog],[data-tmpl],[data-act='restok'],[data-act='nextclimb'],#s-nudge,#ocrlog");if(!b)return;
+  if(b.dataset.qlog){const ty=b.dataset.qlog;if(lastOfType(ty))repeatLast(ty);else openForm(null,{type:ty});}
+  else if(b.dataset.tmpl)logFromTemplate(b.dataset.tmpl);
+  else if(b.dataset.act==="restok"){try{localStorage.setItem("workouts-restdismiss",keyOf(new Date()));}catch(er){}render();}
+  else if(b.dataset.act==="nextclimb")openNextClimb();
+  else if(b.id==="s-nudge")toggleRestNudge();
+  else if(b.id==="ocrlog"){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{if(i.files[0])ocrIntoForm(i.files[0],b);};i.click();}},true);
 function timerSeq(c){
   const seq=[],R=tmReps(c),S=Math.max(1,c.sets|0),nm=(st,r)=>c.blocks&&c.blocks.length?(c.blocks[st%c.blocks.length][r]||""):c.names&&c.names.length?c.names[r]:"";
   if(c.prep>0)seq.push({ph:"prep",dur:c.prep,set:0,rep:0,next:nm(0,0)});
