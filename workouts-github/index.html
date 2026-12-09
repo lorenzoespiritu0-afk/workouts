@@ -497,6 +497,7 @@ select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(
 .gt-grid{display:grid;grid-template-columns:44px repeat(3,1fr);gap:5px;margin:12px 0 6px;align-items:center}.gt-grid>b{font-size:12px;color:var(--muted);font-weight:600;text-align:center}.gt-grid>b:nth-child(4n+1){text-align:left}
 .gt-grid i{height:34px;border-radius:9px;background:color-mix(in srgb,var(--climb) calc(var(--a)*100%),var(--surface));display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#000;font-variant-numeric:tabular-nums}.gt-grid i.e{background:var(--chip)}
 .gch-h .linkbtn{margin-left:auto;margin-right:8px;background:none;border:0;color:var(--climb);font-weight:700;font-size:13px;padding:4px}
+.hms{display:flex;gap:6px}.hms label{flex:1;position:relative;margin:0;display:block}.hms input{width:100%;padding-right:36px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}.hms input::-webkit-inner-spin-button,.hms input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.hms span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
 .lab-entry{width:100%;margin:4px 0 6px}
 .gch{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--climb) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--climb) 28%,transparent)}
 .gch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.gch-h b{font-size:15px}.gch-h span{font-size:12px;color:var(--muted);text-align:right}
@@ -11393,6 +11394,15 @@ const tmReps=c=>c.blocks&&c.blocks.length?c.blocks[0].length:c.names&&c.names.le
 /* ================= More tools: pace & race predictor, interval split planner, run tempo + metronome,
    plate loader + warm-ups, 1RM & RPE, next-session climbing plan, best times to climb, weekly recap video ================= */
 function parseClock(v){v=String(v||"").trim();if(!v)return 0;const p=v.split(":").map(Number);if(p.some(isNaN))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0];}
+/* time entry as separate hour / minute / second boxes (the iPhone number pad has no colon). The box group exposes a
+   .value that reads and writes "h:mm:ss" text, so the tools treat it like a plain input. */
+function hmsHTML(id,sec,withH,lab){return `<div class="hms" id="${id}" role="group" aria-label="${lab||"Time"}">${withH?`<label><input type="number" inputmode="numeric" min="0" max="99" data-u="h" placeholder="0" aria-label="Hours"><span>h</span></label>`:""}<label><input type="number" inputmode="numeric" min="0" max="${withH?59:599}" data-u="m" placeholder="0" aria-label="Minutes"><span>min</span></label><label><input type="number" inputmode="numeric" min="0" max="59" data-u="s" placeholder="00" aria-label="Seconds"><span>sec</span></label></div>`;}
+function hmsBind(id,sec){const el=$(id);if(!el)return;const f=u=>el.querySelector(`[data-u="${u}"]`);
+  const get=()=>{const h=f("h")?+f("h").value||0:0,m=+f("m").value||0,s=+f("s").value||0;return (f("h")&&f("h").value)||f("m").value||f("s").value?h*3600+m*60+s:0;};
+  const set=v=>{let t=Math.round(typeof v==="number"?v:parseClock(v));if(!(t>0)){el.querySelectorAll("input").forEach(i=>i.value="");return;}if(f("h")){f("h").value=Math.floor(t/3600)||"";t%=3600;}f("m").value=Math.floor(t/60);f("s").value=pad(t%60);};
+  Object.defineProperty(el,"value",{get:()=>{const t=get();return t?clk(t):"";},set,configurable:true});
+  el.querySelectorAll("input").forEach(i=>i.addEventListener("focus",()=>{try{i.select();}catch(e){}}));
+  if(sec)set(sec);}
 const clk=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}:${pad(m)}:${pad(s)}`:`${m}:${pad(s)}`;};
 const RACES=[[.4,"400 m"],[1,"1K"],[1.609344,"Mile"],[5,"5K"],[10,"10K"],[21.0975,"Half"],[42.195,"Marathon"]];
 /* your current 5K-equivalent: the best Riegel conversion of any run in the last 120 days */
@@ -11420,12 +11430,13 @@ function openPaceTool(){
   const du=dU(),kmTo=v=>toDispDist(v),unitP=du==="mi"?KM_MI:1;
   openSheet(toolHead("Pace and race predictor","Type any two of distance, time and pace. Your race predictions come from your best recent run.")+`
     <div class="plabel">Distance</div><div class="tchips" id="pc-ds" style="--c:var(--run)">${RACES.map(([d,n])=>`<button type="button" class="tchip" data-d="${d}" aria-pressed="${d===st.d}">${n}</button>`).join("")}</div>
-    <div class="grid2" style="margin-top:10px"><div><label for="pc-d">Distance (${du})</label><input id="pc-d" type="number" inputmode="decimal" step="0.01" value="${+kmTo(st.d).toFixed(3)}"></div><div><label for="pc-t">Time</label><input id="pc-t" type="text" inputmode="numeric" placeholder="25:00" value="${st.t?clk(st.t):""}"></div></div>
-    <label for="pc-p">Pace (min:sec per ${du})</label><input id="pc-p" type="text" inputmode="numeric" placeholder="5:00" value="${st.p?clk(st.p*unitP):""}">
+    <div style="margin-top:10px"><label for="pc-d">Distance (${du})</label><input id="pc-d" type="number" inputmode="decimal" step="0.01" value="${+kmTo(st.d).toFixed(3)}"><label>Time</label>${hmsHTML("pc-t",0,true,"Time")}</div>
+    <label>Pace per ${du}</label>${hmsHTML("pc-p",0,false,"Pace")}
     <p class="hint" id="pc-sp"></p>
     <h4>Your race predictions</h4>${fb?`<p class="hint" style="margin-top:-4px">From your ${esc(fmtDist?fmtDist(fb.s.dist):fb.s.dist.toFixed(2)+" km")} on ${esc(fmtDate(fb.s.date,{month:"short",day:"numeric"}))}, using Riegel's formula. Predictions get less reliable the further the race is from that run.</p>`:`<p class="hint">Log a run of 400 m or more to see predictions.</p>`}
     <div class="tlist" id="pc-pr"></div>
     <div class="row"><button class="btn" id="pc-split">Plan intervals from this</button><button class="btn primary" id="pc-x">Done</button></div>`);
+  hmsBind("pc-t",st.t);hmsBind("pc-p",st.p?st.p*unitP:0);
   const prBox=$("pc-pr");
   if(fb)prBox.innerHTML=RACES.map(([d,n])=>{const t=fb.t5*Math.pow(d/5,1.06);return `<div class="trow"><div class="tx"><b>${n}</b><span>${fmtPace(t/d)}</span></div><b class="num">${clk(t)}</b></div>`;}).join("");
   const upd=src=>{const d=fromDispDist(+$("pc-d").value||0);if(src==="t"||src==="d"&&st.last==="t"){const t=parseClock($("pc-t").value);if(d>0&&t>0){st.p=t/d;$("pc-p").value=clk(st.p*unitP);}}
@@ -11447,12 +11458,13 @@ function openSplitTool(goal){
   st.t=fromGoal()||Math.round(st.rep/1000*300);
   openSheet(toolHead("Interval splits","Pick a rep distance and a target, and get your lap marks. Start it and the timer beeps at your target time.")+`
     <div class="plabel">Rep distance</div><div class="seg" id="sp-r">${[200,400,800,1000,1600].map(r=>`<button type="button" data-v="${r}" aria-pressed="${r===st.rep}">${r>=1000?r/1000+"K":r+" m"}</button>`).join("")}</div>
-    <div class="grid2" style="margin-top:10px"><div><label for="sp-t">Target per rep</label><input id="sp-t" type="text" inputmode="numeric" value="${clk(st.t)}"></div><div><label for="sp-n">Reps</label><input id="sp-n" type="number" inputmode="numeric" min="1" max="40" value="${st.n}"></div></div>
+    <div class="grid2" style="margin-top:10px"><div><label>Target per rep</label>${hmsHTML("sp-t",0,false,"Target per rep")}</div><div><label for="sp-n">Reps</label><input id="sp-n" type="number" inputmode="numeric" min="1" max="40" value="${st.n}"></div></div>
     <label for="sp-rs">Rest between reps (seconds)</label><input id="sp-rs" type="number" inputmode="numeric" min="0" max="600" value="${st.rest}">
     <p class="hint" id="sp-src">${goal?`Targets set from ${esc(clk(goal.t))} for ${goal.d.toFixed(2)} km.`:fb?"Targets start from your current fitness: each rep a little faster than your 5K pace.":"Type your own target."}</p>
     <div class="ins" id="sp-out"></div>
     <div class="row"><button class="btn" id="sp-fit"${fb||goal?"":" disabled"}>Reset to my fitness</button><button class="btn primary" id="sp-go">Start intervals</button></div>
     <div class="row"><button class="btn" id="sp-x">Close</button></div>`);
+  hmsBind("sp-t",st.t);
   const out=()=>{st.t=parseClock($("sp-t").value)||st.t;st.n=Math.max(1,+$("sp-n").value||1);st.rest=Math.max(0,+$("sp-rs").value||0);
     const pk=st.t/(st.rep/1000),marks=[];const step=st.rep<=400?100:200;for(let m=step;m<=st.rep;m+=step)marks.push([m,pk*m/1000]);
     const tot=st.n*st.t+(st.n-1)*st.rest;
