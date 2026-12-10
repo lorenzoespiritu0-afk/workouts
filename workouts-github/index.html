@@ -39,7 +39,10 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 .mt-tips{margin:14px 0 4px;padding-left:20px;color:var(--muted);font-size:.9rem;line-height:1.45}.mt-tips li{margin:4px 0}
 .mt-prog{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin:18px 0 8px}
 .mt-prog i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .25s linear}
-.mt-stage{position:relative;margin:4px auto 0;border-radius:18px;overflow:hidden;background:#000}
+.mt-stage{position:relative;margin:4px auto 0;border-radius:18px;overflow:hidden;background:#000;width:min(100%,calc(58svh * var(--a,.5625)))}
+.mt-top{position:sticky;top:-12px;z-index:4;flex:none;background:var(--mt-bg,#0E0E10);padding:6px 0 2px;margin:0 -4px;padding-inline:4px}.mt-top.mt-mini .mt-stage{width:min(100%,calc(30svh * var(--a,.5625)))}.mt-top.mt-mini{box-shadow:0 10px 18px -12px rgba(0,0,0,.7)}
+.mt-top.flash .mt-stage{animation:mtFlash .5s ease-out}@keyframes mtFlash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.mt-top.flash .mt-stage{animation:none}}
 .mt-stage canvas{display:block;width:100%;height:100%;object-fit:contain}
 .mt-play{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .mt-play .ico{width:20px;height:20px}
@@ -8341,8 +8344,8 @@ function openTracker(link,back,init){
     const seg=(label,key,opts)=>`<div class="plabel">${label}</div><div class="seg" data-mk="${key}">${opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(o[key])===String(v)}">${t}</button>`).join("")}</div>`;
     const cols=[...(gc?[["grade","Grade color"]]:[]),["#CDF54A","Volt"],["#FFFFFF","White"],["#FC4C02","Orange"],["#8B7CFF","Aura"]];
     openSheet(`<h3>Your climb, tracked</h3>
-      <div class="mt-stage" id="mt-stage"><canvas id="mt-cv" aria-label="Video preview with tracking"></canvas><button class="mt-play" id="mt-play" aria-label="Pause">${icon("pause")}</button></div>
-      <input type="range" id="mt-seek" min="0" max="1000" value="0" aria-label="Scrub through the video">
+      <div class="mt-top" id="mt-top"><div class="mt-stage" id="mt-stage"><canvas id="mt-cv" aria-label="Video preview with tracking"></canvas><button class="mt-play" id="mt-play" aria-label="Pause">${icon("pause")}</button></div>
+      <input type="range" id="mt-seek" min="0" max="1000" value="0" aria-label="Scrub through the video"></div>
       <div class="mt-stats"><div><b>${fmtClock(Math.round(S.time))}</b><span>On the wall</span></div><div><b>${S.moves}</b><span>Hand moves</span></div><div><b>${S.rests}</b><span>${S.rests===1?"Shake-out":"Shake-outs"}${S.longest?`, ${Math.round(S.longest)}s max`:""}</span></div></div>
       ${tr.found<.6?`<p class="hint">You were tracked in ${Math.round(tr.found*100)}% of frames, so parts may flicker. A steadier, wider shot helps.</p>`:""}
       <div class="opts" style="--c:#F5F5F7;--ct:#000">
@@ -8368,7 +8371,10 @@ function openTracker(link,back,init){
       <div class="row" style="margin-top:16px"><button class="btn primary" id="mt-save">Save video</button></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="mt-new">Another video</button><button class="btn" id="mt-back">${back?"Back":"Done"}</button></div>`);
     const cv=$("mt-cv"),x=cv.getContext("2d");
-    const setStage=()=>{const a=outAspect(o,tr),[w,h]=outDims(o,tr,720),sg=$("mt-stage");sg.style.aspectRatio=String(a);sg.style.width=`min(100%,calc(58svh * ${a.toFixed(4)}))`;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}};setStage();
+    const setStage=()=>{const a=outAspect(o,tr),[w,h]=outDims(o,tr,720),sg=$("mt-stage");sg.style.aspectRatio=String(a);sg.style.setProperty("--a",a.toFixed(4));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}};setStage();
+    /* the preview stays pinned at the top while you scroll the options, shrinking to a smaller strip */
+    {const sh=$("mt-top").closest(".sheet,#sheet")||$("sheet"),top=$("mt-top");if(sh){top.style.setProperty("--mt-bg",getComputedStyle(sh).backgroundColor);let raf=0;const on=()=>{raf=0;const y=sh.scrollTop;if(y>160)top.classList.add("mt-mini");else if(y<40)top.classList.remove("mt-mini");};sh.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(on);},{passive:true});}}
+    const replay=()=>{if(!pv)return;if(typeof st.revState==="number")st.revState="done";try{pv.currentTime=0;}catch(e){}st._lt=0;pv.play().catch(()=>{});const pb=$("mt-play");if(pb){pb.innerHTML=icon("pause");pb.setAttribute("aria-label","Pause");}const tp=$("mt-top");if(tp){tp.classList.remove("flash");void tp.offsetWidth;tp.classList.add("flash");}};
     pv=hiddenVideo(st.url,true);pv.loop=true;
     const prep=async()=>{if(hasGL&&o.glogo!=="off"&&!st.gymL)st.gymL=await gymAssets(gp);try{await Promise.all(['80px "WkSerif"','italic 80px "WkSerif"','40px "WkSans"','80px "WkAnton"','40px "WkWide"','700 40px "WkMono"','40px "WkCond"'].map(q=>document.fonts.load(q)));}catch(e){}
       if(link&&(o.sticker!=="off"||o.intro==="sticker")&&!st.sticker){try{const lo={layout:"stack",font:"sport",color:"#FFFFFF",accent:f.p.gc?"grade":"text",bg:"none",shadow:true,outline:false,gym:!!f.gym,date:true,tries:true,name:!!f.name,style:false,high:true,logo:"none"};
@@ -8395,9 +8401,10 @@ function openTracker(link,back,init){
     $("mt-play").onclick=tog;cv.onclick=tog;
     $("mt-seek").oninput=e=>{if(typeof st.revState==="number"){st.revState="done";}if(pv.duration){pv.currentTime=e.target.value/1000*pv.duration;st._lt=0;}};
     document.querySelectorAll("[data-mk]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{o[el.dataset.mk]=b.dataset.v;el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));saveO();prep();haptic("light");
-      if(el.dataset.mk==="shape")setStage();if(el.dataset.mk==="glogo"&&$("mt-gc"))$("mt-gc").hidden=o.glogo==="off";if(el.dataset.mk==="speed"||el.dataset.mk==="intro")spdHint();if(el.dataset.mk==="intro"){introPickSync($("mt-ipick"),o.intro);$("mt-ilen").hidden=o.intro==="off";try{localStorage.setItem("workouts-motion-intro","1");}catch(e){}if(pv){pv.currentTime=0;pv.play().catch(()=>{});}}if(el.dataset.mk==="cam"){$("mt-follow").hidden=o.cam!=="follow";const pb=document.querySelector('[data-mt="push"]');if(pb)pb.hidden=o.cam!=="follow";}}));
+      if(el.dataset.mk==="shape")setStage();if(el.dataset.mk==="glogo"&&$("mt-gc"))$("mt-gc").hidden=o.glogo==="off";if(el.dataset.mk==="speed"||el.dataset.mk==="intro")spdHint();if(el.dataset.mk==="intro"){introPickSync($("mt-ipick"),o.intro);$("mt-ilen").hidden=o.intro==="off";try{localStorage.setItem("workouts-motion-intro","1");}catch(e){}}
+      if(["intro","introLen","look","color","shape","cam","zoom"].includes(el.dataset.mk))replay();if(el.dataset.mk==="cam"){$("mt-follow").hidden=o.cam!=="follow";const pb=document.querySelector('[data-mt="push"]');if(pb)pb.hidden=o.cam!=="follow";}}));
     document.querySelectorAll("[data-mi]").forEach(b=>b.onclick=()=>{const k=b.dataset.mi;o[k]=k==="iHigh"?o.iHigh===false:!o[k];b.setAttribute("aria-pressed",k==="iHigh"?o.iHigh!==false:o[k]);haptic("light");
-      if(k==="iBotw"&&link){f.p.botw=o.iBotw||undefined;if(!o.iBotw)delete f.p.botw;try{upsert(link.s);}catch(e){}}if(pv){pv.currentTime=0;pv.play().catch(()=>{});}});
+      if(k==="iBotw"&&link){f.p.botw=o.iBotw||undefined;if(!o.iBotw)delete f.p.botw;try{upsert(link.s);}catch(e){}}replay();});
     if($("mt-ititle"))$("mt-ititle").oninput=e=>{o.iTitle=e.target.value;};
     document.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{const k=b.dataset.mt;o[k]=!o[k];b.setAttribute("aria-pressed",o[k]);saveO();if((k==="preview"||k==="endStats")&&o[k]&&pv){pv.currentTime=k==="preview"?0:Math.max(0,(pv.duration||0)-3);pv.play().catch(()=>{});}});
     $("mt-new").onclick=()=>{stopPreview();pick();st.openPicker&&st.openPicker();};
