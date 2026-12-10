@@ -7497,6 +7497,8 @@ function topOutT(tr){const n=tr.n;if(n<6)return null;const hy=i=>(tr.Y[23][i]+tr
   for(let i=0;i<n;i++){const w=[];for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){const v=hy(j);if(isFinite(v))w.push(v);}w.sort((p,q)=>p-q);ys.push(w.length?w[w.length>>1]:NaN);}
   const st=climbStart(tr);let mn=Infinity;ys.forEach((v,i)=>{if(isFinite(v)&&(st==null||tr.T[i]>=st)&&v<mn)mn=v;});if(!isFinite(mn))return null;const tol=.15*tr.torso/tr.h;
   for(let i=0;i<n;i++)if((st==null||tr.T[i]>=st)&&ys[i]<=mn+tol)return tr.T[i];return null;}
+/* end sticker text: the result is the headline (the grade already led the intro), the grade moves to the caption line */
+const outroI=I=>I?{...I,outro:true,grade:/flash/i.test(I.word||"")?"FLASHED":"SENT",word:I.gl||I.grade,gl:I.gl||I.grade}:I;
 const stickerT=(ex,dur)=>ex&&ex.topT!=null?ex.topT:ex&&ex.topAuto!=null?ex.topAuto:Math.max(0,dur-2.6);
 const introDur=(o,ex)=>o.introLen==="auto"?Math.max(2.2,Math.min(5.5,(ex&&ex.climbT!=null?ex.climbT:2.6)+.25)):+o.introLen||3;
 const easeOut=q=>q<=0?0:q>=1?1:1-Math.pow(1-q,3);
@@ -7598,7 +7600,7 @@ async function openLab(){
     const W=cv.width,H=cv.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);INTRO_LIT=null;labScene(x,W,H,LAB.t);
     const LO={col:TYPE_HEX.climb,iHigh:LAB.high,iBotw:LAB.botw,iTitle:LAB.name};
     try{if(LAB.st!=="off")drawIntro(x,W,H,LAB.t,+LAB.len,{...LO,intro:LAB.st},labI(),null);}catch(e){console.warn(e);}
-    if(LAB.sk&&LAB.sk!=="off"&&LAB.t>=topAt()){try{drawIntro(x,W,H,LAB.t-topAt(),period()-topAt()+2,{...LO,intro:LAB.sk},labI(),null);}catch(e){console.warn(e);}INTRO_LIT=null;}
+    if(LAB.sk&&LAB.sk!=="off"&&LAB.t>=topAt()){try{drawIntro(x,W,H,LAB.t-topAt(),period()-topAt()+2,{...LO,intro:LAB.sk},outroI(labI()),null);}catch(e){console.warn(e);}INTRO_LIT=null;}
     if(LAB.sk&&LAB.sk!=="off"&&Math.abs(LAB.t-topAt())<.9){x.save();x.globalAlpha=1-Math.abs(LAB.t-topAt())/.9;x.fillStyle="#FFFFFF";x.font=`600 ${Math.round(W/34)}px Barlow,system-ui,sans-serif`;x.textAlign="center";x.fillText("TOP OUT",W/2,H*.06);x.restore();}
     $("lab-t").value=Math.round(LAB.t/period()*1000);$("lab-tl").textContent=LAB.t.toFixed(1)+"s";raf=requestAnimationFrame(frame);};
   raf=requestAnimationFrame(frame);
@@ -7847,7 +7849,7 @@ const botwName=g=>/good ?climbs/i.test(g||"")?"Good Climb of the Week":/boulder 
 const gradeSay=(gl,gc)=>{if(!gl)return gl;const k=gc?gradeKind(gl,gc):null;return gl;};
 function introDeco(I,o){if(!I)return I;const tags=[];
   if(o.iHigh!==false&&I.high)tags.push(["New hardest send","acc"]);else if(o.iHigh!==false&&I.top)tags.push(["Hardest of the day","acc"]);
-  if(o.iBotw)tags.push(["★ "+botwName(I.gym),"gold"]);const ti=String(o.iTitle||"").trim();return {...I,tags,name:ti||I.name,gl:I.gl||I.grade,grade:gradeSay(I.gl||I.grade,I.gc)};}
+  if(o.iBotw)tags.push(["★ "+botwName(I.gym),"gold"]);const ti=String(o.iTitle||"").trim();return {...I,tags,name:ti||I.name,gl:I.gl||I.grade,grade:I.outro?I.grade:gradeSay(I.gl||I.grade,I.gc)};}
 function introTagsH(x,I,u,maxW){if(!I.tags||!I.tags.length)return 0;const fs=24*u,h=48*u,gap=14*u,ws=I.tags.map(([t])=>capsW(x,t.toUpperCase(),WSF.caps(fs),fs*.22)+44*u),tot=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);return tot>maxW?ws.length*h+(ws.length-1)*10*u:h;}
 function introTags(x,c,y,align,q,maxW,lx){const {I,u,A,W,col}=c;if(!I.tags||!I.tags.length||q<=0)return 0;const acc=I.gc||col,fs=24*u,h=48*u,gap=14*u,pad=22*u;
   const ws=I.tags.map(([t])=>capsW(x,t.toUpperCase(),WSF.caps(fs),fs*.22)+2*pad),tot=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1),stack=tot>(maxW||W-128*u);
@@ -8035,7 +8037,7 @@ function drawPoseFrame(x,v,tr,t,W,H,o,extra){
   }
   /* send sticker in an intro style: plays from the top-out and holds to the end of the video */
   const skS=o.sticker==="top"&&o.skStyle&&o.skStyle!=="off"&&extra&&extra.I;
-  if(skS){const d0=tr.dur||v.duration||0,ts=stickerT(extra,d0);if(t>=ts){try{drawIntro(x,W,H,t-ts,Math.max(3,d0-ts+2),{...o,intro:o.skStyle},extra.I,extra.sticker);}finally{INTRO_LIT=null;}}}
+  if(skS){const d0=tr.dur||v.duration||0,ts=stickerT(extra,d0);if(t>=ts){try{drawIntro(x,W,H,t-ts,Math.max(3,d0-ts+2),{...o,intro:o.skStyle},outroI(extra.I),extra.sticker);}finally{INTRO_LIT=null;}}}
   if(!skS&&extra&&extra.sticker&&o.sticker!=="off"){
     const sk=extra.sticker,dur=tr.dur||v.duration||0;let al=1;if(o.sticker==="top"){al=Math.max(0,Math.min(1,(t-stickerT(extra,dur))/.45));}
     if(al>0){x.save();x.globalAlpha=al;
