@@ -7554,7 +7554,7 @@ function introPickSync(root,cur){if(INTRO_POSV.includes(cur)){try{localStorage.s
   const ps=root.querySelector(".ipos");if(ps)ps.hidden=!INTRO_POSV.includes(cur);}
 /* Design lab: plays every video intro on a looping stand-in scene with sample data, so designs can be judged
    without recording or tracking a climb. Nothing here is saved to your log. */
-const LAB={st:"echo",grade:"V4",gc:"",gl:"",word:"Flash",tries:"1st try",gym:"",name:"",high:true,botw:false,orient:"portrait",speed:1,len:3,play:true,t:0,img:null,bg:"wall"};
+const LAB={sk:"off",st:"echo",grade:"V4",gc:"",gl:"",word:"Flash",tries:"1st try",gym:"",name:"",high:true,botw:false,orient:"portrait",speed:1,len:3,play:true,t:0,img:null,bg:"wall"};
 function labScene(x,W,H,t){
   if(LAB.img){const im=LAB.img,z=1.06+.04*Math.sin(t*.4),sc=Math.max(W/im.width,H/im.height)*z;x.drawImage(im,(W-im.width*sc)/2+Math.sin(t*.3)*W*.01,(H-im.height*sc)/2,im.width*sc,im.height*sc);return;}
   const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,"#5d6a74");g.addColorStop(.55,"#3a434c");g.addColorStop(1,"#1f252c");x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -7572,7 +7572,8 @@ async function openLab(){
   openSheet(`<h3>Design lab</h3><p class="sub">Every video intro, playing on a stand-in scene with sample data. Nothing here is saved to your log.</p>
     <div class="lab-top"><div class="lab-stage" id="lab-stage" data-o="${LAB.orient}"><canvas id="lab-cv"></canvas></div>
     <div class="lab-bar"><button type="button" class="btn" id="lab-play" aria-label="Play or pause">${LAB.play?"Pause":"Play"}</button><input id="lab-t" type="range" min="0" max="1000" value="0" aria-label="Scrub"><span id="lab-tl">0.0s</span></div></div>
-    <div class="plabel">Intro</div><div id="lab-st">${introPickHTML(LAB.st,false)}</div>
+    <div class="plabel">Intro</div><div id="lab-st" style="--c:var(--climb);--ct:#000">${introPickHTML(LAB.st,true)}</div>
+    <div class="plabel">End sticker</div><div id="lab-sk" style="--c:var(--climb);--ct:#000">${introPickHTML(LAB.sk,true,"skStyle","None")}</div><p class="hint">Plays when you top out and stays to the end, like the send sticker in your climb videos. With one on, the loop runs intro, a stand-in climb, then the sticker.</p>
     <div class="plabel">Grade</div><div class="grid2"><div><input id="lab-g" type="text" maxlength="8" value="${esc(LAB.grade)}" placeholder="V4"><p class="hint">Type any grade</p></div><div><select id="lab-gym">${gyms.map(p=>`<option value="${p.id}"${p.id===LAB.gym?" selected":""}>${esc(p.name)}</option>`).join("")||`<option>Good Climbs</option>`}</select><p class="hint">Gym (for colours and names)</p></div></div>
     <div class="tchips" id="lab-gc" style="margin-top:8px"></div>
     <div class="plabel">Result</div>${chips("lab-w",[["Flash","Flash"],["Sent","Sent"],["Project sent","Project sent"]],LAB.word)}
@@ -7590,17 +7591,22 @@ async function openLab(){
   try{await Promise.all(['100px "WkWide"','40px "WkSans"','italic 40px "WkSerif"','600 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
   const cv=$("lab-cv"),x=cv.getContext("2d");let last=performance.now(),raf=0;
   const size=()=>{const P=LAB.orient==="portrait";cv.width=P?720:1280;cv.height=P?1280:720;$("lab-stage").dataset.o=LAB.orient;};size();
-  const period=()=>+LAB.len+1.2;
+  /* with an end sticker on, the loop becomes intro, a stand-in climb, then the top-out sticker holding to the end */
+  const topAt=()=>+LAB.len+2.5,period=()=>LAB.sk&&LAB.sk!=="off"?topAt()+4.5:+LAB.len+1.2;
   const frame=now=>{if(!document.body.contains(cv)){cancelAnimationFrame(raf);return;}
     const dt=Math.min(.1,(now-last)/1000);last=now;if(LAB.play)LAB.t=(LAB.t+dt*LAB.speed)%period();
     const W=cv.width,H=cv.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);INTRO_LIT=null;labScene(x,W,H,LAB.t);
-    try{drawIntro(x,W,H,LAB.t,+LAB.len,{intro:LAB.st,col:TYPE_HEX.climb,iHigh:LAB.high,iBotw:LAB.botw,iTitle:LAB.name},labI(),null);}catch(e){console.warn(e);}
+    const LO={col:TYPE_HEX.climb,iHigh:LAB.high,iBotw:LAB.botw,iTitle:LAB.name};
+    try{if(LAB.st!=="off")drawIntro(x,W,H,LAB.t,+LAB.len,{...LO,intro:LAB.st},labI(),null);}catch(e){console.warn(e);}
+    if(LAB.sk&&LAB.sk!=="off"&&LAB.t>=topAt()){try{drawIntro(x,W,H,LAB.t-topAt(),period()-topAt()+2,{...LO,intro:LAB.sk},labI(),null);}catch(e){console.warn(e);}INTRO_LIT=null;}
+    if(LAB.sk&&LAB.sk!=="off"&&Math.abs(LAB.t-topAt())<.9){x.save();x.globalAlpha=1-Math.abs(LAB.t-topAt())/.9;x.fillStyle="#FFFFFF";x.font=`600 ${Math.round(W/34)}px Barlow,system-ui,sans-serif`;x.textAlign="center";x.fillText("TOP OUT",W/2,H*.06);x.restore();}
     $("lab-t").value=Math.round(LAB.t/period()*1000);$("lab-tl").textContent=LAB.t.toFixed(1)+"s";raf=requestAnimationFrame(frame);};
   raf=requestAnimationFrame(frame);
   const gcDraw=()=>{$("lab-gc").innerHTML=`<button type="button" class="tchip" data-gc="" aria-pressed="${!LAB.gc}">No colour</button>`+circ().map(c=>`<button type="button" class="cdot gmk" data-gc="${esc(c.color)}" data-gl="${esc(c.name)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" aria-pressed="${LAB.gc===c.color&&LAB.gl===c.name}">${gm(c.name,c.color)}</button>`).join("");
     $("lab-gc").querySelectorAll("[data-gc]").forEach(b=>b.onclick=()=>{LAB.gc=b.dataset.gc;LAB.gl=b.dataset.gl||"";haptic("light");gcDraw();});};gcDraw();
   const seg=(id,key,cb)=>$(id).querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{LAB[key]=b.dataset.v;$(id).querySelectorAll("[data-v]").forEach(z=>z.setAttribute("aria-pressed",z===b));haptic("light");if(cb)cb();});
-  $("lab-st").querySelectorAll("button").forEach(b=>b.onclick=()=>{LAB.st=b.dataset.v;LAB.t=0;introPickSync($("lab-st"),LAB.st);haptic("light");});seg("lab-w","word");seg("lab-tr","tries");seg("lab-o","orient",size);seg("lab-len","len",()=>{LAB.t=0;});seg("lab-sp","speed",()=>{LAB.speed=+LAB.speed;});
+  $("lab-st").querySelectorAll("button").forEach(b=>b.onclick=()=>{LAB.st=b.dataset.v;LAB.t=0;introPickSync($("lab-st"),LAB.st);haptic("light");});
+  $("lab-sk").querySelectorAll("button").forEach(b=>b.onclick=()=>{LAB.sk=b.dataset.v;introPickSync($("lab-sk"),LAB.sk);LAB.t=LAB.sk==="off"?0:Math.max(0,topAt()-.8);if(!LAB.play){LAB.play=true;$("lab-play").textContent="Pause";}haptic("light");});seg("lab-w","word");seg("lab-tr","tries");seg("lab-o","orient",size);seg("lab-len","len",()=>{LAB.t=0;});seg("lab-sp","speed",()=>{LAB.speed=+LAB.speed;});
   $("lab-g").oninput=e=>{LAB.grade=e.target.value.trim();if(LAB.gc){LAB.gc="";gcDraw();}};
   $("lab-n").oninput=e=>{LAB.name=e.target.value;};
   $("lab-gym").onchange=e=>{LAB.gym=e.target.value;LAB.gc="";gcDraw();};
