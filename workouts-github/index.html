@@ -7491,6 +7491,13 @@ function climbStart(tr){
   for(let i=0;i<n&&tr.T[i]<=lim;i++)b.push(hy(i));if(!b.length)return null;b.sort((p,q)=>p-q);const base=b[b.length>>1],th=.35*tr.torso/tr.h;
   for(let i=0;i<n;i++)if(hy(i)<base-th)return Math.max(0,tr.T[i]-.35);return null;
 }
+/* top-out: the first moment your hips reach (within a small margin) the highest point they get to on the climb.
+   Hips stay visible when your hands are hidden on the last hold, and they drop once you start down-climbing. */
+function topOutT(tr){const n=tr.n;if(n<6)return null;const hy=i=>(tr.Y[23][i]+tr.Y[24][i])/2,ys=[];
+  for(let i=0;i<n;i++){const w=[];for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){const v=hy(j);if(isFinite(v))w.push(v);}w.sort((p,q)=>p-q);ys.push(w.length?w[w.length>>1]:NaN);}
+  const st=climbStart(tr);let mn=Infinity;ys.forEach((v,i)=>{if(isFinite(v)&&(st==null||tr.T[i]>=st)&&v<mn)mn=v;});if(!isFinite(mn))return null;const tol=.15*tr.torso/tr.h;
+  for(let i=0;i<n;i++)if((st==null||tr.T[i]>=st)&&ys[i]<=mn+tol)return tr.T[i];return null;}
+const stickerT=(ex,dur)=>ex&&ex.topT!=null?ex.topT:ex&&ex.topAuto!=null?ex.topAuto:Math.max(0,dur-2.6);
 const introDur=(o,ex)=>o.introLen==="auto"?Math.max(2.2,Math.min(5.5,(ex&&ex.climbT!=null?ex.climbT:2.6)+.25)):+o.introLen||3;
 const easeOut=q=>q<=0?0:q>=1?1:1-Math.pow(1-q,3);
 const easeBack=q=>{q=Math.max(0,Math.min(1,q));const c=1.6;return 1+(c+1)*Math.pow(q-1,3)+c*Math.pow(q-1,2);};
@@ -8021,7 +8028,7 @@ function drawPoseFrame(x,v,tr,t,W,H,o,extra){
       x.save();x.globalAlpha=.94;drawGymBox(x,G,X,Y,true,u);x.restore();}
   }
   if(extra&&extra.sticker&&o.sticker!=="off"){
-    const sk=extra.sticker,dur=tr.dur||v.duration||0;let al=1;if(o.sticker==="top"){al=Math.max(0,Math.min(1,(t-(dur-2.6))/.45));}
+    const sk=extra.sticker,dur=tr.dur||v.duration||0;let al=1;if(o.sticker==="top"){al=Math.max(0,Math.min(1,(t-stickerT(extra,dur))/.45));}
     if(al>0){x.save();x.globalAlpha=al;
       if(sk.width===1080&&sk.height===1920&&portrait)x.drawImage(sk,0,0,W,H);
       else{const sw=Math.min(W*(portrait?.62:.36),sk.width*u*1.0),sh=sw*sk.height/sk.width;x.drawImage(sk,W*.06,portrait?H*.16:H*.06,sw,sh);}
@@ -8315,7 +8322,7 @@ function openTracker(link,back,init){
   // tracking runs as a background job (see mtStart); this sheet just watches it
   const startJob=()=>{mtStart({file:st.file,url:st.url,name:link?`${f.p.gl} · ${f.result}`:st.name,q:o.q,link});showJob(MT_JOB.cur);};
   const finish=(A)=>{const tr=buildTrack(A);if(!tr||tr.found<.15){pick();$("mt-err").textContent="Couldn't find a climber in that video. Try a clip where your whole body is in frame.";return;}
-    st.A=A;st.tr=tr;st.stats=poseStats(tr);st.cam=camPath(tr);st.climbT=climbStart(tr);if(link){st.label=`${f.p.gl} · ${f.result}`.toUpperCase();st.I=introInfo(f);}ready();};
+    st.A=A;st.tr=tr;st.stats=poseStats(tr);st.cam=camPath(tr);st.climbT=climbStart(tr);st.topAuto=topOutT(tr);try{const m=JSON.parse(localStorage.getItem("workouts-topt")||"{}");st.topT=st.recId&&m[st.recId]!=null?m[st.recId]:null;}catch(e){st.topT=null;}if(link){st.label=`${f.p.gl} · ${f.result}`.toUpperCase();st.I=introInfo(f);}ready();};
   const showJob=j=>{
     if(!j){pick();return;}
     if(j.state==="done"){MT_JOB.cur=null;mtNotify();st.file=j.file;st.url=j.url;st.recId=j.meta&&j.meta.id;finish(j.A);return;}
@@ -8363,7 +8370,7 @@ function openTracker(link,back,init){
         +`<div class="tchips" style="margin-top:10px">${f.high||f.top?`<button class="tchip" data-mi="iHigh" aria-pressed="${o.iHigh!==false}">${f.high?"New hardest send":"Hardest of the day"}</button>`:""}<button class="tchip" data-mi="iBotw" aria-pressed="${!!o.iBotw}">★ ${esc(botwName(f.gym))}</button></div>
         <label for="mt-ititle" style="margin-top:10px">Title on the card</label><input id="mt-ititle" type="text" maxlength="40" placeholder="${esc(f.name||"e.g. The Blue Crimp, Comp final, Birthday send")}" value="${esc(o.iTitle)}">
         <p class="hint">${f.high?"This is harder than anything you'd sent before at this grade scale, so it's tagged automatically. ":""}${esc(botwName(f.gym))} is saved with this problem.</p>`+`</div>`:`<p class="hint" style="margin-top:14px">To open the video with a title card of your send, start from the send instead: open it, tap Share, then Track a send video.</p>`}
-      ${link?seg("Send sticker","sticker",[["off","Off"],["top","At the top"],["all","Whole video"]]):""}
+      ${link?seg("Send sticker","sticker",[["off","Off"],["top","At the top"],["all","Whole video"]])+`<div class="mt-topo" id="mt-topo"${o.sticker==="top"?"":" hidden"}><p class="hint" id="mt-topl"></p><div class="row"><button type="button" class="btn" id="mt-topset">Top out here</button><button type="button" class="btn" id="mt-topgo">Jump to it</button><button type="button" class="btn" id="mt-topauto">Auto</button></div></div>`:""}
       ${hasGL?seg(`${esc(gp.name)} logo`,"glogo",[["off","Off"],["tile","Badge"],["color","Logo"],["white","White"]])+`<div id="mt-gc"${o.glogo==="off"?" hidden":""}>${seg("Logo corner","gcorner",[["tl","Top left"],["tr","Top right"],["bl","Bottom left"],["br","Bottom right"]])}</div>`:""}
       <div class="plabel">Problem holds</div><div class="tchips"><button class="tchip" id="mt-holds">${st.route?"Re-pick the holds":"Pick the holds"}</button>${st.route?`<button class="tchip" data-mt="holds" aria-pressed="${!!o.holds}">Light them up before the climb</button>`:""}</div>
       <p class="hint" style="margin-top:6px">${st.route?`${st.route.holds.length} holds picked. Before you start, the wall dims and the problem is outlined, with its start and top tagged.`:"Pick your problem's holds on a frame of this video. Before you start, the wall dims and the problem lights up."}</p>
@@ -8399,9 +8406,14 @@ function openTracker(link,back,init){
     pv.addEventListener("play",setPlay);pv.addEventListener("pause",setPlay);
     const tog=()=>{if(typeof st.revState==="number"){st.revState="done";pv.play().catch(()=>{});return;}if(pv.paused)pv.play().catch(()=>{});else pv.pause();};
     $("mt-play").onclick=tog;cv.onclick=tog;
+    const topLab=()=>{const l=$("mt-topl");if(!l)return;const d=tr.dur||(pv&&pv.duration)||0,t=stickerT(st,d);l.textContent=st.topT!=null?`Sticker appears at ${fmtClock(Math.round(t))}, the top-out you set. Scrub to a moment and tap Top out here to move it.`:st.topAuto!=null?`Sticker appears at ${fmtClock(Math.round(t))}, when you reached the top (detected from your hips). If that's off, scrub to the moment you top out and tap Top out here.`:"Couldn't spot the top-out, so the sticker shows for the last few seconds. Scrub to it and tap Top out here.";};topLab();
+    const saveTop=()=>{try{if(!st.recId)return;const m=JSON.parse(localStorage.getItem("workouts-topt")||"{}");if(st.topT==null)delete m[st.recId];else m[st.recId]=st.topT;localStorage.setItem("workouts-topt",JSON.stringify(m));}catch(e){}};
+    if($("mt-topset"))$("mt-topset").onclick=()=>{if(!pv)return;st.topT=Math.max(0,pv.currentTime);saveTop();topLab();haptic("success");toast("Top-out set");};
+    if($("mt-topauto"))$("mt-topauto").onclick=()=>{st.topT=null;saveTop();topLab();haptic("light");};
+    if($("mt-topgo"))$("mt-topgo").onclick=()=>{if(!pv)return;const d=tr.dur||pv.duration||0;if(typeof st.revState==="number")st.revState="done";pv.currentTime=Math.max(0,stickerT(st,d)-1.2);st._lt=0;pv.play().catch(()=>{});};
     $("mt-seek").oninput=e=>{if(typeof st.revState==="number"){st.revState="done";}if(pv.duration){pv.currentTime=e.target.value/1000*pv.duration;st._lt=0;}};
     document.querySelectorAll("[data-mk]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{o[el.dataset.mk]=b.dataset.v;el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));saveO();prep();haptic("light");
-      if(el.dataset.mk==="shape")setStage();if(el.dataset.mk==="glogo"&&$("mt-gc"))$("mt-gc").hidden=o.glogo==="off";if(el.dataset.mk==="speed"||el.dataset.mk==="intro")spdHint();if(el.dataset.mk==="intro"){introPickSync($("mt-ipick"),o.intro);$("mt-ilen").hidden=o.intro==="off";try{localStorage.setItem("workouts-motion-intro","1");}catch(e){}}
+      if(el.dataset.mk==="shape")setStage();if(el.dataset.mk==="sticker"&&$("mt-topo"))$("mt-topo").hidden=o.sticker!=="top";if(el.dataset.mk==="glogo"&&$("mt-gc"))$("mt-gc").hidden=o.glogo==="off";if(el.dataset.mk==="speed"||el.dataset.mk==="intro")spdHint();if(el.dataset.mk==="intro"){introPickSync($("mt-ipick"),o.intro);$("mt-ilen").hidden=o.intro==="off";try{localStorage.setItem("workouts-motion-intro","1");}catch(e){}}
       if(["intro","introLen","look","color","shape","cam","zoom"].includes(el.dataset.mk))replay();if(el.dataset.mk==="cam"){$("mt-follow").hidden=o.cam!=="follow";const pb=document.querySelector('[data-mt="push"]');if(pb)pb.hidden=o.cam!=="follow";}}));
     document.querySelectorAll("[data-mi]").forEach(b=>b.onclick=()=>{const k=b.dataset.mi;o[k]=k==="iHigh"?o.iHigh===false:!o[k];b.setAttribute("aria-pressed",k==="iHigh"?o.iHigh!==false:o[k]);haptic("light");
       if(k==="iBotw"&&link){f.p.botw=o.iBotw||undefined;if(!o.iBotw)delete f.p.botw;try{upsert(link.s);}catch(e){}}replay();});
