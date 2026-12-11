@@ -8430,7 +8430,12 @@ function openTracker(link,back,init){
     const cv=$("mt-cv"),x=cv.getContext("2d");
     const setStage=()=>{const a=outAspect(o,tr),[w,h]=outDims(o,tr,720),sg=$("mt-stage");sg.style.aspectRatio=String(a);sg.style.setProperty("--a",a.toFixed(4));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}};setStage();
     /* the preview stays pinned at the top while you scroll the options, shrinking to a smaller strip */
-    {const sh=$("mt-top").closest(".sheet,#sheet")||$("sheet"),top=$("mt-top");if(sh){top.style.setProperty("--mt-bg",getComputedStyle(sh).backgroundColor);let raf=0;const on=()=>{raf=0;const y=sh.scrollTop;if(y>160)top.classList.add("mt-mini");else if(y<40)top.classList.remove("mt-mini");};sh.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(on);},{passive:true});}}
+    {const sh=$("mt-top").closest(".sheet,#sheet")||$("sheet"),top=$("mt-top");if(sh){top.style.setProperty("--mt-bg",getComputedStyle(sh).backgroundColor);sh.style.overflowAnchor="none";let raf=0,lock=0;
+      /* shrink once you're well into the options, grow back only at the very top; a short lock after each switch stops
+         the layout change from bouncing the scroll back over the threshold (that loop was the stutter) */
+      const on=()=>{raf=0;if(performance.now()<lock)return;const y=sh.scrollTop,m=top.classList.contains("mt-mini");
+        if(!m&&y>240){const h0=top.offsetHeight;top.classList.add("mt-mini");const d=h0-top.offsetHeight;if(d>0)sh.scrollTop=Math.max(241,y-d);lock=performance.now()+350;}
+        else if(m&&y<8){top.classList.remove("mt-mini");lock=performance.now()+350;}};sh.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(on);},{passive:true});}}
     const replay=()=>{if(!pv)return;if(typeof st.revState==="number")st.revState="done";try{pv.currentTime=0;}catch(e){}st._lt=0;pv.play().catch(()=>{});const pb=$("mt-play");if(pb){pb.innerHTML=icon("pause");pb.setAttribute("aria-label","Pause");}const tp=$("mt-top");if(tp){tp.classList.remove("flash");void tp.offsetWidth;tp.classList.add("flash");}};
     pv=hiddenVideo(st.url,true);pv.loop=true;
     const prep=async()=>{if(hasGL&&o.glogo!=="off"&&!st.gymL)st.gymL=await gymAssets(gp);try{await Promise.all(['80px "WkSerif"','italic 80px "WkSerif"','40px "WkSans"','80px "WkAnton"','40px "WkWide"','700 40px "WkMono"','40px "WkCond"'].map(q=>document.fonts.load(q)));}catch(e){}
