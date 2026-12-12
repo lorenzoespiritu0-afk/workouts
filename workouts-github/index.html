@@ -5883,7 +5883,7 @@ async function drawEditorial(s,o){
     // the main stat as one giant number behind you
     if(n0){let sz=fitS(x,n0,PF.tall,1100,W-130,1,140,-.02);sz=Math.min(sz,H*.5/.74);const capH=sz*.74,base=Math.round(H*.6+capH*.42);
       B(()=>{shad(false);x.fillStyle=o.accOn!=="none"?acc:ink;txS(x,n0,W/2,base,PF.tall(sz),1,1,"center",-.02);
-        if(u0){const nw=txW(n0,sz);x.font=PF.wide(Math.max(36,Math.round(sz*.09)));x.textAlign="right";x.globalAlpha=.95;x.fillText(u0.toUpperCase(),Math.min(W-48,W/2+nw/2),base-capH-22);x.globalAlpha=1;}});}
+        if(u0){const nw=txW(n0,sz);x.font=PF.wide(Math.max(36,Math.round(sz*.09)));x.textAlign="right";x.globalAlpha=.95;x.save();x.font=PF.tall(sz);const asc=x.measureText(n0).actualBoundingBoxAscent||sz*.9;x.restore();x.fillText(u0.toUpperCase(),Math.min(W-48,W/2+nw/2),base-asc-24);x.globalAlpha=1;}});}
     if(o.title||head){F(()=>{shad();x.fillStyle=ink;const hs=fitS(x,head,PF.wide,64,W-2*P,1,26,.02);txS(x,head,W/2,topY+hs*.8,PF.wide(hs),1,1,"center",.02);
       if(meta){x.font=PF.mono(28);x.textAlign="center";x.globalAlpha=.88;x.fillText(meta,W/2,topY+hs*.8+56,W-2*P);x.globalAlpha=1;}});}
     if(rest.length)F(()=>{shad();const cw=(W-2*P)/rest.length;rest.forEach((z,i)=>{const cx=P+cw*i+cw/2;x.fillStyle=ink;x.textAlign="center";
