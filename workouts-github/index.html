@@ -5885,16 +5885,19 @@ async function drawEditorial(s,o){
     let gN=n0,gU=u0;if(L[0]&&L[0].k==="dist"&&/^[\d.,]+$/.test(n0)){gN=n0.replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"")+String(u0||dU()).toUpperCase().replace(/\s+/g,"");gU="";}
     if(L[0]&&L[0].k==="time"&&s.dur){gN=clockQ(s.dur);gU="";} // 19:22, minutes and seconds the same size
     const gk=o.gsz==="medium"?.62:o.gsz==="large"?.85:1;
+    // the other stats run big too, in the same tall face: 3:52/KM, 5KM, 19:22
+    const bigV=z=>{if(z.k==="time"&&s.dur)return clockQ(s.dur);const [a,b]=split(z.v);if(z.k==="dist"&&/^[\d.,]+$/.test(a))return a.replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"")+String(b||dU()).toUpperCase().replace(/\s+/g,"");return String(z.v).toUpperCase().replace(/\s*\/\s*/,"/");};
+    const rv=rest.map(bigV),rcw=(W-2*P)/Math.max(1,rest.length);let rs=rest.length?Math.min(...rv.map(v=>fitS(x,v,PF.tall,rest.length===1?200:rest.length===2?180:150,rcw-36,1,40,-.01))):0;
     const gy=Math.max(.3,Math.min(.85,(o.gy==null?60:+o.gy)/100));
-    if(gN){const n0=gN,u0=gU;let sz=fitS(x,n0,PF.tall,1100,W-130,1,140,-.02);sz=Math.min(sz,H*.5/.74)*gk;const capH=sz*.74,base=Math.round(Math.min(H*gy+capH*.42,rest.length?botY-120:H-60));
+    if(gN){const n0=gN,u0=gU;let sz=fitS(x,n0,PF.tall,1100,W-130,1,140,-.02);sz=Math.min(sz,H*.5/.74)*gk;const capH=sz*.74,base=Math.round(Math.min(H*gy+capH*.42,rest.length?botY-rs*.74-110:H-60));
       B(()=>{shad(false);x.fillStyle=o.accOn!=="none"?acc:ink;txS(x,n0,W/2,base,PF.tall(sz),1,1,"center",-.02);
         if(u0){const nw=txW(n0,sz);x.font=PF.wide(Math.max(36,Math.round(sz*.09)));x.textAlign="right";x.globalAlpha=.95;x.save();x.font=PF.tall(sz);const asc=x.measureText(n0).actualBoundingBoxAscent||sz*.9;x.restore();x.fillText(u0.toUpperCase(),Math.min(W-48,W/2+nw/2),base-asc-24);x.globalAlpha=1;}});}
     if(o.title||meta){F(()=>{shad();x.fillStyle=ink;const hs=o.title?fitS(x,head,PF.wide,64,W-2*P,1,26,.02):0;if(o.title)txS(x,head,W/2,topY+hs*.8,PF.wide(hs),1,1,"center",.02);
       if(meta){x.font=PF.mono(28);x.textAlign="center";x.globalAlpha=.88;x.fillText(meta,W/2,o.title?topY+hs*.8+56:topY+20,W-2*P);x.globalAlpha=1;}});}
-    if(rest.length)F(()=>{shad();const cw=(W-2*P)/rest.length;rest.forEach((z,i)=>{const cx=P+cw*i+cw/2;x.fillStyle=ink;x.textAlign="center";
-      const vs=fitS(x,String(z.v).toUpperCase(),PF.wide,62,cw-28,1,26,0);x.font=PF.wide(vs);x.fillText(String(z.v).toUpperCase(),cx,botY);
-      x.font=PF.mono(24);x.globalAlpha=.8;x.fillText(z.l.toUpperCase(),cx,botY+42);x.globalAlpha=1;
-      if(i){x.save();x.shadowColor="transparent";x.globalAlpha=.4;x.fillRect(P+cw*i-1,botY-56,2,108);x.restore();}});});
+    if(rest.length)F(()=>{shad();const cw=rcw;rest.forEach((z,i)=>{const cx=P+cw*i+cw/2;x.fillStyle=o.accOn==="values"?acc:ink;
+      txS(x,rv[i],cx,botY,PF.tall(rs),1,1,"center",-.01);x.fillStyle=ink;
+      x.font=PF.mono(26);x.textAlign="center";x.globalAlpha=.85;x.fillText(z.l.toUpperCase(),cx,botY+46);x.globalAlpha=1;
+      if(i){x.save();x.shadowColor="transparent";x.globalAlpha=.4;x.fillRect(P+cw*i-1,botY-rs*.74,2,rs*.74+56);x.restore();}});});
   }
   else if(o.style==="cover"){
     // magazine cover: a masthead your head sits in front of, coverlines and a barcode
