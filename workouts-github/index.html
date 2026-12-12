@@ -6903,7 +6903,9 @@ function yearPRs(y){y=String(y);const by=new Map(),C=getC();
 }
 const MON3=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 /* ---- year PRs over your photo: the list sits above you, the year runs behind you ---- */
-const SIG_MAPS={lime:["#05050A","#1A1466","#3B2BD0","#C6FF1A"],infrared:["#07040A","#3A0B5C","#E0185A","#FFB36B"],ice:["#04070D","#0B2A6B","#1F7BFF","#D8F6FF"],lilac:["#060508","#2C1A4D","#B56CFF","#F3E6FF"]};
+const SIG_MAPS={lime:["#05050A","#1A1466","#3B2BD0","#C6FF1A"],infrared:["#07040A","#3A0B5C","#E0185A","#FFB36B"],ice:["#04070D","#0B2A6B","#1F7BFF","#D8F6FF"],lilac:["#060508","#2C1A4D","#B56CFF","#F3E6FF"],
+  mono:["#050505","#2E2E2E","#9A9A9A","#F4F4F2"],ember:["#080303","#4A0A06","#E2401A","#FFE2B8"],mint:["#020807","#063B36","#14B79A","#D9FFF1"],rose:["#0A0306","#4C0B26","#F0457E","#FFE3EC"],gold:["#070503","#3D2A08","#C98A12","#FFF1C2"],toxic:["#050703","#123D10","#3FD12B","#F2FF9E"]};
+const SIG_NAMES=[["lime","Lime"],["ice","Ice"],["infrared","Infrared"],["lilac","Lilac"],["mono","B&W"],["ember","Ember"],["mint","Mint"],["rose","Rose"],["gold","Gold"],["toxic","Toxic"]];
 function sigLUT(stops){const c=stops.map(h=>{const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255];}),L=new Uint8ClampedArray(768);
   for(let i=0;i<256;i++){const t=i/255*(c.length-1),k=Math.min(c.length-2,Math.floor(t)),f=t-k;for(let j=0;j<3;j++)L[i*3+j]=c[k][j]+(c[k+1][j]-c[k][j])*f;}return L;}
 function sigMap(cv,stops){// noise before mapping so the grain is coloured too, crush the blacks, then the gradient map
@@ -6927,7 +6929,7 @@ async function drawPRPhoto(ent,o,W,H,yr,allN,label){
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
   const story=H===1920,M=story?72:64,top=story?250:76,bot=story?H-300:H-64,n=ent.length,sig=o.layout==="pmSignal";
   const BAR=(sz,w)=>`${w||600} ${Math.round(sz)}px "Barlow",system-ui,sans-serif`,INT=(sz,w)=>`${w||800} ${Math.round(sz)}px "Inter",system-ui,sans-serif`;
-  const map=SIG_MAPS[o.pmc==="#E8140F"?"infrared":o.pmc==="#2E95E8"?"ice":(o.pmc==="#A6A9F0"||o.pmc==="#F2AFC4")?"lilac":"lime"],lit=sig?map[3]:"#EDEDED";
+  const map=SIG_MAPS[o.smap]||SIG_MAPS[o.pmc==="#E8140F"?"infrared":o.pmc==="#2E95E8"?"ice":(o.pmc==="#A6A9F0"||o.pmc==="#F2AFC4")?"lilac":"lime"],lit=sig?map[3]:"#EDEDED";
   const kind=label.replace(/^\d{4}\s*/,"").replace(/\s*PRS?$/,"").trim()||"PERSONAL",dd=d=>`${d.slice(8)}.${d.slice(5,7)}`;
   const newest=ent.reduce((a,m)=>!a||m.date>a.date?m:a,null);
   const PL=await pmPhotoLayers(o,W,H);
@@ -6955,6 +6957,9 @@ async function drawPRPhoto(ent,o,W,H,yr,allN,label){
   ent.forEach((m,k)=>{const yy=y0+k*rh,v=String(m.value).toUpperCase(),vs=Math.min(64,rh*.6);x.fillStyle=lit;x.textAlign="right";x.font=SXF.anton(vs);x.fillText(v,W-M,yy+rh*.7);const vw=x.measureText(v).width;
     x.textAlign="left";capsT(x,ellip((x.font=BAR(22),x),String(m.title).toUpperCase(),W-2*M-vw-40),M,yy+rh*.7-vs*.42,BAR(22),22*.1,"left");
     x.font=BAR(18,400);x.globalAlpha=.7;x.fillText(dd(m.date),M,yy+rh*.7-vs*.42+24);x.globalAlpha=1;});
+  // one quiet line at the bottom: what this is and how many, on a soft dark fade so it reads over road markings
+  {const fg=x.createLinearGradient(0,bot-150,0,bot+40);fg.addColorStop(0,"rgba(0,0,0,0)");fg.addColorStop(1,"rgba(0,0,0,.55)");x.fillStyle=fg;x.fillRect(0,bot-150,W,H-bot+150);}
+  x.fillStyle=lit;capsT(x,`${kind} PRS`,M,bot,BAR(22),22*.12,"left");capsT(x,`${allN} RECORD${allN===1?"":"S"}`,W-M,bot,BAR(22),22*.12,"right");
   pmGrain(x,W,H,36);return c;
 }
 
@@ -8924,11 +8929,13 @@ function openYearPRShare(y,ty){
   const tc={};list.forEach(m=>tc[m.type]=(tc[m.type]||0)+1);const mt=Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0]||"run";
   const all=list.map((m,i)=>({...m,k:"y"+i,caption:`${fmtDate(m.date,{month:"short",day:"numeric"})} · All-time best`}));
   const o={style:"dark",radius:"28",size:"story",canvas:"none",color:"#FFFFFF",header:true,width:"card",hex:TYPE_HEX[mt],year:y,upimg:YPR_IMG,allN:all.length,picked:new Set(all.slice(0,8).map(m=>m.k)),headT:`${y} ${tn?tn+" ":""}PRs`,headS:`${all.length} ${tn?tn.toLowerCase()+" ":""}personal record${all.length===1?"":"s"} this year`};
-  o.layout="pmYear";o.ypos="edge";o.pmc="#E8140F";o.pmbg=YPR_IMG?"photo":"plain";const PLK="workouts-prlook-year-v1",PLL=["ypos","pmc","pmbg","layout","style","radius","width","canvas","size","color"];
+  o.layout="pmYear";o.ypos="edge";o.smap="ice";o.pmc="#E8140F";o.pmbg=YPR_IMG?"photo":"plain";const PLK="workouts-prlook-year-v1",PLL=["smap","ypos","pmc","pmbg","layout","style","radius","width","canvas","size","color"];
   try{const sv=JSON.parse(localStorage.getItem(PLK)||"{}");PLL.forEach(k=>{if(sv[k]!=null)o[k]=sv[k];});}catch(e){}
   const ent=()=>{try{localStorage.setItem(PLK,JSON.stringify(Object.fromEntries(PLL.map(k=>[k,o[k]]))));}catch(e){}return all.filter(m=>o.picked.has(m.k));};
   const redraw=imageSheet(`PRs in ${y}`,"Every all-time best you set this year, one per kind. Pick up to 8.",()=>drawPRCanvas(null,ent(),{...o,radius:+o.radius}),`prs-${y}.png`,[
     {label:"Over your photo",key:"layout",opts:[["pmAbove","Above you"],["pmSignal","Signal"]]},
+    {label:"Signal gradient",key:"smap",opts:SIG_NAMES.slice(0,5)},
+    {label:"",key:"smap",opts:SIG_NAMES.slice(5)},
     {label:"Year behind you",key:"ypos",opts:[["edge","Off the edge"],["center","Centered"]]},
     {label:"Year",key:"layout",opts:[["pmYear","Year poster"],["pmCal","Calendar"]]},
     {label:"Pub mat",key:"layout",opts:[["pmEndure","Endurance"],["pmPoster","Poster"],["pmZine","Zine"],["pmGraphic","Graphic"]]},
