@@ -6925,31 +6925,40 @@ async function pmPhotoLayers(o,W,H){
 }
 async function drawPRPhoto(ent,o,W,H,yr,allN,label){
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
-  const story=H===1920,M=story?72:60,top=story?250:72,bot=story?H-300:H-60,n=ent.length,sig=o.layout==="pmSignal";
-  const BAR=(sz,w)=>`${w||600} ${Math.round(sz)}px "Barlow",system-ui,sans-serif`;
-  const map=SIG_MAPS[o.pmc==="#E8140F"?"infrared":o.pmc==="#2E95E8"?"ice":(o.pmc==="#A6A9F0"||o.pmc==="#F2AFC4")?"lilac":"lime"],lit=sig?map[3]:"#F4F1EA",dim=sig?map[2]:"#F4F1EA";
+  const story=H===1920,M=story?72:64,top=story?250:76,bot=story?H-300:H-64,n=ent.length,sig=o.layout==="pmSignal";
+  const BAR=(sz,w)=>`${w||600} ${Math.round(sz)}px "Barlow",system-ui,sans-serif`,INT=(sz,w)=>`${w||800} ${Math.round(sz)}px "Inter",system-ui,sans-serif`;
+  const map=SIG_MAPS[o.pmc==="#E8140F"?"infrared":o.pmc==="#2E95E8"?"ice":(o.pmc==="#A6A9F0"||o.pmc==="#F2AFC4")?"lilac":"lime"],lit=sig?map[3]:"#EDEDED";
+  const kind=label.replace(/^\d{4}\s*/,"").replace(/\s*PRS?$/,"").trim()||"PERSONAL",dd=d=>`${d.slice(8)}.${d.slice(5,7)}`;
+  const newest=ent.reduce((a,m)=>!a||m.date>a.date?m:a,null);
   const PL=await pmPhotoLayers(o,W,H);
-  if(!PL){x.fillStyle="#141414";x.fillRect(0,0,W,H);x.fillStyle="#F4F1EA";x.font=BAR(30);x.textAlign="center";x.fillText("Choose a photo of you below",W/2,H/2);x.font=BAR(22,400);x.globalAlpha=.7;x.fillText("The list goes above you and the year runs behind you",W/2,H/2+40);x.globalAlpha=1;return c;}
-  if(sig)sigMap(PL.P,map);else pmGrade(PL.P);
+  if(!PL){x.fillStyle="#0B0B0B";x.fillRect(0,0,W,H);x.fillStyle="#EDEDED";x.font=BAR(30);x.textAlign="center";x.fillText("Choose a photo of you below",W/2,H/2);x.font=BAR(22,400);x.globalAlpha=.7;x.fillText("Your records go above you, the year runs behind you",W/2,H/2+40);x.globalAlpha=1;return c;}
+  if(sig)sigMap(PL.P,map);else{toBW(PL.P.getContext("2d"));pmGrade(PL.P);}
   const person=PL.finish();x.drawImage(PL.P,0,0);
-  // a dark fade under the list so it reads over sky or street
-  const listH=Math.min(PL.headY-top-30,n*112);const g=x.createLinearGradient(0,0,0,Math.max(top+listH+160,H*.45));g.addColorStop(0,"rgba(0,0,0,.62)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
-  const y0=top+50,avail=Math.max(n*64,Math.min(PL.headY-40,H*.62)-y0),rh=Math.min(118,avail/Math.max(1,n)),listEnd=y0+n*rh+24;
-  // behind you: the year (Above) or the one huge word (Signal), starting under the list so they never collide; your head cuts into it
-  if(sig){x.save();const hs=Math.round(W*.5);x.font=`800 ${hs}px "Inter",system-ui,sans-serif`;try{x.letterSpacing="-0.06em";}catch(e){}x.fillStyle=lit;x.textAlign="left";const cap=hs*.73;x.fillText(yr,M-14,Math.max(listEnd+cap,PL.headY+cap*.4));x.restore();
-    x.save();x.strokeStyle=dim;x.globalAlpha=.3;x.lineWidth=1.5;x.beginPath();x.moveTo(0,H*.18);x.lineTo(W,H*.06);x.moveTo(W*.1,H);x.lineTo(W,H*.55);x.stroke();x.restore();}
-  else{const gs=fit2(x,yr,SXF.anton,H*.34,W-40,120),cap=gs*.86;x.save();x.font=SXF.anton(gs);x.textAlign="center";x.lineWidth=3;x.strokeStyle="#F4F1EA";x.globalAlpha=.9;x.strokeText(yr,W/2,Math.max(listEnd+cap,PL.headY+cap*.55));x.restore();}
-  if(person)x.drawImage(person,0,0);
-  // the list, above you
-  x.fillStyle=lit;capsT(x,`/.${label}`,M,top,BAR(22),22*.12,"left");capsT(x,`${allN} RECORD${allN===1?"":"S"}`,W-M,top,BAR(22),22*.12,"right");
-  ent.forEach((m,k)=>{const yy=y0+k*rh,v=String(m.value).toUpperCase(),vs=Math.min(78,rh*.62);x.fillStyle=lit;x.textAlign="right";x.font=SXF.anton(vs);x.fillText(v,W-M,yy+rh*.72);const vw=x.measureText(v).width;
-    const t=String(m.title).toUpperCase();x.textAlign="left";const tw=capsT(x,ellip((x.font=BAR(22),x),t,W-2*M-vw-60),M,yy+rh*.72-vs*.42,BAR(22),22*.1,"left");
-    x.font=BAR(18,400);x.globalAlpha=.7;x.fillText(`${m.date.slice(8)}.${m.date.slice(5,7)}`,M,yy+rh*.72-vs*.42+26);x.globalAlpha=1;
-    if(!sig){x.save();x.setLineDash([0,12]);x.lineCap="round";x.lineWidth=4;x.strokeStyle=lit;x.globalAlpha=.6;x.beginPath();x.moveTo(M+tw+20,yy+rh*.72-vs*.5);x.lineTo(W-M-vw-20,yy+rh*.72-vs*.5);x.stroke();x.restore();}});
-  // footer
-  if(sig){const cols=[`NO. ${yr.slice(2)}`,yr,`${allN} RECORDS`,label.split(" ").slice(1).join(" ")||"PRS"],cw=(W-2*M)/4;x.fillStyle=lit;cols.forEach((t,i)=>capsT(x,t.toUpperCase(),M+i*cw,bot,BAR(20),20*.12,"left"));}
-  else{let X=M;x.font=SXF.wide(22);x.textAlign="left";[[yr,"#1C1C1C","#F4F1EA"],[label.split(" ").slice(1).join(" ")||"PRS","#E4EE8E","#0B0B0B"]].forEach(([t2,bg,fg])=>{const w=x.measureText(t2).width+44;x.fillStyle=bg;x.fillRect(X,bot-60,w,60);x.fillStyle=fg;x.fillText(t2,X+22,bot-20);X+=w;});}
-  pmGrain(x,W,H,sig?40:28);return c;
+  if(!sig){
+    // Endurance: B&W, the records as a quiet two-column cluster, the year huge and wide behind your head, one acid chip on the newest record
+    const g=x.createLinearGradient(0,0,0,H*.55);g.addColorStop(0,"rgba(11,11,11,.78)");g.addColorStop(1,"rgba(11,11,11,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle=lit;capsT(x,`/.${yr}`,M,top,BAR(22),22*.12,"left");capsT(x,`${kind} RECORDS`,W-M,top,BAR(22),22*.12,"right");
+    x.globalAlpha=.55;x.fillRect(M,top+22,W-2*M,1.5);x.globalAlpha=1;
+    const cw=(W-2*M-36)/2,rows=Math.ceil(n/2);let vs=64;for(const m of ent)vs=Math.min(vs,fit2(x,String(m.value).toUpperCase(),SXF.wide,64,cw-8,28));
+    const rh=vs+70,y0=top+60;
+    ent.forEach((m,k)=>{const cx=M+(k%2)*(cw+36),yy=y0+Math.floor(k/2)*rh+vs*.78,v=String(m.value).toUpperCase();x.font=SXF.wide(vs);x.textAlign="left";
+      if(m===newest){const w=x.measureText(v).width;x.fillStyle="#E4EE8E";x.fillRect(cx-10,yy-vs*.82,w+20,vs*.98);x.fillStyle="#0B0B0B";}else x.fillStyle=lit;
+      x.fillText(v,cx,yy);x.fillStyle=lit;capsT(x,ellip((x.font=BAR(20),x),`${m.title} · ${dd(m.date)}`.toUpperCase(),cw),cx,yy+40,BAR(20),20*.08,"left");});
+    const listEnd=y0+rows*rh;const yrW=yr;let gs=fit2(x,yrW,SXF.wide,600,W*1.06,120);const cap=gs*.72;
+    x.save();x.font=SXF.wide(gs);x.textAlign="left";x.fillStyle=lit;x.fillText(yrW,M-8,Math.max(listEnd+cap+16,PL.headY+cap*.42));x.restore();
+    if(person)x.drawImage(person,0,0);
+    pmGrain(x,W,H,32);return c;}
+  // Signal: gradient-mapped photo, one huge tight word up top running off the right edge, the records as small lit columns, a tiny footer
+  x.save();x.strokeStyle=map[2];x.globalAlpha=.3;x.lineWidth=1.5;x.beginPath();x.moveTo(-20,H*.62);x.lineTo(W+20,H*.3);x.moveTo(W*.35,H+20);x.lineTo(W+20,H*.7);x.stroke();x.restore();
+  const hs=Math.round(W*.46);x.save();x.font=INT(hs);try{x.letterSpacing="-0.06em";}catch(e){}x.fillStyle=lit;x.textAlign="left";const hb=top+hs*.74;x.fillText(yr,M-12,hb);x.restore();
+  if(person&&PL.headY<hb+40)x.drawImage(person,0,0);// your head cuts into the word if you stand tall enough
+  const cols=3,cw=(W-2*M)/cols,y0=hb+70,rh=88;
+  ent.forEach((m,k)=>{const cx=M+(k%cols)*cw,yy=y0+Math.floor(k/cols)*rh;x.fillStyle=lit;x.textAlign="left";x.font=INT(34,700);try{x.letterSpacing="-0.02em";}catch(e){}x.fillText(ellip(x,String(m.value),cw-16),cx,yy+34);try{x.letterSpacing="0px";}catch(e){}
+    x.globalAlpha=.75;capsT(x,ellip((x.font=BAR(20),x),`${m.title} · ${dd(m.date)}`.toUpperCase(),cw-16),cx,yy+62,BAR(20),20*.08,"left");x.globalAlpha=1;});
+  if(person&&!(PL.headY<hb+40))x.drawImage(person,0,0);
+  // redraw the records on top only where they'd sit on you, so they stay readable
+  const fc=[`NO. ${yr.slice(2)}`,`${allN} RECORDS`,kind,yr],fw=(W-2*M)/4;x.fillStyle=lit;fc.forEach((t,i)=>capsT(x,t.toUpperCase(),M+i*fw,bot,BAR(20),20*.12,"left"));
+  pmGrain(x,W,H,36);return c;
 }
 
 async function drawPRYear(ent,o){
