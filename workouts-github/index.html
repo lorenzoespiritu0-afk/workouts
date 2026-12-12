@@ -5369,6 +5369,7 @@ async function drawShare(s,o){
   let H,off;
   if(o.size==="story"){H=Math.max(1920,contentH+2*P);off=(H-contentH)/2;}
   else if(o.size==="square"){H=Math.max(1080,contentH+2*P);off=(H-contentH)/2;}
+  else if(o.size==="post"){H=Math.max(1350,contentH+2*P);off=(H-contentH)/2;}
   else{H=Math.ceil(contentH+2*P);off=P;}
   c.width=W;c.height=Math.ceil(H);
   if(o.bg==="photo"){const u=o.upimg||await photoURL(s.id);if(u){const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});if(img){const sc=Math.max(W/img.width,c.height/img.height),iw=img.width*sc,ih=img.height*sc;x.drawImage(img,(W-iw)/2,(c.height-ih)/2,iw,ih);x.fillStyle="rgba(0,0,0,.35)";x.fillRect(0,0,W,c.height);}}}
@@ -5659,6 +5660,7 @@ async function drawPoster(s,o){
   const tall=o.size==="story"||o.size==="poster";
   if(tall){const top=o.size==="story"?190:130,bot=o.size==="story"?210:130;H=Math.max(o.size==="story"?1920:1620,contentH+top+bot);off=top;const ex=H-contentH-top-bot;gaps=o.style==="week"?[0,ex*.42,ex*.58]:[0,ex*.18,ex*.82];}
   else if(o.size==="square"){H=Math.max(1080,contentH+2*P);off=(H-contentH)/2;}
+  else if(o.size==="post"){H=Math.max(1350,contentH+2*P);off=(H-contentH)/2;}
   else{H=Math.ceil(contentH+2*P);off=P;}
   const base=off;
   c.width=W;c.height=Math.ceil(H);
@@ -5772,7 +5774,7 @@ function pmRoute(x,s,X,Y,W,H,draw){const Pj=projector(s.track,W,H,10);x.beginPat
 function pmStats(s,o){const all=allStats(s),by=Object.fromEntries(all.map(z=>[z.k,z]));const pick=(o.stats||[]).map(k=>by[k]).filter(z=>z&&z.v!=null&&z.v!=="");return (pick.length?pick:all).slice(0,4);}
 async function drawPubmat(s,o){
   try{await Promise.all(['100px "WkWide"','100px "WkAnton"','600 40px "Barlow"','400 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
-  const W=1080,H=o.size==="square"?1080:o.size==="poster"?1620:1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
+  const W=1080,H=o.size==="square"?1080:o.size==="post"?1350:o.size==="poster"?1620:1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
   const acc=o.accent&&o.accent!=="grade"?o.accent:"#E8140F",img=await pmImg(s,o),clear=o.bg==="none",hero=heroOf(s,o),ttl=titleOf(s),place=(typeof placeName==="function"&&placeName(s))||"",ST=pmStats(s,o).filter(z=>!hero.v||String(z.v).indexOf(hero.v)!==0);
   const route=o.route!==false&&s.track&&s.track.length>1,lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
   const BAR=(sz,w)=>`${w||600} ${sz}px "Barlow",system-ui,sans-serif`;
@@ -5868,7 +5870,7 @@ async function drawSendPM(s,i,o){
 
 async function drawEditorial(s,o){
   try{await Promise.all([document.fonts.load('100px "WkWide"'),document.fonts.load('100px "WkAnton"'),document.fonts.load('40px "WkMono"'),document.fonts.load('600 40px "Barlow"'),document.fonts.load('700 40px "Barlow"')]);}catch(e){}
-  const W=1080,H=o.size==="square"?1080:o.size==="poster"?1620:1920,story=H===1920,ink=o.color,acc=o.accent||"#E8323C";
+  const W=1080,H=o.size==="square"?1080:o.size==="post"?1350:o.size==="poster"?1620:1920,story=H===1920,ink=o.color,acc=o.accent||"#E8323C";
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   await posterBg(x,s,o,W,H);x.textBaseline="alphabetic";
   const by=Object.fromEntries(allStats(s).map(z=>[z.k,z])),L=o.stats.map(k=>by[k]).filter(z=>z&&z.v!=null&&z.v!=="");
@@ -6019,6 +6021,12 @@ async function drawPoster3(s,o){
   }
   return p3Compose(s,o,trimCanvas(k));
 }
+/* Instagram post 4:5: a layout taller than 1350 is scaled to fit; the sides are filled with a soft, dark blur of the same image (transparent stays transparent) */
+function fitPost(c,o){if(o.size!=="post"||c.height<=1352)return c;const W=1080,H=1350,k=H/c.height,w=Math.round(c.width*k),n=document.createElement("canvas");n.width=W;n.height=H;const x=n.getContext("2d");
+  if(o.bg==="photo"){const sc=Math.max(W/c.width,H/c.height);x.save();try{x.filter="blur(36px) brightness(.62)";}catch(e){}x.drawImage(c,(W-c.width*sc)/2,(H-c.height*sc)/2,c.width*sc,c.height*sc);x.restore();}
+  else if(o.bg&&o.bg!=="none"){// plain backgrounds: continue the edge colours, top to bottom
+    const cx=c.getContext("2d"),px=(yy)=>{const d=cx.getImageData(2,Math.min(c.height-1,Math.max(0,yy)),1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`;};const g=x.createLinearGradient(0,0,0,H);[0,.5,1].forEach(f=>g.addColorStop(f,px(Math.round(f*(c.height-3)))));x.fillStyle=g;x.fillRect(0,0,W,H);}
+  x.drawImage(c,(W-w)/2,0,w,H);return n;}
 function trimCanvas(src){const d=src.getContext("2d").getImageData(0,0,src.width,src.height).data;let t=src.height,b=0,l=src.width,r=0;
   for(let yy=0;yy<src.height;yy+=2)for(let xx=0;xx<src.width;xx+=2){if(d[(yy*src.width+xx)*4+3]>6){if(yy<t)t=yy;if(yy>b)b=yy;if(xx<l)l=xx;if(xx>r)r=xx;}}
   if(b<=t)return src;const out=document.createElement("canvas");out.width=r-l+1;out.height=b-t+1;out.getContext("2d").drawImage(src,l,t,r-l+1,b-t+1,0,0,r-l+1,b-t+1);return out;}
@@ -6026,7 +6034,7 @@ function trimCanvas(src){const d=src.getContext("2d").getImageData(0,0,src.width
 async function finishPoster(s,o,art){
   const LB=logoBand(o),lbH=LB?LB.h+LB.gap+20:0;
   const W=1080,pad=o.bg==="glass"?110:80,sc=Math.min(1,(W-2*pad)/art.width),aw=art.width*sc,ah0=art.height*sc,ah=ah0+lbH;
-  const H=o.size==="story"?Math.max(1920,ah+2*pad):o.size==="poster"?Math.max(1620,ah+2*pad):o.size==="square"?Math.max(1080,ah+2*pad):Math.ceil(ah+2*pad);
+  const H=o.size==="story"?Math.max(1920,ah+2*pad):o.size==="poster"?Math.max(1620,ah+2*pad):o.size==="square"?Math.max(1080,ah+2*pad):o.size==="post"?Math.max(1350,ah+2*pad):Math.ceil(ah+2*pad);
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   if(o.bg==="glass"&&o.size==="fit"){x.fillStyle="rgba(0,0,0,.58)";x.beginPath();x.roundRect?x.roundRect(0,0,W,H,44):x.rect(0,0,W,H);x.fill();}
   else await posterBg(x,s,o,W,H);
@@ -6115,7 +6123,7 @@ async function openShareAnim(s,o0){
   const build=async()=>{if(busy)return;busy=true;$("an-hint").textContent="Preparing…";
     const oo={...o,route:A.route?false:o.route};const K=A.count?14:1,out=[];
     for(let k=0;k<K;k++){const p=K===1?1:.08+.92*Math.pow(k/(K-1),.8),sc=p===1?s:{...s,dist:s.dist?s.dist*p:s.dist,dur:s.dur?Math.round(s.dur*p):s.dur,elev:s.elev?s.elev*p:s.elev,cal:s.cal?s.cal*p:s.cal};
-      try{out.push(o.style==="classic"?await drawShare(sc,oo):await drawPoster(sc,oo));}catch(e){console.warn(e);if(!out.length)throw e;}}
+      try{out.push(fitPost(o.style==="classic"?await drawShare(sc,oo):await drawPoster(sc,oo),o));}catch(e){console.warn(e);if(!out.length)throw e;}}
     frames=out;busy=false;$("an-hint").textContent="Uses the style you picked on the share screen.";};
   const sizeCv=(scale)=>{const [W,H]=ANIM_FR[A.fr];cv.width=W*scale;cv.height=H*scale;$("an-stage").style.setProperty("--ar",`${W}/${H}`);};
   let P=null,PK="";
@@ -6200,7 +6208,7 @@ function openShare(s){
         <div id="o-dlw"${o.depth?"":" hidden"}><div class="plabel">Behind you</div>${segH("o-dlayer","dlayer",[["all","Everything"],["head","Just the headline"]])}<p class="hint" style="margin-top:6px">Just the headline keeps your stats readable on top. Ticked, Bib, Billboard and Trace always go fully behind.</p></div>
         </div><div class="plabel">Accent color</div><div class="swrow" id="o-accent">${accents.map(([h,n])=>`<button class="sw" style="--sw:${h}" data-v="${h}" aria-label="${n}" title="${n}" aria-pressed="${o.accent===h}"></button>`).join("")}</div>
       <div class="oc"><div class="plabel">Accent on</div>${segH("o-acc","accOn",[["none","Nothing"],["title","Title"],["hero","First stat"],["values","All stats"]])}</div>
-      <div class="plabel">Size</div>${segH("o-size","size",[["fit","Fit to content"],["story","Story 9:16"],["poster","Poster 2:3"],["square","Square"]])}
+      <div class="plabel">Size</div>${segH("o-size","size",[["fit","Fit"],["post","Post 4:5"],["story","Story 9:16"],["poster","Poster 2:3"],["square","Square"]])}
       <div class="plabel">Stats to show (tap to add or remove, in order)</div><div class="tchips" id="o-stats">${allStats(s).map(st=>`<button class="tchip" data-k="${st.k}" aria-pressed="${o.stats.includes(st.k)}">${st.l}</button>`).join("")}</div>
       <div class="plabel">Show</div><div class="tchips" id="o-tog">${toggles.map(([k,t])=>`<button class="tchip${k==="outline"?" conly":""}" data-t="${k}" aria-pressed="${o[k]}">${t}</button>`).join("")}</div>
       ${s.type==="climb"&&sendGroups(s).length?`<div id="o-sposw"><div class="plabel">Where the sends go</div><div class="spos" id="o-spos"><button type="button" class="spos-auto" data-v="auto" aria-pressed="${o.spos==="auto"}">In the layout</button><div class="spos-g" role="group" aria-label="Place the sends on the image">${SPOS.map(([v,t])=>`<button type="button" data-v="${v}" aria-label="${t}" title="${t}" aria-pressed="${o.spos===v}"><i></i></button>`).join("")}</div></div><p class="hint" id="o-sposh" style="margin-top:6px"></p></div>`:""}
@@ -6224,9 +6232,10 @@ function openShare(s){
     if(o.glogo&&o.glogo!=="none"&&o._gp&&!o._g)o._g=await gymAssets(o._gp);
     const placed=sendsPlaced(s,o),uni=!!(o.depth&&o.bg==="photo"&&o.style!=="classic"&&!(o.dlayer==="head"&&DEPTH_INNER.includes(o.style)));
     const oo={...o,...(placed?{sends:false}:{}),...(uni?{depth:false}:{})};
-    const c=o.style==="classic"?await drawShare(s,oo):await drawPoster(s,oo);
+    let c=o.style==="classic"?await drawShare(s,oo):await drawPoster(s,oo);
     if(placed)drawSendsAt(c,s,o);
     if(uni)await depthOver(c,s,o,o.style==="trace"?.4:1);
+    c=fitPost(c,o);
     if(oo.cutFail)o.cutFail=true;
     sposShow();if($("o-dlw"))$("o-dlw").hidden=!o.depth;
     const dk=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*0.299+((n>>8)&255)*0.587+(n&255)*0.114)<128;};
@@ -7074,13 +7083,13 @@ async function drawPRCanvas(s,ent,o){
   const LY=PR_LAYOUTS[o.layout];
   if(LY){try{await Promise.all(['100px "WkWide"','100px "WkAnton"','40px "WkMono"','60px "WkMarker"','600 40px "Barlow"','700 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
     const O={...o,ht:o.headT||(s?titleOf(s):""),hs:o.headS||(s?fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"}):"")},P=prPal(O),bh=LY.h(Math.max(1,ent.length),O),H=M*2+bh;
-    const tot=o.size==="story"?Math.max(1920,H):o.size==="square"?Math.max(1080,H):H;c.width=W;c.height=tot;
+    const tot=o.size==="story"?Math.max(1920,H):o.size==="square"?Math.max(1080,H):o.size==="post"?Math.max(1350,H):H;c.width=W;c.height=tot;
     if(o.canvas!=="none"){x.fillStyle=o.canvas==="dark"?"#14171F":"#F4F5F7";x.fillRect(0,0,W,tot);}
     const X=(W-bw)/2,Y=(tot-H)/2+M;x.textBaseline="alphabetic";
     if(!LY.own&&P.box){x.fillStyle=P.box;rrPath(x,X,Y,bw,bh,o.radius);x.fill();}
     if(ent.length)LY.draw.call(LY,x,X,Y,bw,ent,O,P);return c;}
   const head=o.header?110:0,bh=prBlockHeight(Math.max(1,ent.length)),H=M*2+head+bh;
-  const tot=o.size==="story"?Math.max(1920,H):o.size==="square"?Math.max(1080,H):H;
+  const tot=o.size==="story"?Math.max(1920,H):o.size==="square"?Math.max(1080,H):o.size==="post"?Math.max(1350,H):H;
   c.width=W;c.height=tot;
   if(o.canvas!=="none"){x.fillStyle=o.canvas==="dark"?"#14171F":"#F4F5F7";x.fillRect(0,0,W,tot);}
   let y=(tot-H)/2+M;
@@ -8880,7 +8889,7 @@ async function drawTrophyCanvas(A,e,o){
   const c=document.createElement("canvas"),x=c.getContext("2d");x.font=WSF.serif(44);
   const lines=wrapLines(x,A.desc+".",cw-2*pad,WSF.serif(44));
   const ch=pad+40+2*R+70+(o.title!==false?110:0)+lines.length*58+(o.date?70:0)+(o.xp?90:0)+pad-10;
-  const H=M*2+ch,tot=o.size==="story"?Math.max(1920,H):o.size==="square"?Math.max(1080,H):H;
+  const H=M*2+ch,tot=o.size==="story"?Math.max(1920,H):o.size==="square"?Math.max(1080,H):o.size==="post"?Math.max(1350,H):H;
   c.width=W;c.height=tot;if(o.canvas!=="none"){x.fillStyle=o.canvas==="dark"?"#14171F":"#F4F5F7";x.fillRect(0,0,W,tot);}
   const X=(W-cw)/2,Y=(tot-H)/2+M,light=o.style==="light",ink=o.style==="none"?o.color:light?"#14171F":"#FFFFFF";
   // card
@@ -8916,7 +8925,7 @@ function openTrophyShare(id){
     {label:"Corners",key:"radius",opts:[["48","Rounded"],["96","Extra round"],["0","Square"]]},
     {label:"Width",key:"width",opts:[["card","Card"],["full","Full width"]]},
     {label:"Behind the card",key:"canvas",opts:[["none","Transparent"],["dark","Dark"],["light","Light"]]},
-    {label:"Size",key:"size",opts:[["fit","Fit"],["story","Story 9:16"],["square","Square"]]},
+    {label:"Size",key:"size",opts:[["fit","Fit"],["post","Post 4:5"],["story","Story 9:16"],["square","Square"]]},
     {label:"Text color (no card only)",key:"color",opts:[["#FFFFFF","White"],["#121212","Black"]]}],
     [["date","Date earned"],["xp","Tier and XP"]],o,()=>openAccolade(id));
 }
@@ -8942,7 +8951,7 @@ function openYearPRShare(y,ty){
     {label:"Cards",key:"layout",opts:[["list","Classic"],["bill","Billboard"],["giant","Giant"],["grid","Grid"]]},
     {label:"Pub mat colour",key:"pmc",opts:[["#E8140F","Red"],["#CDF54A","Volt"],["#2E95E8","Blue"],["#A6A9F0","Periwinkle"],["#F2AFC4","Pink"]]},
     {label:"Pub mat background",key:"pmbg",opts:[["plain","Plain"],["photo","Photo"]]},
-    {label:"Size",key:"size",opts:[["story","Story 9:16"],["fit","4:5"],["tall","3:4"],["square","Square"]]}],
+    {label:"Size",key:"size",opts:[["story","Story 9:16"],["fit","Post 4:5"],["tall","3:4"],["square","Square"]]}],
     [["header","Year title"]],o,()=>closeSheet());
   $("is-extra").innerHTML=(tys.length>1?`<div class="plabel" style="margin-top:12px">Which PRs</div><div class="seg" id="yr-type"><button data-v="all" aria-pressed="${YPR_TYPE==="all"}">All</button>${tys.map(v=>`<button data-v="${v}" aria-pressed="${YPR_TYPE===v}">${esc(TN[v]||TYPES[v]||v)}</button>`).join("")}</div>`:"")+(yrs.length>1?`<div class="plabel" style="margin-top:12px">Year</div><div class="seg" id="yr-pick">${yrs.map(v=>`<button data-v="${v}" aria-pressed="${v===y}">${v}</button>`).join("")}</div>`:"")+
     `<div class="plabel" style="margin-top:12px">Records to include</div><div class="tchips" style="--c:#F5F5F7;--ct:#000">${all.map(m=>`<button class="tchip" data-pk="${m.k}" aria-pressed="${o.picked.has(m.k)}">🥇 ${esc(m.title)} · ${esc(fmtDate(m.date,{month:"short",day:"numeric"}))}</button>`).join("")}</div>
@@ -8970,7 +8979,7 @@ function openPRShare(s,pl){
   o.layout="list";o.pmc="#E8140F";o.pmbg="plain";o.upimg=null;const PLK="workouts-prlook-v1",PLL=["pmc","pmbg","layout","style","radius","width","canvas","size","color"];
   try{const sv=JSON.parse(localStorage.getItem(PLK)||"{}");PLL.forEach(k=>{if(sv[k]!=null)o[k]=sv[k];});}catch(e){}
   const ent=()=>{try{localStorage.setItem(PLK,JSON.stringify(Object.fromEntries(PLL.map(k=>[k,o[k]]))));}catch(e){}return all.filter(m=>o.picked.has(m.k));};
-  const redraw=imageSheet(pl?"PRs at "+pl.name:"Share PRs",pl?"Every record you set here, one per kind (your best one). Pick up to 8.":"Your medals from this workout, ranked like Strava's best-effort card. Pick which ones to include.",()=>drawPRCanvas(s,ent(),{...o,radius:+o.radius}),((pl?pl.name:titleOf(s))+" prs").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png",[
+  const redraw=imageSheet(pl?"PRs at "+pl.name:"Share PRs",pl?"Every record you set here, one per kind (your best one). Pick up to 8.":"Your medals from this workout, ranked like Strava's best-effort card. Pick which ones to include.",async()=>fitPost(await drawPRCanvas(s,ent(),{...o,radius:+o.radius}),{size:o.size,bg:o.canvas==="none"?"none":"dark"}),((pl?pl.name:titleOf(s))+" prs").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png",[
     {label:"Design",key:"layout",opts:[["list","Classic"],["bill","Billboard"],["tick","Ticked"],["bib","Bib"]]},
     {label:"",key:"layout",opts:[["giant","Giant"],["grid","Grid"],["scrap","Scrapbook"]]},
     {label:"Pub mat",key:"layout",opts:[["pmEndure","Endurance"],["pmPoster","Poster"],["pmZine","Zine"],["pmGraphic","Graphic"]]},
@@ -8980,7 +8989,7 @@ function openPRShare(s,pl){
     {label:"Corners",key:"radius",opts:[["28","Rounded"],["56","Extra round"],["0","Square"]]},
     {label:"Width",key:"width",opts:[["card","Card"],["full","Full width"]]},
     {label:"Behind the card",key:"canvas",opts:[["none","Transparent"],["dark","Dark"],["light","Light"]]},
-    {label:"Size",key:"size",opts:[["fit","Fit"],["story","Story 9:16"],["square","Square"]]},
+    {label:"Size",key:"size",opts:[["fit","Fit"],["post","Post 4:5"],["story","Story 9:16"],["square","Square"]]},
     {label:"Text color (no card only)",key:"color",opts:[["#FFFFFF","White"],["#121212","Black"],["#FC4C02","Strava orange"]]}],
     [["header",pl?"Place name":"Workout title"]],o,()=>s?openDetail(s):openPlace(pl));
   const scope=sp&&spPR.length&&r&&(r.medals.length||(r.ymedals||[]).length)?`<div class="plabel" style="margin-top:12px">PRs from</div><div class="seg" id="pr-scope"><button data-v="one" aria-pressed="${!pl}">This workout</button><button data-v="pl" aria-pressed="${!!pl}">All at ${esc(sp.name)}</button></div>`:"";
