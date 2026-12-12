@@ -6833,7 +6833,7 @@ function dashLine(x,X,Y,w,c){x.save();x.strokeStyle=c;x.lineWidth=3;x.setLineDas
 const PM_PR=["pmEndure","pmPoster","pmZine","pmGraphic"];
 async function drawPRPubmat(s,ent,o){
   try{await Promise.all(['100px "WkWide"','100px "WkAnton"','600 40px "Barlow"','400 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
-  const W=1080,H=o.size==="story"?1920:o.size==="square"?1080:1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
+  const W=1080,H=o.size==="story"?1920:o.size==="square"?1080:o.size==="tall"?1440:1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
   const BAR=(sz,w)=>`${w||600} ${Math.round(sz)}px "Barlow",system-ui,sans-serif`,M=64,n=ent.length;
   const lum=h=>{const v=parseInt(String(h).slice(1),16);return ((v>>16)*.299+((v>>8)&255)*.587+(v&255)*.114)/255;};
   const spot=o.pmc==="hex"?(o.hex||"#E8140F"):(o.pmc||"#E8140F"),head=(o.ht||"Personal records"),sub=o.hs||"";
@@ -6902,9 +6902,61 @@ function yearPRs(y){y=String(y);const by=new Map(),C=getC();
   return [...by.values()].sort((a,b)=>b.date.localeCompare(a.date));
 }
 const MON3=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+/* ---- year PRs over your photo: the list sits above you, the year runs behind you ---- */
+const SIG_MAPS={lime:["#05050A","#1A1466","#3B2BD0","#C6FF1A"],infrared:["#07040A","#3A0B5C","#E0185A","#FFB36B"],ice:["#04070D","#0B2A6B","#1F7BFF","#D8F6FF"],lilac:["#060508","#2C1A4D","#B56CFF","#F3E6FF"]};
+function sigLUT(stops){const c=stops.map(h=>{const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255];}),L=new Uint8ClampedArray(768);
+  for(let i=0;i<256;i++){const t=i/255*(c.length-1),k=Math.min(c.length-2,Math.floor(t)),f=t-k;for(let j=0;j<3;j++)L[i*3+j]=c[k][j]+(c[k+1][j]-c[k][j])*f;}return L;}
+function sigMap(cv,stops){// noise before mapping so the grain is coloured too, crush the blacks, then the gradient map
+  const x=cv.getContext("2d",{willReadFrequently:true}),d=x.getImageData(0,0,cv.width,cv.height),p=d.data,L=sigLUT(stops);let s=7;
+  for(let i=0;i<p.length;i+=4){s=(s*16807)%2147483647;const nz=((s/2147483647)-.5)*70;let v=p[i]*.299+p[i+1]*.587+p[i+2]*.114+nz;v=(v-38)*1.45;v=v<0?0:v>255?255:v|0;p[i]=L[v*3];p[i+1]=L[v*3+1];p[i+2]=L[v*3+2];}
+  x.putImageData(d,0,0);}
+function pmGrade(cv){// lifted blacks, a little less saturation: shot-on-film
+  const x=cv.getContext("2d",{willReadFrequently:true}),d=x.getImageData(0,0,cv.width,cv.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const l=p[i]*.299+p[i+1]*.587+p[i+2]*.114;for(let j=0;j<3;j++){let v=p[i+j]*.82+l*.18;v=14+v*.92;p[i+j]=v;}}x.putImageData(d,0,0);}
+async function pmPhotoLayers(o,W,H){
+  const u=o.upimg;if(!u)return null;let img;try{img=await loadImg(u);}catch(e){return null;}
+  const sc=Math.max(W/img.width,H/img.height),iw=img.width*sc,ih=img.height*sc,ox=(W-iw)/2,oy=(H-ih)*.85;
+  const P=document.createElement("canvas");P.width=W;P.height=H;P.getContext("2d").drawImage(img,ox,oy,iw,ih);
+  let F=null,headY=H*.45;
+  try{const cut=await hmCutout(img,o.onCutProg);if(cut){const M=document.createElement("canvas");M.width=W;M.height=H;const mx=M.getContext("2d",{willReadFrequently:true});mx.drawImage(cut,ox,oy,iw,ih);
+    const a=mx.getImageData(0,0,W,H).data;outer:for(let y=0;y<H;y+=4){let n=0;for(let x=Math.floor(W*.1);x<W*.9;x+=3)if(a[(y*W+x)*4+3]>140&&++n>6){headY=y;break outer;}}
+    F=M;}}catch(e){console.warn("cutout",e);o.cutFail=true;}
+  return {P,F,headY,finish(){if(!F)return null;const L=document.createElement("canvas");L.width=W;L.height=H;const lx=L.getContext("2d");lx.drawImage(P,0,0);lx.globalCompositeOperation="destination-in";lx.drawImage(F,0,0);return L;}};
+}
+async function drawPRPhoto(ent,o,W,H,yr,allN,label){
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
+  const story=H===1920,M=story?72:60,top=story?250:72,bot=story?H-300:H-60,n=ent.length,sig=o.layout==="pmSignal";
+  const BAR=(sz,w)=>`${w||600} ${Math.round(sz)}px "Barlow",system-ui,sans-serif`;
+  const map=SIG_MAPS[o.pmc==="#E8140F"?"infrared":o.pmc==="#2E95E8"?"ice":(o.pmc==="#A6A9F0"||o.pmc==="#F2AFC4")?"lilac":"lime"],lit=sig?map[3]:"#F4F1EA",dim=sig?map[2]:"#F4F1EA";
+  const PL=await pmPhotoLayers(o,W,H);
+  if(!PL){x.fillStyle="#141414";x.fillRect(0,0,W,H);x.fillStyle="#F4F1EA";x.font=BAR(30);x.textAlign="center";x.fillText("Choose a photo of you below",W/2,H/2);x.font=BAR(22,400);x.globalAlpha=.7;x.fillText("The list goes above you and the year runs behind you",W/2,H/2+40);x.globalAlpha=1;return c;}
+  if(sig)sigMap(PL.P,map);else pmGrade(PL.P);
+  const person=PL.finish();x.drawImage(PL.P,0,0);
+  // a dark fade under the list so it reads over sky or street
+  const listH=Math.min(PL.headY-top-30,n*112);const g=x.createLinearGradient(0,0,0,Math.max(top+listH+160,H*.45));g.addColorStop(0,"rgba(0,0,0,.62)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const y0=top+50,avail=Math.max(n*64,Math.min(PL.headY-40,H*.62)-y0),rh=Math.min(118,avail/Math.max(1,n)),listEnd=y0+n*rh+24;
+  // behind you: the year (Above) or the one huge word (Signal), starting under the list so they never collide; your head cuts into it
+  if(sig){x.save();const hs=Math.round(W*.5);x.font=`800 ${hs}px "Inter",system-ui,sans-serif`;try{x.letterSpacing="-0.06em";}catch(e){}x.fillStyle=lit;x.textAlign="left";const cap=hs*.73;x.fillText(yr,M-14,Math.max(listEnd+cap,PL.headY+cap*.4));x.restore();
+    x.save();x.strokeStyle=dim;x.globalAlpha=.3;x.lineWidth=1.5;x.beginPath();x.moveTo(0,H*.18);x.lineTo(W,H*.06);x.moveTo(W*.1,H);x.lineTo(W,H*.55);x.stroke();x.restore();}
+  else{const gs=fit2(x,yr,SXF.anton,H*.34,W-40,120),cap=gs*.86;x.save();x.font=SXF.anton(gs);x.textAlign="center";x.lineWidth=3;x.strokeStyle="#F4F1EA";x.globalAlpha=.9;x.strokeText(yr,W/2,Math.max(listEnd+cap,PL.headY+cap*.55));x.restore();}
+  if(person)x.drawImage(person,0,0);
+  // the list, above you
+  x.fillStyle=lit;capsT(x,`/.${label}`,M,top,BAR(22),22*.12,"left");capsT(x,`${allN} RECORD${allN===1?"":"S"}`,W-M,top,BAR(22),22*.12,"right");
+  ent.forEach((m,k)=>{const yy=y0+k*rh,v=String(m.value).toUpperCase(),vs=Math.min(78,rh*.62);x.fillStyle=lit;x.textAlign="right";x.font=SXF.anton(vs);x.fillText(v,W-M,yy+rh*.72);const vw=x.measureText(v).width;
+    const t=String(m.title).toUpperCase();x.textAlign="left";const tw=capsT(x,ellip((x.font=BAR(22),x),t,W-2*M-vw-60),M,yy+rh*.72-vs*.42,BAR(22),22*.1,"left");
+    x.font=BAR(18,400);x.globalAlpha=.7;x.fillText(`${m.date.slice(8)}.${m.date.slice(5,7)}`,M,yy+rh*.72-vs*.42+26);x.globalAlpha=1;
+    if(!sig){x.save();x.setLineDash([0,12]);x.lineCap="round";x.lineWidth=4;x.strokeStyle=lit;x.globalAlpha=.6;x.beginPath();x.moveTo(M+tw+20,yy+rh*.72-vs*.5);x.lineTo(W-M-vw-20,yy+rh*.72-vs*.5);x.stroke();x.restore();}});
+  // footer
+  if(sig){const cols=[`NO. ${yr.slice(2)}`,yr,`${allN} RECORDS`,label.split(" ").slice(1).join(" ")||"PRS"],cw=(W-2*M)/4;x.fillStyle=lit;cols.forEach((t,i)=>capsT(x,t.toUpperCase(),M+i*cw,bot,BAR(20),20*.12,"left"));}
+  else{let X=M;x.font=SXF.wide(22);x.textAlign="left";[[yr,"#1C1C1C","#F4F1EA"],[label.split(" ").slice(1).join(" ")||"PRS","#E4EE8E","#0B0B0B"]].forEach(([t2,bg,fg])=>{const w=x.measureText(t2).width+44;x.fillStyle=bg;x.fillRect(X,bot-60,w,60);x.fillStyle=fg;x.fillText(t2,X+22,bot-20);X+=w;});}
+  pmGrain(x,W,H,sig?40:28);return c;
+}
+
 async function drawPRYear(ent,o){
   try{await Promise.all(['100px "WkWide"','100px "WkAnton"','600 40px "Barlow"','400 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
-  const W=1080,H=o.size==="story"?1920:o.size==="square"?1080:1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
+  const W=1080,H=o.size==="story"?1920:o.size==="square"?1080:o.size==="tall"?1440:1350;
+  if(o.layout==="pmAbove"||o.layout==="pmSignal")return drawPRPhoto(ent,o,W,H,String(o.year||(ent[0]&&ent[0].date.slice(0,4))||new Date().getFullYear()),o.allN||ent.length,(o.headT||"PRS").toUpperCase());
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
   const BAR=(sz,w)=>`${w||600} ${Math.round(sz)}px "Barlow",system-ui,sans-serif`,M=64,n=ent.length,yr=String(o.year||(ent[0]&&ent[0].date.slice(0,4))||new Date().getFullYear());
   const lum=h=>{const v=parseInt(String(h).slice(1),16);return ((v>>16)*.299+((v>>8)&255)*.587+(v&255)*.114)/255;};
   const spot=o.pmc==="hex"?(o.hex||"#E8140F"):(o.pmc||"#E8140F"),byM=Array(12).fill(0);ent.forEach(m=>byM[+m.date.slice(5,7)-1]++);
@@ -7006,7 +7058,7 @@ async function drawPRCanvas(s,ent,o){
   try{await Promise.all([document.fonts.load('500 48px "Barlow"'),document.fonts.load('400 40px "Barlow"'),document.fonts.load('800 40px "Barlow Condensed"')]);}catch(e){}
   const W=1080,M=60,bw=o.width==="full"?W-2*M:860;
   const c=document.createElement("canvas"),x=c.getContext("2d");
-  if(o.layout==="pmYear"||o.layout==="pmCal")return drawPRYear(ent,o);
+  if(["pmYear","pmCal","pmAbove","pmSignal"].includes(o.layout))return drawPRYear(ent,o);
   if(PM_PR.includes(o.layout))return drawPRPubmat(s,ent,{...o,ht:o.headT||(s?titleOf(s):""),hs:o.headS||(s?fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"}):"")});
   const LY=PR_LAYOUTS[o.layout];
   if(LY){try{await Promise.all(['100px "WkWide"','100px "WkAnton"','40px "WkMono"','60px "WkMarker"','600 40px "Barlow"','700 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
@@ -8857,28 +8909,34 @@ function openTrophyShare(id){
     {label:"Text color (no card only)",key:"color",opts:[["#FFFFFF","White"],["#121212","Black"]]}],
     [["date","Date earned"],["xp","Tier and XP"]],o,()=>openAccolade(id));
 }
-function openYearPRShare(y){
-  y=String(y||new Date().getFullYear());const yrs=[...new Set(live().map(z=>z.date.slice(0,4)))].filter(v=>yearPRs(v).length).sort().reverse();
-  const list=yearPRs(y);if(!list.length){toast(`No PRs in ${y} yet`);return;}
+let YPR_TYPE="all",YPR_IMG=null;
+function openYearPRShare(y,ty){
+  y=String(y||new Date().getFullYear());if(ty)YPR_TYPE=ty;const yrs=[...new Set(live().map(z=>z.date.slice(0,4)))].filter(v=>yearPRs(v).length).sort().reverse();
+  const full=yearPRs(y);if(!full.length){toast(`No PRs in ${y} yet`);return;}
+  const tys=[...new Set(full.map(m=>m.type))];if(YPR_TYPE!=="all"&&!tys.includes(YPR_TYPE))YPR_TYPE="all";
+  const list=YPR_TYPE==="all"?full:full.filter(m=>m.type===YPR_TYPE),TN={run:"Running",ride:"Riding",climb:"Climbing",lift:"Lifting",swim:"Swimming",walk:"Walking",hike:"Hiking",row:"Rowing"},tn=YPR_TYPE==="all"?"":(TN[YPR_TYPE]||TYPES[YPR_TYPE]||"");
   const tc={};list.forEach(m=>tc[m.type]=(tc[m.type]||0)+1);const mt=Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0]||"run";
   const all=list.map((m,i)=>({...m,k:"y"+i,caption:`${fmtDate(m.date,{month:"short",day:"numeric"})} · All-time best`}));
-  const o={style:"dark",radius:"28",size:"story",canvas:"none",color:"#FFFFFF",header:true,width:"card",hex:TYPE_HEX[mt],year:y,allN:all.length,picked:new Set(all.slice(0,8).map(m=>m.k)),headT:`${y} PRs`,headS:`${all.length} personal record${all.length===1?"":"s"} this year`};
-  o.layout="pmYear";o.pmc="#E8140F";o.pmbg="plain";o.upimg=null;const PLK="workouts-prlook-year-v1",PLL=["pmc","pmbg","layout","style","radius","width","canvas","size","color"];
+  const o={style:"dark",radius:"28",size:"story",canvas:"none",color:"#FFFFFF",header:true,width:"card",hex:TYPE_HEX[mt],year:y,upimg:YPR_IMG,allN:all.length,picked:new Set(all.slice(0,8).map(m=>m.k)),headT:`${y} ${tn?tn+" ":""}PRs`,headS:`${all.length} ${tn?tn.toLowerCase()+" ":""}personal record${all.length===1?"":"s"} this year`};
+  o.layout="pmYear";o.pmc="#E8140F";o.pmbg=YPR_IMG?"photo":"plain";const PLK="workouts-prlook-year-v1",PLL=["pmc","pmbg","layout","style","radius","width","canvas","size","color"];
   try{const sv=JSON.parse(localStorage.getItem(PLK)||"{}");PLL.forEach(k=>{if(sv[k]!=null)o[k]=sv[k];});}catch(e){}
   const ent=()=>{try{localStorage.setItem(PLK,JSON.stringify(Object.fromEntries(PLL.map(k=>[k,o[k]]))));}catch(e){}return all.filter(m=>o.picked.has(m.k));};
   const redraw=imageSheet(`PRs in ${y}`,"Every all-time best you set this year, one per kind. Pick up to 8.",()=>drawPRCanvas(null,ent(),{...o,radius:+o.radius}),`prs-${y}.png`,[
+    {label:"Over your photo",key:"layout",opts:[["pmAbove","Above you"],["pmSignal","Signal"]]},
     {label:"Year",key:"layout",opts:[["pmYear","Year poster"],["pmCal","Calendar"]]},
     {label:"Pub mat",key:"layout",opts:[["pmEndure","Endurance"],["pmPoster","Poster"],["pmZine","Zine"],["pmGraphic","Graphic"]]},
     {label:"Cards",key:"layout",opts:[["list","Classic"],["bill","Billboard"],["giant","Giant"],["grid","Grid"]]},
     {label:"Pub mat colour",key:"pmc",opts:[["#E8140F","Red"],["#CDF54A","Volt"],["#2E95E8","Blue"],["#A6A9F0","Periwinkle"],["#F2AFC4","Pink"]]},
     {label:"Pub mat background",key:"pmbg",opts:[["plain","Plain"],["photo","Photo"]]},
-    {label:"Size",key:"size",opts:[["story","Story 9:16"],["fit","4:5"],["square","Square"]]}],
+    {label:"Size",key:"size",opts:[["story","Story 9:16"],["fit","4:5"],["tall","3:4"],["square","Square"]]}],
     [["header","Year title"]],o,()=>closeSheet());
-  $("is-extra").innerHTML=(yrs.length>1?`<div class="plabel" style="margin-top:12px">Year</div><div class="seg" id="yr-pick">${yrs.map(v=>`<button data-v="${v}" aria-pressed="${v===y}">${v}</button>`).join("")}</div>`:"")+
+  $("is-extra").innerHTML=(tys.length>1?`<div class="plabel" style="margin-top:12px">Which PRs</div><div class="seg" id="yr-type"><button data-v="all" aria-pressed="${YPR_TYPE==="all"}">All</button>${tys.map(v=>`<button data-v="${v}" aria-pressed="${YPR_TYPE===v}">${esc(TN[v]||TYPES[v]||v)}</button>`).join("")}</div>`:"")+(yrs.length>1?`<div class="plabel" style="margin-top:12px">Year</div><div class="seg" id="yr-pick">${yrs.map(v=>`<button data-v="${v}" aria-pressed="${v===y}">${v}</button>`).join("")}</div>`:"")+
     `<div class="plabel" style="margin-top:12px">Records to include</div><div class="tchips" style="--c:#F5F5F7;--ct:#000">${all.map(m=>`<button class="tchip" data-pk="${m.k}" aria-pressed="${o.picked.has(m.k)}">🥇 ${esc(m.title)} · ${esc(fmtDate(m.date,{month:"short",day:"numeric"}))}</button>`).join("")}</div>
     <button class="btn" id="pr-pick" style="width:100%;margin-top:12px">Choose a photo for Pub mat</button><input type="file" id="pr-file" accept="image/*" hidden>`;
   if($("yr-pick"))$("yr-pick").querySelectorAll("button").forEach(b=>b.onclick=()=>{haptic("light");openYearPRShare(b.dataset.v);});
-  $("pr-pick").onclick=()=>$("pr-file").click();$("pr-file").onchange=()=>{const fl=$("pr-file").files&&$("pr-file").files[0];if(!fl)return;if(o.upimg)URL.revokeObjectURL(o.upimg);o.upimg=URL.createObjectURL(fl);o.pmbg="photo";document.querySelectorAll('[data-sk="pmbg"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="photo"));if(!["pmEndure","pmPoster","pmZine","pmGraphic"].includes(o.layout)){o.layout="pmZine";document.querySelectorAll('[data-sk="layout"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="pmZine"));}redraw();};
+  if($("yr-type"))$("yr-type").querySelectorAll("button").forEach(b=>b.onclick=()=>{haptic("light");openYearPRShare(y,b.dataset.v);});
+  if(["pmAbove","pmSignal"].includes(o.layout)&&!o.upimg)$("pr-pick").classList.add("primary");
+  $("pr-pick").onclick=()=>$("pr-file").click();$("pr-file").onchange=()=>{const fl=$("pr-file").files&&$("pr-file").files[0];if(!fl)return;if(o.upimg)URL.revokeObjectURL(o.upimg);o.upimg=YPR_IMG=URL.createObjectURL(fl);o.pmbg="photo";document.querySelectorAll('[data-sk="pmbg"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="photo"));$("pr-pick").classList.remove("primary");if(!["pmEndure","pmPoster","pmZine","pmGraphic","pmAbove","pmSignal"].includes(o.layout)){o.layout="pmAbove";document.querySelectorAll('[data-sk="layout"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="pmZine"));}redraw();};
   document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;if(o.picked.has(k))o.picked.delete(k);else{if(o.picked.size>=8){toast("Up to 8 records");return;}o.picked.add(k);}b.setAttribute("aria-pressed",o.picked.has(k));redraw();});
 }
 
