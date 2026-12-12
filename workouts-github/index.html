@@ -6937,27 +6937,24 @@ async function drawPRPhoto(ent,o,W,H,yr,allN,label){
   if(!sig){
     // Endurance: B&W, the records as a quiet two-column cluster, the year huge and wide behind your head, one acid chip on the newest record
     const g=x.createLinearGradient(0,0,0,H*.55);g.addColorStop(0,"rgba(11,11,11,.78)");g.addColorStop(1,"rgba(11,11,11,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
-    x.fillStyle=lit;capsT(x,`/.${yr}`,M,top,BAR(22),22*.12,"left");capsT(x,`${kind} RECORDS`,W-M,top,BAR(22),22*.12,"right");
-    x.globalAlpha=.55;x.fillRect(M,top+22,W-2*M,1.5);x.globalAlpha=1;
     const cw=(W-2*M-36)/2,rows=Math.ceil(n/2);let vs=64;for(const m of ent)vs=Math.min(vs,fit2(x,String(m.value).toUpperCase(),SXF.wide,64,cw-8,28));
-    const rh=vs+70,y0=top+60;
+    const rh=vs+70,y0=top;
     ent.forEach((m,k)=>{const cx=M+(k%2)*(cw+36),yy=y0+Math.floor(k/2)*rh+vs*.78,v=String(m.value).toUpperCase();x.font=SXF.wide(vs);x.textAlign="left";
       if(m===newest){const w=x.measureText(v).width;x.fillStyle="#E4EE8E";x.fillRect(cx-10,yy-vs*.82,w+20,vs*.98);x.fillStyle="#0B0B0B";}else x.fillStyle=lit;
       x.fillText(v,cx,yy);x.fillStyle=lit;capsT(x,ellip((x.font=BAR(20),x),`${m.title} · ${dd(m.date)}`.toUpperCase(),cw),cx,yy+40,BAR(20),20*.08,"left");});
-    const listEnd=y0+rows*rh;const yrW=yr;let gs=fit2(x,yrW,SXF.wide,600,W*1.06,120);const cap=gs*.72;
-    x.save();x.font=SXF.wide(gs);x.textAlign="left";x.fillStyle=lit;x.fillText(yrW,M-8,Math.max(listEnd+cap+16,PL.headY+cap*.42));x.restore();
+    const listEnd=y0+rows*rh,ctr=o.ypos==="center";let gs=fit2(x,yr,SXF.wide,600,ctr?W-2*M:W*1.06,120);const cap=gs*.72;
+    x.save();x.font=SXF.wide(gs);x.textAlign=ctr?"center":"left";x.fillStyle=lit;x.fillText(yr,ctr?W/2:M-8,Math.min(H-40,Math.max(listEnd+cap+16,PL.headY+cap*.42)));x.restore();
     if(person)x.drawImage(person,0,0);
     pmGrain(x,W,H,32);return c;}
-  // Signal: gradient-mapped photo, one huge tight word up top running off the right edge, the records as small lit columns, a tiny footer
-  x.save();x.strokeStyle=map[2];x.globalAlpha=.3;x.lineWidth=1.5;x.beginPath();x.moveTo(-20,H*.62);x.lineTo(W+20,H*.3);x.moveTo(W*.35,H+20);x.lineTo(W+20,H*.7);x.stroke();x.restore();
-  const hs=Math.round(W*.46);x.save();x.font=INT(hs);try{x.letterSpacing="-0.06em";}catch(e){}x.fillStyle=lit;x.textAlign="left";const hb=top+hs*.74;x.fillText(yr,M-12,hb);x.restore();
-  if(person&&PL.headY<hb+40)x.drawImage(person,0,0);// your head cuts into the word if you stand tall enough
-  const cols=3,cw=(W-2*M)/cols,y0=hb+70,rh=88;
-  ent.forEach((m,k)=>{const cx=M+(k%cols)*cw,yy=y0+Math.floor(k/cols)*rh;x.fillStyle=lit;x.textAlign="left";x.font=INT(34,700);try{x.letterSpacing="-0.02em";}catch(e){}x.fillText(ellip(x,String(m.value),cw-16),cx,yy+34);try{x.letterSpacing="0px";}catch(e){}
-    x.globalAlpha=.75;capsT(x,ellip((x.font=BAR(20),x),`${m.title} · ${dd(m.date)}`.toUpperCase(),cw-16),cx,yy+62,BAR(20),20*.08,"left");x.globalAlpha=1;});
-  if(person&&!(PL.headY<hb+40))x.drawImage(person,0,0);
-  // redraw the records on top only where they'd sit on you, so they stay readable
-  const fc=[`NO. ${yr.slice(2)}`,`${allN} RECORDS`,kind,yr],fw=(W-2*M)/4;x.fillStyle=lit;fc.forEach((t,i)=>capsT(x,t.toUpperCase(),M+i*fw,bot,BAR(20),20*.12,"left"));
+  // Signal: gradient-mapped photo, your records in a list above you, the year huge behind you. No labels top or bottom: the year says it.
+  x.save();x.strokeStyle=map[2];x.globalAlpha=.3;x.lineWidth=1.5;x.beginPath();x.moveTo(-20,H*.62);x.lineTo(W+20,H*.3);x.stroke();x.restore();
+  const y0=top,avail=Math.max(n*64,Math.min(PL.headY-40,H*.6)-y0),rh=Math.min(112,avail/Math.max(1,n)),listEnd=y0+n*rh+24;
+  {const ctr=o.ypos==="center";const hs=ctr?Math.min(Math.round(W*.46),fitS(x,yr,s=>INT(s),900,W-2*M,1,120,-.06)):Math.round(W*.5),cap=hs*.73;
+    x.save();x.font=INT(hs);try{x.letterSpacing="-0.06em";}catch(e){}x.fillStyle=lit;x.textAlign=ctr?"center":"left";x.fillText(yr,ctr?W/2+hs*.03:M-14,Math.min(H-40,Math.max(listEnd+cap,PL.headY+cap*.42)));x.restore();}
+  if(person)x.drawImage(person,0,0);
+  ent.forEach((m,k)=>{const yy=y0+k*rh,v=String(m.value).toUpperCase(),vs=Math.min(64,rh*.6);x.fillStyle=lit;x.textAlign="right";x.font=SXF.anton(vs);x.fillText(v,W-M,yy+rh*.7);const vw=x.measureText(v).width;
+    x.textAlign="left";capsT(x,ellip((x.font=BAR(22),x),String(m.title).toUpperCase(),W-2*M-vw-40),M,yy+rh*.7-vs*.42,BAR(22),22*.1,"left");
+    x.font=BAR(18,400);x.globalAlpha=.7;x.fillText(dd(m.date),M,yy+rh*.7-vs*.42+24);x.globalAlpha=1;});
   pmGrain(x,W,H,36);return c;
 }
 
@@ -8927,11 +8924,12 @@ function openYearPRShare(y,ty){
   const tc={};list.forEach(m=>tc[m.type]=(tc[m.type]||0)+1);const mt=Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0]||"run";
   const all=list.map((m,i)=>({...m,k:"y"+i,caption:`${fmtDate(m.date,{month:"short",day:"numeric"})} · All-time best`}));
   const o={style:"dark",radius:"28",size:"story",canvas:"none",color:"#FFFFFF",header:true,width:"card",hex:TYPE_HEX[mt],year:y,upimg:YPR_IMG,allN:all.length,picked:new Set(all.slice(0,8).map(m=>m.k)),headT:`${y} ${tn?tn+" ":""}PRs`,headS:`${all.length} ${tn?tn.toLowerCase()+" ":""}personal record${all.length===1?"":"s"} this year`};
-  o.layout="pmYear";o.pmc="#E8140F";o.pmbg=YPR_IMG?"photo":"plain";const PLK="workouts-prlook-year-v1",PLL=["pmc","pmbg","layout","style","radius","width","canvas","size","color"];
+  o.layout="pmYear";o.ypos="edge";o.pmc="#E8140F";o.pmbg=YPR_IMG?"photo":"plain";const PLK="workouts-prlook-year-v1",PLL=["ypos","pmc","pmbg","layout","style","radius","width","canvas","size","color"];
   try{const sv=JSON.parse(localStorage.getItem(PLK)||"{}");PLL.forEach(k=>{if(sv[k]!=null)o[k]=sv[k];});}catch(e){}
   const ent=()=>{try{localStorage.setItem(PLK,JSON.stringify(Object.fromEntries(PLL.map(k=>[k,o[k]]))));}catch(e){}return all.filter(m=>o.picked.has(m.k));};
   const redraw=imageSheet(`PRs in ${y}`,"Every all-time best you set this year, one per kind. Pick up to 8.",()=>drawPRCanvas(null,ent(),{...o,radius:+o.radius}),`prs-${y}.png`,[
     {label:"Over your photo",key:"layout",opts:[["pmAbove","Above you"],["pmSignal","Signal"]]},
+    {label:"Year behind you",key:"ypos",opts:[["edge","Off the edge"],["center","Centered"]]},
     {label:"Year",key:"layout",opts:[["pmYear","Year poster"],["pmCal","Calendar"]]},
     {label:"Pub mat",key:"layout",opts:[["pmEndure","Endurance"],["pmPoster","Poster"],["pmZine","Zine"],["pmGraphic","Graphic"]]},
     {label:"Cards",key:"layout",opts:[["list","Classic"],["bill","Billboard"],["giant","Giant"],["grid","Grid"]]},
