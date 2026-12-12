@@ -2187,7 +2187,7 @@ function cats(s){
   }
   if(s.type==="climb"&&s.probs&&s.probs.length){
     const h=hardest(s),gs=s.gs||"v";
-    if(h)out.push({key:"chard-"+sysKey(s),kind:"hardest",noun:"send ("+sysName(s)+")",value:h.g,dir:1,fmt:()=>h.gl});
+    if(h)out.push({key:"chard-"+sysKey(s),kind:"hardest",noun:"send ("+sysName(s)+")",value:h.g,dir:1,fmt:()=>h.gl||(gradeList(gs,s.placeId)[h.g]||{}).label||"?"});
     const n=sends(s).length;if(n)out.push({key:"csends",kind:"most",noun:"sends in a session",value:n,dir:1,fmt:v=>v+" sends"});
     const f=flashes(s).length;if(f)out.push({key:"cflash",kind:"most",noun:"flashes in a session",value:f,dir:1,fmt:v=>v+(v===1?" flash":" flashes")});
     const pts=climbPoints(s);if(pts)out.push({key:"cpts-"+sysKey(s),kind:"highest",noun:"session points ("+sysName(s)+")",value:pts,dir:1,fmt:v=>v+" pts"});
@@ -6818,6 +6818,73 @@ function rrPath(x,X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r)
 function wrap2(x,t,mw){const ws=t.split(" ");let a="",i=0;while(i<ws.length&&x.measureText((a?a+" ":"")+ws[i]).width<=mw){a=(a?a+" ":"")+ws[i];i++;}if(!a){return [ellip(x,t,mw)];}const b=ws.slice(i).join(" ");return b?[a,ellip(x,b,mw)]:[a];}
 function spaced(x,px){try{x.letterSpacing=px+"px";}catch(e){}}
 function dashLine(x,X,Y,w,c){x.save();x.strokeStyle=c;x.lineWidth=3;x.setLineDash([12,10]);x.beginPath();x.moveTo(X,Y);x.lineTo(X+w,Y);x.stroke();x.restore();}
+
+/* ---------- PR cards, pub mat set: Endurance, Poster, Zine, Graphic ---------- */
+const PM_PR=["pmEndure","pmPoster","pmZine","pmGraphic"];
+async function drawPRPubmat(s,ent,o){
+  try{await Promise.all(['100px "WkWide"','100px "WkAnton"','600 40px "Barlow"','400 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
+  const W=1080,H=o.size==="story"?1920:o.size==="square"?1080:1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
+  const BAR=(sz,w)=>`${w||600} ${Math.round(sz)}px "Barlow",system-ui,sans-serif`,M=64,n=ent.length;
+  const lum=h=>{const v=parseInt(String(h).slice(1),16);return ((v>>16)*.299+((v>>8)&255)*.587+(v&255)*.114)/255;};
+  const spot=o.pmc==="hex"?(o.hex||"#E8140F"):(o.pmc||"#E8140F"),head=(o.ht||"Personal records"),sub=o.hs||"";
+  let img=null;if(o.pmbg==="photo"){const u=o.upimg||(s&&s.photo?await photoURL(s.id):null);if(u)img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});}
+  const cnt=n===1?"1 PR":`${n} PRS`,dd=k=>{const [y,m,d]=k.split("-");return `${d}.${m}.${y}`;},when=s?dd(s.date):(ent[0]&&ent[0].date?dd(ent.map(m=>m.date).sort().pop()):"");
+  if(o.layout==="pmEndure"){
+    if(img){pmCover(x,img,0,0,W,H);toBW(x);x.fillStyle="rgba(11,11,11,.6)";x.fillRect(0,0,W,H);}
+    else{x.fillStyle="#0B0B0B";x.fillRect(0,0,W,H);[[.25,.2,.9],[.8,.55,.7],[.35,.9,.6]].forEach(([a,b,r])=>{const g=x.createRadialGradient(W*a,H*b,10,W*a,H*b,W*r);g.addColorStop(0,"rgba(120,120,120,.2)");g.addColorStop(1,"rgba(120,120,120,0)");x.fillStyle=g;x.fillRect(0,0,W,H);});}
+    const ink="#EDEDED";x.fillStyle=ink;capsT(x,"/.PERSONAL RECORDS",M,M+20,BAR(22),22*.12,"left");if(when)capsT(x,when,W-M,M+20,BAR(22),22*.12,"right");
+    const ht=head.toUpperCase(),hs=fit2(x,ht,SXF.wide,96,W-2*M,40);x.font=SXF.wide(hs);x.textAlign="left";let y=M+60+hs*.8;x.fillText(ht,M-3,y);
+    if(sub){y+=46;capsT(x,sub.toUpperCase(),M,y,BAR(22),22*.1,"left");}
+    const bot=H-M-96,h0=ent[0];
+    // the best one, huge, with the rest listed under it; the block sits low, above the chips
+    const hv=h0.value.toUpperCase(),vs=fit2(x,hv,SXF.wide,n>4?180:230,W-2*M,80),top=Math.max(y+70,bot-(vs*.74+110+(n-1)*96)-20);x.font=SXF.wide(vs);x.fillStyle=ink;x.fillText(hv,M-6,top+vs*.74);
+    capsT(x,`${h0.title} · ${prShort(h0)}`.toUpperCase(),M,top+vs*.74+46,BAR(22),22*.1,"left");
+    const rest=ent.slice(1),ry=top+vs*.74+110,rh=rest.length?Math.min(96,(bot-ry)/rest.length):0;
+    rest.forEach((m,k)=>{const yy=ry+k*rh+rh*.6,v=m.value.toUpperCase();x.font=SXF.wide(Math.min(44,rh*.5));x.textAlign="right";x.fillStyle=ink;x.fillText(v,W-M,yy);const vw=x.measureText(v).width;
+      const tw=capsT(x,m.title.toUpperCase(),M,yy,BAR(22),22*.1,"left");x.globalAlpha=.5;x.fillRect(M+tw+24,yy-8,Math.max(0,W-2*M-tw-vw-48),1.5);x.globalAlpha=1;});
+    let X=M;x.font=SXF.wide(22);x.textAlign="left";[[when||"ALL TIME","#1C1C1C",ink],[cnt,"#E4EE8E","#0B0B0B"]].forEach(([t2,bg,fg])=>{const w=x.measureText(t2).width+44;x.fillStyle=bg;x.fillRect(X,H-M-60,w,60);x.fillStyle=fg;x.fillText(t2,X+22,H-M-20);X+=w;});
+    pmGrain(x,W,H,30);return c;}
+  if(o.layout==="pmPoster"){
+    const cream="#FBF3E6",ink="#111111",fh=Math.round(H*(n>5?.42:.5)),fi=lum(spot)>.6?ink:cream;
+    x.fillStyle=cream;x.fillRect(0,0,W,H);if(img){pmCover(x,img,0,fh,W,H-fh);x.fillStyle="rgba(251,243,230,.82)";x.fillRect(0,fh,W,H-fh);}
+    x.fillStyle=spot;x.fillRect(0,0,W,fh);
+    const big=n===1?ent[0].value.toUpperCase():String(n),gs=fit2(x,big,SXF.anton,fh*1.05,W-80,120);x.font=SXF.anton(gs);x.textAlign="left";x.fillStyle=fi;x.fillText(big,34,Math.min(fh+gs*.12,24+gs*.86));
+    x.font=SXF.anton(64);x.textAlign="right";x.fillText(n===1?ent[0].title.toUpperCase():"PERSONAL RECORDS",W-40,fh-40);
+    let y=fh+48;const ht=head.toUpperCase(),hs=fit2(x,ht,SXF.anton,110,W-96,50);x.font=SXF.anton(hs);x.textAlign="left";x.fillStyle=ink;y+=hs*.9;x.fillText(ht,48,y);
+    if(sub){y+=44;x.font=BAR(24,400);x.fillText(sub,48,y);}
+    y+=50;const cols=n>4?2:1,cw=(W-96-(cols-1)*40)/cols,rows=Math.ceil(n/cols),rh=Math.min(92,(H-130-y)/rows);
+    ent.forEach((m,k)=>{const cx=48+Math.floor(k/rows)*(cw+40),yy=y+(k%rows)*rh;x.fillStyle=ink;x.fillRect(cx,yy,cw,2);x.textAlign="left";x.font=BAR(24,600);x.fillText(ellip(x,m.title,cw*.55),cx,yy+38);
+      x.font=BAR(20,400);x.fillText(ellip(x,prShort(m),cw*.6),cx,yy+66);x.textAlign="right";x.font=SXF.anton(Math.min(56,rh*.6));x.fillText(m.value,cx+cw,yy+rh*.72);});
+    x.font=SXF.anton(64);x.textAlign="left";x.fillStyle=lum(spot)>.6?ink:spot;x.fillText("DONE.",48,H-50);
+    pmGrain(x,W,H,24);return c;}
+  if(o.layout==="pmZine"){
+    const half=Math.round(W*.42),paper="#E8E6E3",ink="#0A0A0A";x.fillStyle=paper;x.fillRect(0,0,W,H);
+    if(img)pmCover(x,img,0,0,half,H);else{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,spot);g.addColorStop(.5,spot);g.addColorStop(1,paper);x.fillStyle=g;x.fillRect(0,0,half,H);}
+    const words=head.toUpperCase().split(/\s+/).slice(0,3),R=W-half-60;const ts=Math.min(150,...words.map(w=>{x.font=SXF.anton(100);return 100*R/x.measureText(w).width;}));
+    x.font=SXF.anton(ts);x.textAlign="left";const top=70;words.forEach((w,i)=>{x.fillStyle=ink;x.fillText(w,half+30,top+ts*.88*(i+1));});
+    x.save();x.beginPath();x.rect(0,0,half,H);x.clip();x.lineWidth=2.5;x.strokeStyle=img?"#FFFFFF":paper;words.forEach((w,i)=>x.strokeText(w,half-230,top+ts*.88*(i+1)+ts*.6));x.restore();
+    let y=top+ts*.88*words.length+30;x.font=BAR(170,400);x.fillStyle=ink;const nn=String(n).padStart(2,"0");x.fillText(nn,half+22,y+140);const nw=x.measureText(nn).width;x.font=SXF.anton(40);x.fillText(n===1?"RECORD":"RECORDS",half+40+nw,y+140);
+    y+=190;const rh=Math.min(110,(H-140-y)/n);
+    ent.forEach((m,k)=>{const yy=y+k*rh;x.fillStyle=ink;x.textAlign="left";x.font=SXF.anton(Math.min(58,rh*.55));x.fillText(m.value.toUpperCase(),half+30,yy+rh*.55);
+      x.fillStyle=rkCol(m.rank);x.beginPath();x.arc(W-60,yy+rh*.38,10,0,7);x.fill();x.fillStyle=ink;
+      capsT(x,ellip((x.font=BAR(19),x),`${m.title} — ${prShort(m)}`.toUpperCase(),R*.86),half+30,yy+rh*.55+30,BAR(19),19*.06,"left");});
+    x.fillStyle=ink;capsT(x,`VOL. ${new Date().getFullYear()} — ${(sub||when).toUpperCase()}`.slice(0,48),half+30,H-56,BAR(19),19*.1,"left");
+    pmGrain(x,W,H,30);return c;}
+  // Graphic: spot field, giant word, the medals as a cluster of discs laid over it, black band with the list
+  const field=tint(spot,.62),ink="#111111",bandH=Math.min(H*.5,90+Math.ceil(n/2)*96);
+  if(img){pmCover(x,img,0,0,W,H);x.fillStyle="rgba(0,0,0,.3)";x.fillRect(0,0,W,H);}else{x.fillStyle=field;x.fillRect(0,0,W,H);}
+  const tc=img?"#FFFFFF":ink,by=H-bandH;
+  x.fillStyle=tc;x.font=BAR(26,800);x.textAlign="left";x.fillText(head.split(/\s+/).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(""),M,M+10);x.textAlign="right";x.fillText(`©${(when||"").slice(-4)||new Date().getFullYear()}`,W-M,M+10);
+  const word=n===1?"PR":"PRS",gs=fit2(x,word,SXF.anton,by-M-60,W*1.02,160);x.font=SXF.anton(gs);x.textAlign="left";x.fillText(word,-10,by-20);
+  const R=Math.min(150,W/(Math.min(n,4)*2.4));ent.slice(0,6).forEach((m,k)=>{const cx=W*.6+Math.cos(k*2.1)*R*1.25*(k?1:0),cy=by-gs*.5+Math.sin(k*2.1)*R*1.1*(k?1:0);x.fillStyle=rkCol(m.rank);x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+    x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.arc(cx+14,cy+14,R,0,7);x.stroke();});
+  x.save();x.lineWidth=3;x.strokeStyle=tc;x.font=SXF.anton(gs);x.strokeText(word,-10,by-20);x.restore();
+  x.fillStyle=ink;x.fillRect(0,by,W,bandH);const cw=(W-2*M-40)/2,rows=Math.ceil(n/2),rh=(bandH-60)/rows;
+  ent.forEach((m,k)=>{const cx=M+(k>=rows?cw+40:0),yy=by+40+(k%rows)*rh;x.textAlign="left";x.fillStyle=lum(spot)>.25?spot:"#E11B22";x.font=SXF.anton(Math.min(60,rh*.62));x.fillText(m.value,cx,yy+rh*.62);
+    const vw=x.measureText(m.value).width;x.fillStyle=field;x.font=BAR(22,600);x.fillText(ellip(x,m.title,cw-vw-24),cx+vw+20,yy+rh*.38);x.font=BAR(19,400);x.fillText(ellip(x,prShort(m),cw-vw-24),cx+vw+20,yy+rh*.38+28);});
+  if(!img)pmGrain(x,W,H,26);return c;
+}
+
 const PR_LAYOUTS={
   bill:{h:(n,o)=>128+(o.header?160:0)+n*272,draw(x,X,Y,w,ent,o,P){
     let y=Y+64;const L=X+64,mw=w-128;x.textAlign="left";
@@ -6884,6 +6951,7 @@ async function drawPRCanvas(s,ent,o){
   try{await Promise.all([document.fonts.load('500 48px "Barlow"'),document.fonts.load('400 40px "Barlow"'),document.fonts.load('800 40px "Barlow Condensed"')]);}catch(e){}
   const W=1080,M=60,bw=o.width==="full"?W-2*M:860;
   const c=document.createElement("canvas"),x=c.getContext("2d");
+  if(PM_PR.includes(o.layout))return drawPRPubmat(s,ent,{...o,ht:o.headT||(s?titleOf(s):""),hs:o.headS||(s?fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"}):"")});
   const LY=PR_LAYOUTS[o.layout];
   if(LY){try{await Promise.all(['100px "WkWide"','100px "WkAnton"','40px "WkMono"','60px "WkMarker"','600 40px "Barlow"','700 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
     const O={...o,ht:o.headT||(s?titleOf(s):""),hs:o.headS||(s?fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"}):"")},P=prPal(O),bh=LY.h(Math.max(1,ent.length),O),H=M*2+bh;
@@ -8745,12 +8813,15 @@ function openPRShare(s,pl){
       headT:pl.name,headS:`All my PRs here · ${ss.length} visit${ss.length===1?"":"s"}${yrs.length?` · ${yrs[0]===yrs[1]?yrs[0]:yrs[0]+"–"+yrs[1]}`:""}`};}
   else{all=[...r.medals.map((m,i)=>({...m,k:"a"+i})),...(r.ymedals||[]).map((m,i)=>({...m,k:"y"+i}))].sort((a,b)=>a.rank-b.rank||(a.year?1:0)-(b.year?1:0));
     o={style:"dark",radius:"28",size:"fit",canvas:"none",color:"#FFFFFF",header:false,width:"card",hex:TYPE_HEX[s.type],picked:new Set(all.slice(0,4).map(m=>m.k))};}
-  o.layout="list";const PLK="workouts-prlook-v1",PLL=["layout","style","radius","width","canvas","size","color"];
+  o.layout="list";o.pmc="#E8140F";o.pmbg="plain";o.upimg=null;const PLK="workouts-prlook-v1",PLL=["pmc","pmbg","layout","style","radius","width","canvas","size","color"];
   try{const sv=JSON.parse(localStorage.getItem(PLK)||"{}");PLL.forEach(k=>{if(sv[k]!=null)o[k]=sv[k];});}catch(e){}
   const ent=()=>{try{localStorage.setItem(PLK,JSON.stringify(Object.fromEntries(PLL.map(k=>[k,o[k]]))));}catch(e){}return all.filter(m=>o.picked.has(m.k));};
   const redraw=imageSheet(pl?"PRs at "+pl.name:"Share PRs",pl?"Every record you set here, one per kind (your best one). Pick up to 8.":"Your medals from this workout, ranked like Strava's best-effort card. Pick which ones to include.",()=>drawPRCanvas(s,ent(),{...o,radius:+o.radius}),((pl?pl.name:titleOf(s))+" prs").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png",[
     {label:"Design",key:"layout",opts:[["list","Classic"],["bill","Billboard"],["tick","Ticked"],["bib","Bib"]]},
     {label:"",key:"layout",opts:[["giant","Giant"],["grid","Grid"],["scrap","Scrapbook"]]},
+    {label:"Pub mat",key:"layout",opts:[["pmEndure","Endurance"],["pmPoster","Poster"],["pmZine","Zine"],["pmGraphic","Graphic"]]},
+    {label:"Pub mat colour",key:"pmc",opts:[["#E8140F","Red"],["#CDF54A","Volt"],["#2E95E8","Blue"],["#F2AFC4","Pink"],["hex","Activity"]]},
+    {label:"Pub mat background",key:"pmbg",opts:[["plain","Plain"],["photo","Photo"]]},
     {label:"Card",key:"style",opts:[["dark","Dark"],["glass","Glass"],["light","Light"],["color","Color"],["none","No card"]]},
     {label:"Corners",key:"radius",opts:[["28","Rounded"],["56","Extra round"],["0","Square"]]},
     {label:"Width",key:"width",opts:[["card","Card"],["full","Full width"]]},
@@ -8760,6 +8831,8 @@ function openPRShare(s,pl){
     [["header",pl?"Place name":"Workout title"]],o,()=>s?openDetail(s):openPlace(pl));
   const scope=sp&&spPR.length&&r&&(r.medals.length||(r.ymedals||[]).length)?`<div class="plabel" style="margin-top:12px">PRs from</div><div class="seg" id="pr-scope"><button data-v="one" aria-pressed="${!pl}">This workout</button><button data-v="pl" aria-pressed="${!!pl}">All at ${esc(sp.name)}</button></div>`:"";
   $("is-extra").innerHTML=scope+`<div class="plabel" style="margin-top:12px">Medals to include</div><div class="tchips" style="--c:#F5F5F7;--ct:#000">${all.map(m=>`<button class="tchip" data-pk="${m.k}" aria-pressed="${o.picked.has(m.k)}">${m.rank===1?"🥇":m.rank===2?"🥈":"🥉"} ${esc(m.title)}${m.year?" ("+m.year+")":""}${pl?" · "+esc(fmtDate(m.date,{month:"short",day:"numeric"})):""}</button>`).join("")}</div>`;
+  $("is-extra").insertAdjacentHTML("beforeend",`<button class="btn" id="pr-pick" style="width:100%;margin-top:12px">Choose a photo for Pub mat</button><input type="file" id="pr-file" accept="image/*" hidden>`);
+  $("pr-pick").onclick=()=>$("pr-file").click();$("pr-file").onchange=()=>{const fl=$("pr-file").files&&$("pr-file").files[0];if(!fl)return;if(o.upimg)URL.revokeObjectURL(o.upimg);o.upimg=URL.createObjectURL(fl);o.pmbg="photo";document.querySelectorAll('[data-sk="pmbg"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="photo"));if(!PM_PR.includes(o.layout)){o.layout="pmZine";document.querySelectorAll('[data-sk="layout"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="pmZine"));}redraw();};
   if($("pr-scope"))$("pr-scope").querySelectorAll("button").forEach(b=>b.onclick=()=>{haptic("light");openPRShare(s,b.dataset.v==="pl"?sp:null);});
   const cap=pl?8:6;
   document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;if(o.picked.has(k))o.picked.delete(k);else{if(o.picked.size>=cap){toast(`Up to ${cap} medals`);return;}o.picked.add(k);}b.setAttribute("aria-pressed",o.picked.has(k));redraw();});
