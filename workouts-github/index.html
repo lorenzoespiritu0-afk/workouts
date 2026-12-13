@@ -8326,6 +8326,7 @@ function drawEndStats(x,st,t,dur,W,H,col,u){
 /* ---------- speed up still stretches: while you hang working out a crux, the video fast-forwards; it plays at
    normal speed whenever your body is moving, and never during the intro, the start or the last few seconds ---------- */
 function speedMap(tr,cam,o,ex,dur){
+  if(tr&&tr.notrack)return null;
   if(!o.speed||o.speed==="off"||!cam||!dur)return null;
   const key=[o.speed,dur,ex&&ex.climbT,o.intro,o.introLen].join("|");if(ex&&ex._spdK===key)return ex._spd;
   const fps=cam.fps,N=Math.max(2,Math.ceil(dur*fps)+1),tor=tr.torso,w=Math.round(fps*1.5),still=new Uint8Array(N);
@@ -8364,7 +8365,12 @@ function drawSpeedBadge(x,r,W,H,u){
 }
 /* hold reveal: before the video starts, the first frame holds still for a few seconds with the problem lit up */
 const revealDur=()=>0;// the freeze was taken out (it made playback stutter); kept as a switch-off so the code paths stay simple
+/* a stand-in track for editing a video without tracking: no body anywhere, so skeleton, tracers, box and follow-cam stay off */
+function plainTrack(w,h,dur){const n=Math.max(2,Math.ceil(dur*10)+1),T=new Float64Array(n);for(let i=0;i<n;i++)T[i]=Math.min(dur,i/10);
+  const X=[],Y=[],V=[];for(let k=0;k<33;k++){X.push(new Float32Array(n).fill(NaN));Y.push(new Float32Array(n).fill(NaN));V.push(new Float32Array(n));}
+  return {T,X,Y,V,n,torso:Math.min(w,h)*.15,w,h,dur,found:1,notrack:true};}
 function drawPoseFrame(x,v,tr,t,W,H,o,extra){
+  if(tr&&tr.notrack)o={...o,skel:"off",trail:"off",box:"off",cam:"full",speed:"off",meter:false,endStats:false};
   const rev=extra&&extra.rev!=null?extra.rev:null;if(rev!=null)t=0;
   const cam=extra&&extra.cam,hasIntro=!!(extra&&extra.I&&o.intro&&o.intro!=="off"),D=hasIntro?introDur(o,extra):0;
   let vp=camView(cam,tr,o,t);const ts=extra&&extra.climbT!=null?extra.climbT:null,pv=o.preview?previewView(cam,tr,o,t,ts):null;
@@ -8667,7 +8673,9 @@ function openTracker(link,back,init){
     const jb=MT_JOB.cur&&MT_JOB.cur.state==="run"?MT_JOB.cur:null;
     openSheet(`<h3>Motion tracking</h3>${jb?`<button class="mt-jobbar" id="mt-jobbar"><b>Tracking in progress, ${Math.round(jb.p*100)}%</b><br><span class="hint">Tap to watch it. Picking another video stops it.</span></button>`:""}<p class="sub">Pick a send video and the app finds you in every frame. It can reframe the shot to follow and zoom in on you like an editor's motion tracking, and add a skeleton, tracers and a tracking box. It all runs on this phone; the video isn't uploaded.</p>
       ${link?`<div class="banner" style="margin:4px 0 12px"><b>${esc(f.p.gl)}, ${esc(f.result)}</b>${f.gym?` at ${esc(f.gym)}`:""}. Your send sticker can go on the video too.</div>`:""}
-      <button type="button" class="btn primary mt-pickl" id="mt-pick">${icon("climb")} Choose a video</button>
+      <button type="button" class="btn primary mt-pickl" id="mt-pick">${icon("climb")} Choose a video to track</button>
+      <button type="button" class="btn mt-pickl" id="mt-plain" style="margin-top:8px">Edit a video without tracking</button>
+      <p class="hint" style="margin-top:6px">Skips finding you in the video, so it opens straight away. You can still add ${link?"the intro card, your send sticker, ":""}the logo, colour looks and holds. Skeleton, tracers and follow-cam need tracking.</p>
       <label>Tracking</label><div class="seg" id="mt-q"><button data-v="full" aria-pressed="${o.q==="full"}">Accurate</button><button data-v="lite" aria-pressed="${o.q==="lite"}">Faster</button></div>
       <ul class="mt-tips"><li>Tripod or propped phone, so the wall stays still.</li><li>Your whole body in frame for the whole climb.</li><li>Clips under a minute track fastest. Tracking runs at half speed, so a 40 second clip takes about 80 seconds.</li><li>The first time, about ${o.q==="full"?"9":"6"} MB of tracking files download. After that it works offline.</li></ul>
       <p class="err" id="mt-err"></p>
@@ -8692,7 +8700,7 @@ function openTracker(link,back,init){
       taken=true;st.file=fl;diag(`Got ${fl.name||"a video"}, ${(fl.size/1048576).toFixed(1)} MB, ${fl.type||"unknown type"}`);
       try{if(st.url)URL.revokeObjectURL(st.url);st.url=URL.createObjectURL(fl);st.name=(fl.name||"send").replace(/\.[^.]+$/,"");}catch(e){taken=false;diag("Couldn't read the video: "+(e&&e.message||e));return;}
       if(st.pendingA){const A=st.pendingA;st.pendingA=null;setTimeout(()=>finish(A),30);return;}
-      setTimeout(startJob,30);};
+      setTimeout(st.plain?startPlain:startJob,30);};
     const watch=inp=>{inp.addEventListener("change",()=>take(inp,"The picker closed without a video."));inp.addEventListener("input",()=>take(inp));
       // if the change event never arrives, look again when the picker closes
       const recheck=()=>{setTimeout(()=>take(inp),700);setTimeout(()=>take(inp,"No video came back from the picker yet. If it's an iCloud video, wait for it to download, or try the other picker."),2500);};
@@ -8701,12 +8709,22 @@ function openTracker(link,back,init){
     // main route (the one that works on iPhone): a fresh input with explicit video types, opened from the tap
     const openPicker=()=>{document.querySelectorAll(".mt-fresh").forEach(e=>e.remove());const inp=document.createElement("input");inp.type="file";inp.accept="video/mp4,video/quicktime,video/*";inp.className="mt-fresh";inp.style.cssText="position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0";document.body.appendChild(inp);
       watch(inp);diag("Opening your videos…");inp.click();};
-    $("mt-pick").onclick=openPicker;
+    $("mt-pick").onclick=()=>{st.plain=false;openPicker();};
+    $("mt-plain").onclick=()=>{st.plain=true;openPicker();};
     // backup route: the label-wrapped input
     $("mt-alt").addEventListener("click",()=>diag("Opening the other picker…"));
     st.openPicker=openPicker;
   };
   // tracking runs as a background job (see mtStart); this sheet just watches it
+  // no tracking: read the video's size and length, then go straight to the editor
+  const startPlain=()=>{const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="metadata";let done=false;
+    const fail=m=>{if(done)return;done=true;pick();const er=$("mt-err");if(er)er.textContent=m;};
+    const go=()=>{if(done)return;const dur=v.duration,w=v.videoWidth,h=v.videoHeight;if(!w||!h||!dur||!isFinite(dur))return;done=true;
+      st.tr=plainTrack(w,h,dur);st.A=null;st.stats=null;st.cam=null;st.climbT=null;st.topAuto=null;st.notrack=true;
+      try{const m=JSON.parse(localStorage.getItem("workouts-topt")||"{}");st.topT=null;}catch(e){}
+      if(link){st.label=`${f.p.gl} · ${f.result}`.toUpperCase();st.I=introInfo(f);}ready();};
+    v.onloadedmetadata=()=>{if(!isFinite(v.duration)){v.currentTime=1e7;v.ontimeupdate=()=>{v.ontimeupdate=null;v.currentTime=0;go();};}else go();};
+    v.ondurationchange=go;v.onerror=()=>fail("Couldn't open that video. Try the other picker.");setTimeout(()=>fail("That video took too long to open. Try again, or try the other picker."),15000);v.src=st.url;};
   const startJob=()=>{mtStart({file:st.file,url:st.url,name:link?`${f.p.gl} · ${f.result}`:st.name,q:o.q,link});showJob(MT_JOB.cur);};
   const finish=(A)=>{const tr=buildTrack(A);if(!tr||tr.found<.15){pick();$("mt-err").textContent="Couldn't find a climber in that video. Try a clip where your whole body is in frame.";return;}
     st.A=A;st.tr=tr;st.stats=poseStats(tr);st.cam=camPath(tr);st.climbT=climbStart(tr);st.topAuto=topOutT(tr);try{const m=JSON.parse(localStorage.getItem("workouts-topt")||"{}");st.topT=st.recId&&m[st.recId]!=null?m[st.recId]:null;}catch(e){st.topT=null;}if(link){st.label=`${f.p.gl} · ${f.result}`.toUpperCase();st.I=introInfo(f);}ready();};
@@ -8734,25 +8752,26 @@ function openTracker(link,back,init){
     // stored without its video (the phone was short of space): pick the same video again, and the tracking is reused
     st.pendingA=A;pick();const er=$("mt-err");if(er)er.textContent=`Pick the video of “${r.name}” again to open it. The tracking is saved, so it opens straight away.`;st.openPicker&&st.openPicker();};
   const ready=()=>{
-    const tr=st.tr,S=st.stats,ar=tr.w/tr.h;
+    const tr=st.tr,S=st.stats||{time:0,moves:0,rests:0,longest:0},ar=tr.w/tr.h,NT=!!tr.notrack;
     const seg=(label,key,opts)=>`<div class="plabel">${label}</div><div class="seg" data-mk="${key}">${opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(o[key])===String(v)}">${t}</button>`).join("")}</div>`;
     const cols=[...(gc?[["grade","Grade color"]]:[]),["#CDF54A","Volt"],["#FFFFFF","White"],["#FC4C02","Orange"],["#8B7CFF","Aura"],...(()=>{try{return seasonUnlocks().colors;}catch(e){return [];}})()];
-    openSheet(`<h3>Your climb, tracked</h3>
+    openSheet(`<h3>${NT?"Edit your video":"Your climb, tracked"}</h3>
       <div class="mt-top" id="mt-top"><div class="mt-stage" id="mt-stage"><canvas id="mt-cv" aria-label="Video preview with tracking"></canvas><button class="mt-play" id="mt-play" aria-label="Pause">${icon("pause")}</button></div>
       <input type="range" id="mt-seek" min="0" max="1000" value="0" aria-label="Scrub through the video"></div>
-      <div class="mt-stats"><div><b>${fmtClock(Math.round(S.time))}</b><span>On the wall</span></div><div><b>${S.moves}</b><span>Hand moves</span></div><div><b>${S.rests}</b><span>${S.rests===1?"Shake-out":"Shake-outs"}${S.longest?`, ${Math.round(S.longest)}s max`:""}</span></div></div>
+      <div class="mt-stats"${NT?" hidden":""}><div><b>${fmtClock(Math.round(S.time))}</b><span>On the wall</span></div><div><b>${S.moves}</b><span>Hand moves</span></div><div><b>${S.rests}</b><span>${S.rests===1?"Shake-out":"Shake-outs"}${S.longest?`, ${Math.round(S.longest)}s max`:""}</span></div></div>
+      ${NT?`<p class="hint">Not tracked, so the skeleton, tracers, tracking box and follow-cam are off. To use them, go back and choose the video to track.</p>`:""}
       ${tr.found<.6?`<p class="hint">You were tracked in ${Math.round(tr.found*100)}% of frames, so parts may flicker. A steadier, wider shot helps.</p>`:""}
       <div class="opts" style="--c:#F5F5F7;--ct:#000">
-      ${seg("Camera","cam",[["follow","Follow me"],["full","Full frame"]])}
-      <div id="mt-follow"${o.cam==="follow"?"":" hidden"}>${seg("Zoom","zoom",[["wide","Wide"],["medium","Medium"],["close","Close"]])}</div>
+      <div${NT?" hidden":""}>${seg("Camera","cam",[["follow","Follow me"],["full","Full frame"]])}
+      <div id="mt-follow"${o.cam==="follow"?"":" hidden"}>${seg("Zoom","zoom",[["wide","Wide"],["medium","Medium"],["close","Close"]])}</div></div>
       ${seg("Shape","shape",[["9:16","9:16"],["4:5","4:5"],["1:1","1:1"],["orig","Original"]])}
-      ${seg("Tracking box","box",[["off","None"],["brackets","Brackets"],["box","Box"]])}
+      <div${NT?" hidden":""}>${seg("Tracking box","box",[["off","None"],["brackets","Brackets"],["box","Box"]])}
       ${seg("Skeleton","skel",[["neon","Neon"],["clean","Clean"],["dots","Joints"],["off","None"]])}
       ${seg("Tracers","trail",[["off","None"],["hips","Hips"],["limbs","Hands and feet"],["all","All"]])}
-      ${seg("Tracer length","trailLen",[["fade","Fading"],["full","Whole route"]])}
+      ${seg("Tracer length","trailLen",[["fade","Fading"],["full","Whole route"]])}</div>
       ${seg("Color","color",cols)}
       ${seg("Look","look",[["natural","Natural"],["warm","Warm"],["cool","Cool"],["mono","Mono"],["punchy","Punchy"]])}
-      ${seg("Speed up still parts","speed",[["off","Off"],["2","2×"],["4","4×"],["fit","Fit to 1 min"]])}<p class="hint" id="mt-spd" style="margin-top:6px"></p>
+      <div${NT?" hidden":""}>${seg("Speed up still parts","speed",[["off","Off"],["2","2×"],["4","4×"],["fit","Fit to 1 min"]])}<p class="hint" id="mt-spd" style="margin-top:6px"></p></div>
       ${link?`<div class="plabel">Intro card</div><div class="mt-ichips" id="mt-ipick">${introPickHTML(o.intro,true)}</div>`+`<div id="mt-ilen"${o.intro==="off"?" hidden":""}>`+seg("Intro length","introLen",[["auto","Until you start"],["3","3 s"],["5","5 s"]])
         +`<div class="tchips" style="margin-top:10px">${f.high||f.top?`<button class="tchip" data-mi="iHigh" aria-pressed="${o.iHigh!==false}">${f.high?"New hardest send":"Hardest of the day"}</button>`:""}<button class="tchip" data-mi="iBotw" aria-pressed="${!!o.iBotw}">★ ${esc(botwName(f.gym))}</button></div>
         <label for="mt-ititle" style="margin-top:10px">Title on the card</label><input id="mt-ititle" type="text" maxlength="40" placeholder="${esc(f.name||"e.g. The Blue Crimp, Comp final, Birthday send")}" value="${esc(o.iTitle)}">
@@ -8877,7 +8896,7 @@ function openSendShare(s,i,back){
   if(hasGL)segs.push({label:`${o._gp.name} logo`,key:"glogo",opts:GLOGO_OPTS});
   segs.push({label:"App logo",key:"logo",opts:[["none","None"],["badge","Badge"],["mark","Mark"],["word","Wordmark"]]},{label:"Logo color",key:"lcol",opts:[["volt","Volt"],["white","White"],["black","Black"],["text","Text"]]},{label:"Logo position",key:"lpos",opts:[["tl","Top left"],["tc","Top"],["tr","Top right"],["bl","Bottom left"],["bc","Bottom"],["br","Bottom right"]]});
   const ssRd=imageSheet("Share this send","A transparent sticker for your send video. Drop it into an empty corner of the frame in your editor or Instagram.",async()=>{saveSL();const lg=appLogoOn(o)||(hasGL&&o.glogo&&o.glogo!=="none");return withLogo(await drawSendCard(s,i,lg&&o.bg==="glass"?{...o,bg:"none"}:o),o,f.p.gc||"#FF5C8A");},slug+".png",segs,tg,o,back||(()=>openDetail(s)));
-  $("is-extra").innerHTML=`<button class="btn mt-entry" id="ss-track">${icon("climb")} Track a send video</button><p class="hint" style="margin-top:6px">Adds a skeleton and tracers to your send video, with this sticker on it.</p>`;$("ss-track").onclick=()=>openTracker({s,i},()=>openSendShare(s,i,back));
+  $("is-extra").innerHTML=`<button class="btn mt-entry" id="ss-track">${icon("climb")} Edit or track a send video</button><p class="hint" style="margin-top:6px">Adds a skeleton and tracers to your send video, with this sticker on it.</p>`;$("ss-track").onclick=()=>openTracker({s,i},()=>openSendShare(s,i,back));
   $("is-extra").insertAdjacentHTML("afterbegin",`<div class="pm-only"><button class="btn" id="ss-pick" style="width:100%">Choose a photo for Pub mat</button><input type="file" id="ss-file" accept="image/*" hidden><p class="hint" style="margin:6px 0 12px">Pub mat with Photo uses your session photo, or one you pick here. Full image makes a 9:16 story.</p></div>`);
   $("ss-pick").onclick=()=>$("ss-file").click();$("ss-file").onchange=()=>{const fl=$("ss-file").files&&$("ss-file").files[0];if(!fl)return;if(o.upimg)URL.revokeObjectURL(o.upimg);o.upimg=URL.createObjectURL(fl);o.pmbg="photo";o.pmf="full";document.querySelectorAll('[data-sk="pmbg"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="photo"));document.querySelectorAll('[data-sk="pmf"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="full"));if(SP_SEND.includes(o.layout))ssRd();else{o.layout="pmGraphic";document.querySelectorAll('[data-sk="layout"] button').forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="pmGraphic"));ssRd();}};
 }
