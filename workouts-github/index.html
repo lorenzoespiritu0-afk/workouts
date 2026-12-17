@@ -34,6 +34,18 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 
 #sopts:not([data-logo="badge"]):not([data-logo="mark"]):not([data-logo="word"]):not([data-logo="gym"]) .lgo{display:none}#sopts[data-logo="gym"] .lcolw{display:none}
 
+/* basketball */
+.typepick button[data-type="hoops"][aria-pressed=true]{color:#fff}
+.hzones{display:grid;gap:8px}.hz{display:grid;grid-template-columns:1fr 92px 92px;gap:8px;align-items:center}.hz span{font-weight:600;font-size:15px}
+.hdrill{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.hd-top{display:flex;align-items:center;gap:8px}.hd-top b{flex:1}.hd-ok{font:700 12px/1 system-ui;letter-spacing:.04em;text-transform:uppercase;color:#141414;background:var(--hoops);padding:5px 8px;border-radius:999px}
+.hd-x{width:32px;height:32px;border-radius:50%;border:0;background:var(--chip);color:var(--text);font-size:18px}
+.hd-lv{margin:10px 0 6px}.hdrill .hint{margin:6px 0 8px}
+.hadd summary{cursor:pointer;font-weight:600;color:var(--hoops);padding:10px 0}
+.hdr-list{display:grid;gap:6px;margin:8px 0 18px}.hdr-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card)}.hdr-row b{flex:1;font-size:15px}
+.hdr-row span{display:flex;gap:4px}.hlv{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 12px system-ui;font-style:normal;background:var(--chip);color:var(--muted)}.hlv.on{background:var(--hoops);color:#141414}
+.hdr-row em{font-style:normal;font-size:12px;color:var(--hoops);font-weight:700}
+.sub-h{font-size:15px;margin:6px 0 0;color:var(--muted)}
 /* v68 stairmaster estimate */
 .stest:not(:empty){color:var(--stair);font-weight:600;margin-top:10px}
 /* v59 motion tracking */
@@ -193,7 +205,7 @@ body.hm-open{overflow:hidden}
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
   --bg:#000000;--surface:#141416;--ink:#F5F5F7;--muted:#98989D;--line:#26272B;--chip:#1E1F23;
-  --run:#4F8DFF;--walk:#A58BFF;--ride:#2FC48D;--lift:#4CC4E0;--climb:#FF5C8A;--hike:#C99A5B;--core:#FF7A59;--hang:#FF8A4C;--pickle:#E4D33C;--stair:#2DD4BF;--other:#8E8E93;
+  --run:#4F8DFF;--walk:#A58BFF;--ride:#2FC48D;--lift:#4CC4E0;--climb:#FF5C8A;--hike:#C99A5B;--core:#FF7A59;--hang:#FF8A4C;--pickle:#E4D33C;--stair:#2DD4BF;--hoops:#F26A2E;--other:#8E8E93;
   --gold:#F4B63F;--silver:#C0C6CF;--bronze:#C8834B;--xp:#F4B63F;--accent:#CDF54A;--on-accent:#0B0F00;--red:#FF453A;--accent2:#5AC8FA;
   --num:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
@@ -1241,12 +1253,13 @@ p,.sub,.hint,.xpinfo,.rivl{text-wrap:pretty}
 (function(){
 /* ================= constants & helpers ================= */
 const ICONS={"pickle":"<rect x=\"4.2\" y=\"2.6\" width=\"9.6\" height=\"12\" rx=\"4.8\" transform=\"rotate(-35 9 8.6)\"/><path d=\"M12.3 13.6l3.4 4.9\" stroke-width=\"2.4\"/><circle cx=\"18.6\" cy=\"6\" r=\"2.4\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M16 16l4.5 4.5\"/>","close":"<path d=\"M6 6l12 12M18 6L6 18\" stroke-width=\"2.2\"/>","pause":"<rect x=\"6.5\" y=\"5\" width=\"3.8\" height=\"14\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"13.7\" y=\"5\" width=\"3.8\" height=\"14\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>","prev":"<path d=\"M17.5 6v12L9 12z\" fill=\"currentColor\"/><path d=\"M6.5 6v12\" stroke-width=\"2.4\"/>","next":"<path d=\"M6.5 6v12L15 12z\" fill=\"currentColor\"/><path d=\"M17.5 6v12\" stroke-width=\"2.4\"/>","sound":"<path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\" fill=\"currentColor\" stroke-linejoin=\"round\"/><path d=\"M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\"/>","mute":"<path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\" fill=\"currentColor\" stroke-linejoin=\"round\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/>","timer":"<circle cx=\"12\" cy=\"13.5\" r=\"7.5\"/><path d=\"M12 13.5V9.5M10 2.8h4M18.2 7.2l1.5-1.5\"/>","core":"<path d=\"M12 3.5v17\"/><path d=\"M7.5 6.5c1.5 1 3 1.4 4.5 1.4s3-.4 4.5-1.4M7 12h10M7.5 17.5c1.5-1 3-1.4 4.5-1.4s3 .4 4.5 1.4\"/>","log": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"4\"/><path d=\"M8.5 9h7M8.5 12.5h7M8.5 16h4\"/>", "coach": "<path d=\"M3 12.5h3.6l2.4-6 4.2 11.5 2.6-5.5H21\"/>", "places": "<path d=\"M12 21s-6.8-6.3-6.8-11.3a6.8 6.8 0 0 1 13.6 0C18.8 14.7 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.8\" r=\"2.5\"/>", "records": "<path d=\"M5 20v-7M12 20V5M19 20v-10\"/>", "trophies": "<path d=\"M8 4h8v5.5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5.5a2.5 2.5 0 0 0 2.5 4M16 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13.5V18M8.5 20.5h7\"/>", "plus": "<path d=\"M12 5v14M5 12h14\" stroke-width=\"2.6\"/>", "play": "<path d=\"M8 5.5v13l10.5-6.5z\" fill=\"currentColor\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\" fill=\"currentColor\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\" stroke-width=\"2.2\"/>", "run": "<circle cx=\"15.5\" cy=\"4.6\" r=\"1.9\"/><path d=\"M7.5 21l3.4-5.6 3.1 2.6V21M10.9 15.4l1.9-6.2-3.6 1.3-2 3M12.8 9.2l2.3 2.9 3.5.9\"/>", "walk": "<circle cx=\"13\" cy=\"4.6\" r=\"1.9\"/><path d=\"M9.6 21l2.1-6.1 2.7 2.6V21M11.7 14.9l1.2-6-2.9 1.9-1.1 3.5M12.9 8.9l1.6 3.1 2.6 1\"/>", "hike": "<path d=\"M2.5 19.5l7-12 4.2 7 2.6-3.6 5.2 8.6z\"/><path d=\"M7.4 11.1l2.1 1.4 1.6-1.6\"/>", "ride": "<circle cx=\"5.8\" cy=\"16\" r=\"3.6\"/><circle cx=\"18.2\" cy=\"16\" r=\"3.6\"/><path d=\"M5.8 16l4.2-7.2h5.2l3 7.2M10 8.8l3.6 7.2H5.8M13.8 5.8h2.6\"/>", "lift": "<path d=\"M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11\"/>", "climb": "<path d=\"M3.5 19.5l2.8-8 4.6-3.8 5.4 1.2 3.4 5.6.8 5z\"/><circle cx=\"10\" cy=\"12.6\" r=\"1.1\" fill=\"currentColor\"/><circle cx=\"14.6\" cy=\"11.4\" r=\"1.1\" fill=\"currentColor\"/><circle cx=\"12.6\" cy=\"16.2\" r=\"1.1\" fill=\"currentColor\"/>", "hang": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"5.5\" rx=\"1.8\"/><path d=\"M8.5 10v8.5M15.5 10v8.5M7 7.25h1.5M11.25 7.25h1.5M15.5 7.25h1.5\"/>", "other": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7.8V12l2.8 2\"/>"};
+ICONS.hoops='<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4v17.2M6 5.8c2.6 2.2 3.4 9.8 0 12.4M18 5.8c-2.6 2.2-3.4 9.8 0 12.4" opacity=".8"/>';
 ICONS.stair='<path d="M3 20.5h4.5V16H12v-4.5h4.5V7H21"/><path d="M14.5 3.5h5v5" opacity=".55"/>';
 ICONS.share='<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/>';
 const icon=(k,cls)=>`<svg class="${cls||"ico"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||ICONS.other}</svg>`;
 Object.assign(ICONS,{"flag": "<path d=\"M5.5 21V3.8M5.5 4h12.5l-2.8 4.2L18 12.5H5.5\"/>", "boot": "<path d=\"M6 3.5h5v8l5.5 2.5c2 .9 3.5 2.2 3.5 4V20H4.5V9z\"/><path d=\"M4.5 16.5h15.5M11 7.5H8.5M11 10.5H8.5\"/>", "medal": "<circle cx=\"12\" cy=\"15\" r=\"5.6\"/><path d=\"M8.3 3.5l2.3 6.4M15.7 3.5l-2.3 6.4M8.3 3.5h7.4\"/><path d=\"M12 12.4l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z\" fill=\"currentColor\" stroke=\"none\"/>", "bolt": "<path d=\"M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z\" fill=\"currentColor\" fill-opacity=\".2\"/>", "flame": "<path d=\"M12 21.5c-4 0-6.5-2.8-6.5-6.3 0-3.6 2.7-5.6 3.5-9 .9 1.6 1.4 2.6 1.6 4.2C12.8 8.8 14 6 13.5 2.5c3.6 2.4 5 6.6 5 10.6 0 4.5-2.8 8.4-6.5 8.4z\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M12 21.5c-1.7 0-2.8-1.2-2.8-2.8 0-1.8 1.4-2.8 2.2-4.5 1.6 1.4 3.4 2.8 3.4 4.6 0 1.6-1.1 2.7-2.8 2.7z\"/>", "drop": "<path d=\"M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M9 15a3 3 0 0 0 3 3\"/>", "arrowR": "<path d=\"M4.5 12h15M14 6.5l5.5 5.5-5.5 5.5\"/>", "trend": "<path d=\"M3.5 17l6-6 4 4 7-7.5M15 7.5h5.5V13\"/>", "arrowUp": "<path d=\"M12 19.5v-15M6.5 10L12 4.5l5.5 5.5\"/>", "shield": "<path d=\"M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/>", "star": "<path d=\"M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\" fill=\"currentColor\" fill-opacity=\".22\"/>", "sparkle": "<path d=\"M11 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z\" fill=\"currentColor\" fill-opacity=\".2\"/><path d=\"M19 14.5c.3 1.9 1 2.6 2.9 2.9-1.9.3-2.6 1-2.9 2.9-.3-1.9-1-2.6-2.9-2.9 1.9-.3 2.6-1 2.9-2.9z\"/>", "track": "<rect x=\"1.5\" y=\"5\" width=\"21\" height=\"14\" rx=\"7\"/><rect x=\"4.75\" y=\"8.25\" width=\"14.5\" height=\"7.5\" rx=\"3.75\" stroke-opacity=\".55\"/><rect x=\"8\" y=\"11.5\" width=\"8\" height=\"1\" rx=\".5\" fill=\"currentColor\" stroke=\"none\" opacity=\".35\"/><path d=\"M15 5v3.25M15 15.75V19\" stroke-width=\"2.2\"/>", "stadium": "<path d=\"M3.5 9.5L12 4l8.5 5.5M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3.5 20h17\"/>", "road": "<path d=\"M8.5 3.5L4 20.5M15.5 3.5L20 20.5M12 4.5v2.5M12 10.5v3M12 17v3\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\" fill=\"currentColor\" fill-opacity=\".25\"/>", "bag": "<path d=\"M7 8.5a5 5 0 0 1 10 0V20H7z\"/><path d=\"M9.5 6V4.5h5V6M7 13h10M10 13v2.5h4V13\"/>", "calendar": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/>", "tally": "<path d=\"M5.5 5v14M9.5 5v14M13.5 5v14M17.5 5v14M3.5 15.5L20 8.5\"/>", "crown": "<path d=\"M3.5 8l4 3.5L12 5l4.5 6.5 4-3.5-1.5 10.5h-14z\" fill=\"currentColor\" fill-opacity=\".2\"/><path d=\"M5.5 21h13\"/>", "rocket": "<path d=\"M12 2.8c3.4 2.4 5 6 4.6 10.5L14 16h-4l-2.6-2.7C7 8.8 8.6 5.2 12 2.8z\"/><circle cx=\"12\" cy=\"9.2\" r=\"1.7\"/><path d=\"M8 13.5l-2.8 2.3.7 3.4 3.3-2.2M16 13.5l2.8 2.3-.7 3.4-3.3-2.2M10.5 19.5l1.5 2 1.5-2\"/>", "glove": "<path d=\"M7 10.5V7a4 4 0 0 1 4-4h3a4.5 4.5 0 0 1 4.5 4.5V13a5 5 0 0 1-5 5H11a4 4 0 0 1-4-4z\"/><path d=\"M7 10.5c-2 0-3 1-3 2.5S5 15.5 7 15.5M10 8.5h6M8.5 18v3h8v-3.4\"/>", "gem": "<path d=\"M6.5 4h11l3.5 5-9 11.5L3 9z\" fill=\"currentColor\" fill-opacity=\".15\"/><path d=\"M3 9h18M9.5 4L8 9l4 11.5L16 9l-1.5-5\"/>", "light": "<path d=\"M12 2.8c1.6 1.8 2.3 3 2.3 4.3a2.3 2.3 0 0 1-4.6 0C9.7 5.8 10.4 4.6 12 2.8z\" fill=\"currentColor\" fill-opacity=\".25\"/><rect x=\"9\" y=\"11\" width=\"6\" height=\"10\" rx=\"1.5\"/>", "wind": "<path d=\"M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7\"/>", "checkc": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M8 12.3l2.8 2.8L16.2 9.5\"/>", "goat": "<path d=\"M8 8C6.5 5 4.5 3.8 3 4c.4 2.5 2 4.5 4.5 5.5M16 8c1.5-3 3.5-4.2 5-4 .4 2.5-2 4.5-4.5 5.5\"/><path d=\"M8 8.5s1.5-1 4-1 4 1 4 1v6c0 3-1.8 5.5-4 6.5-2.2-1-4-3.5-4-6.5z\"/><circle cx=\"10.3\" cy=\"12\" r=\".9\" fill=\"currentColor\"/><circle cx=\"13.7\" cy=\"12\" r=\".9\" fill=\"currentColor\"/>", "face": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M8.5 14.3c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1\"/><circle cx=\"9.3\" cy=\"10\" r=\".9\" fill=\"currentColor\"/><circle cx=\"14.7\" cy=\"10\" r=\".9\" fill=\"currentColor\"/>", "sprout": "<path d=\"M12 21v-9\"/><path d=\"M12 12c0-4 2.5-6.5 7-6.5 0 4.2-2.7 6.5-7 6.5zM12 14.5C12 11 9.8 9 6 9c0 3.5 2.3 5.5 6 5.5z\" fill=\"currentColor\" fill-opacity=\".2\"/>", "waves": "<path d=\"M3 8c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0M3 13c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0M3 18c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0\"/>", "home": "<path d=\"M4 10.5L12 4l8 6.5V20H4z\"/><path d=\"M10 20v-5.5h4V20\"/>", "scale": "<path d=\"M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a2.8 2.8 0 0 0 5 0zM19 7l-2.5 6a2.8 2.8 0 0 0 5 0z\"/>", "heart": "<path d=\"M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\" fill=\"currentColor\" fill-opacity=\".25\"/>", "party": "<path d=\"M4 20l4.5-12 7.5 7.5z\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M13 4.5c.4 1.4 0 2.7-1 3.5M18 9.5c-1.2-.6-2.6-.4-3.6.5M16 3.5V5M20.5 6.5H19M19 13l1.5.5\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M3.5 12h17M12 3.5c2.3 2.3 3.4 5.2 3.4 8.5s-1.1 6.2-3.4 8.5c-2.3-2.3-3.4-5.2-3.4-8.5S9.7 5.8 12 3.5z\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"6.5\"/><path d=\"M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8\"/>", "paw": "<circle cx=\"6.8\" cy=\"10\" r=\"1.8\"/><circle cx=\"10.2\" cy=\"6\" r=\"1.8\"/><circle cx=\"13.8\" cy=\"6\" r=\"1.8\"/><circle cx=\"17.2\" cy=\"10\" r=\"1.8\"/><path d=\"M12 11.5c-3 0-5.5 3.7-5.5 6 0 1.6 1.2 2.5 2.7 2.5 1.2 0 1.8-.6 2.8-.6s1.6.6 2.8.6c1.5 0 2.7-.9 2.7-2.5 0-2.3-2.5-6-5.5-6z\" fill=\"currentColor\" fill-opacity=\".2\"/>", "flask": "<path d=\"M9.5 3.5h5M10.5 3.5V9L5 18.5A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.5L13.5 9V3.5M7.5 14.5h9\"/>", "bowl": "<path d=\"M3.5 11.5h17a8.5 8.5 0 0 1-17 0zM8 20.5h8\"/><path d=\"M9 8.5c0-1.5 1-1.5 1-3M13 8.5c0-1.5 1-1.5 1-3\"/>", "car": "<path d=\"M3.5 16.5v-4l2.5-5h12l2.5 5v4z\"/><circle cx=\"7.5\" cy=\"17\" r=\"1.8\"/><circle cx=\"16.5\" cy=\"17\" r=\"1.8\"/><path d=\"M3.5 12.5h17\"/>", "robot": "<rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M12 8V5M9.5 16h5M3 12.5v3M21 12.5v3\"/><circle cx=\"12\" cy=\"4\" r=\"1\"/><circle cx=\"9.5\" cy=\"12.5\" r=\".9\" fill=\"currentColor\"/><circle cx=\"14.5\" cy=\"12.5\" r=\".9\" fill=\"currentColor\"/>", "speech": "<path d=\"M4.5 5.5h15v10h-8l-4.5 4v-4h-2.5z\"/><path d=\"M8.5 10.5h7\"/>", "dot": "<circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"currentColor\"/>", "book": "<path d=\"M12 6.5c-2-1.6-4.6-2-8-2V18c3.4 0 6 .4 8 2 2-1.6 4.6-2 8-2V4.5c-3.4 0-6 .4-8 2zM12 6.5V20\"/>", "hand": "<path d=\"M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V5a1.5 1.5 0 0 1 3 0v6M14 10.5V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 6.5-6 6.5-2.5 0-4-1.5-5.5-4L3.8 13.6a1.5 1.5 0 0 1 2.5-1.6L8 14\"/>", "game": "<path d=\"M7 7.5h10a4 4 0 0 1 4 4.4l-.5 4.3a2.6 2.6 0 0 1-4.6 1.4L14.5 16h-5l-1.4 1.6a2.6 2.6 0 0 1-4.6-1.4L3 11.9a4 4 0 0 1 4-4.4z\"/><path d=\"M8 10.5v3M6.5 12h3\"/><circle cx=\"15.5\" cy=\"11\" r=\".9\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"13\" r=\".9\" fill=\"currentColor\"/>", "ticket": "<path d=\"M3.5 7.5h17V10a2 2 0 0 0 0 4v2.5h-17V14a2 2 0 0 0 0-4z\"/><path d=\"M14 8.5v7\" stroke-dasharray=\"1.5 2\"/>", "link": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>", "moon": "<path d=\"M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z\" fill=\"currentColor\" fill-opacity=\".2\"/>", "snow": "<path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6.5l2.5-2M9.5 19.5L12 17.5l2.5 2\"/>", "tent": "<path d=\"M3 20L12 4.5 21 20zM9 20l3-5 3 5\"/>", "rain": "<path d=\"M7 15.5a4 4 0 0 1-.3-8 5.5 5.5 0 0 1 10.6 1.3A3.4 3.4 0 0 1 17 15.5z\"/><path d=\"M9 18.5l-1 2M13 18.5l-1 2M17 18.5l-1 2\"/>", "warn": "<path d=\"M12 4l9 15.5H3z\"/><path d=\"M12 10v4M12 17h.01\"/>", "glasses": "<circle cx=\"7\" cy=\"14\" r=\"3.5\"/><circle cx=\"17\" cy=\"14\" r=\"3.5\"/><path d=\"M10.5 14h3M3.5 13.5L5 8M20.5 13.5L19 8\"/>", "sleep": "<path d=\"M3 19V7M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6\"/><circle cx=\"7\" cy=\"12\" r=\"2\"/>", "sunrise": "<path d=\"M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 4.5v3M4.5 10l2 1.5M19.5 10l-2 1.5M8 21h8\"/>", "music": "<path d=\"M9 18V5.5l11-2V16\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"16\" r=\"2.5\"/>", "phflag": "<rect x=\"3\" y=\"5.5\" width=\"18\" height=\"13\" rx=\"1.5\"/><path d=\"M3 12h18M3.3 6l8.2 6-8.2 6\"/><circle cx=\"6.4\" cy=\"12\" r=\"1\" fill=\"currentColor\"/>", "ladder": "<path d=\"M8 3v18M16 3v18M8 7h8M8 11h8M8 15h8M8 19h8\"/>", "shuffle": "<path d=\"M3.5 7h3.5c4.5 0 5.5 10 10 10h3.5M3.5 17h3.5c1.8 0 3-1.6 4-3.5M20.5 7H17c-1.8 0-3 1.6-4 3.5M17.5 4l3 3-3 3M17.5 14l3 3-3 3\"/>"});
 /* every emoji in the UI is swapped for a drawn symbol as it reaches the page */
-const EMO={"🎯": ["target", "#CDF54A"], "🏹": ["target", "#CDF54A"], "✓": ["check", null], "✅": ["checkc", "#2FC48D"], "🧗": ["climb", "#FF5C8A"], "🧗‍♀️": ["climb", "#FF5C8A"], "🪨": ["climb", "#FF5C8A"], "🧱": ["climb", "#FF5C8A"], "⚡": ["bolt", "#F4B63F"], "🏋️": ["lift", "#E8A93A"], "💪": ["lift", "#E8A93A"], "🦾": ["lift", "#E8A93A"], "🦵": ["lift", "#E8A93A"], "🏁": ["flag", null], "🚩": ["flag", null], "🏳️": ["flag", null], "🏔️": ["hike", "#C99A5B"], "⛰️": ["hike", "#C99A5B"], "🗻": ["hike", "#C99A5B"], "🌋": ["hike", "#C99A5B"], "🔥": ["flame", "#FF8A4C"], "💥": ["flame", "#FF8A4C"], "☄️": ["flame", "#FF8A4C"], "💧": ["drop", "#5AC8FA"], "🧴": ["drop", "#5AC8FA"], "→": ["arrowR", null], "🥾": ["boot", null], "👟": ["boot", null], "🎽": ["boot", null], "🚴": ["ride", "#2FC48D"], "🚲": ["ride", "#2FC48D"], "🚵": ["ride", "#2FC48D"], "🏆": ["trophies", "#F4B63F"], "🥇": ["medal", "#F4B63F"], "🥈": ["medal", "#C0C6CF"], "🥉": ["medal", "#C8834B"], "🏅": ["medal", "#F4B63F"], "🎖️": ["medal", "#F4B63F"], "🛡️": ["shield", null], "🪖": ["shield", null], "🌟": ["star", "#F4B63F"], "⭐": ["star", "#F4B63F"], "★": ["star", "#F4B63F"], "✨": ["sparkle", "#F4B63F"], "💫": ["sparkle", "#F4B63F"], "🔮": ["sparkle", "#F4B63F"], "🛤️": ["track", "#E8643C"], "🏟️": ["stadium", null], "🏛️": ["stadium", null], "🏰": ["stadium", null], "🏗️": ["stadium", null], "🛣️": ["road", null], "🗺️": ["compass", null], "🧭": ["compass", null], "📍": ["places", "#FF3B47"], "🎒": ["bag", null], "🧳": ["bag", null], "👜": ["bag", null], "📦": ["bag", null], "📅": ["calendar", null], "🗓️": ["calendar", null], "📆": ["calendar", null], "🔟": ["tally", null], "💯": ["tally", null], "👑": ["crown", "#F4B63F"], "🚀": ["rocket", null], "⏱️": ["timer", null], "⌚": ["timer", null], "⏰": ["timer", null], "⏳": ["timer", null], "🥊": ["glove", "#FF3B47"], "🧤": ["glove", "#FF3B47"], "💎": ["gem", "#5AC8FA"], "💍": ["gem", "#5AC8FA"], "🕯️": ["light", "#F4B63F"], "🔦": ["light", "#F4B63F"], "💨": ["wind", null], "🌀": ["wind", null], "📈": ["trend", "#2FC48D"], "↑": ["arrowUp", null], "🐐": ["goat", "#F4B63F"], "🙂": ["face", null], "😎": ["face", null], "🥹": ["face", null], "🤓": ["face", null], "🌱": ["sprout", "#2FC48D"], "🌳": ["sprout", "#2FC48D"], "🏓": ["pickle", "#E4D33C"], "🎋": ["sprout", "#2FC48D"], "🌲": ["sprout", "#2FC48D"], "🪵": ["sprout", "#2FC48D"], "🌸": ["sprout", "#2FC48D"], "🎄": ["sprout", "#2FC48D"], "🏊": ["waves", "#5AC8FA"], "🚢": ["waves", "#5AC8FA"], "🏠": ["home", null], "🛋️": ["home", null], "🚪": ["home", null], "⚖️": ["scale", null], "❤️": ["heart", "#FF3B47"], "💔": ["heart", "#8E8E93"], "🎉": ["party", "#F4B63F"], "🎆": ["party", "#F4B63F"], "🎀": ["party", "#F4B63F"], "🌍": ["globe", null], "🌌": ["globe", null], "🪐": ["globe", null], "🛞": ["gear", null], "⚙️": ["gear", null], "🔩": ["gear", null], "🦎": ["paw", null], "🐘": ["paw", null], "🐂": ["paw", null], "🐗": ["paw", null], "🐺": ["paw", null], "🐸": ["paw", null], "🦫": ["paw", null], "🐖": ["paw", null], "🦅": ["paw", null], "🕷️": ["paw", null], "🦍": ["paw", null], "🦉": ["paw", null], "🧪": ["flask", null], "🧂": ["bowl", null], "🍗": ["bowl", null], "🍚": ["bowl", null], "🍜": ["bowl", null], "🥐": ["bowl", null], "🥧": ["bowl", null], "🍧": ["bowl", null], "🍫": ["bowl", null], "🧅": ["bowl", null], "🏎️": ["car", null], "🚗": ["car", null], "🚐": ["car", null], "🤖": ["robot", null], "🗣️": ["speech", null], "🎤": ["speech", null], "🔴": ["dot", "#FF3B47"], "🔵": ["dot", "#4F8DFF"], "📖": ["book", null], "🏃": ["run", "#4F8DFF"], "🏃‍♂️": ["run", "#4F8DFF"], "🤸": ["run", "#4F8DFF"], "🕺": ["run", "#4F8DFF"], "🚶": ["walk", "#A58BFF"], "🙌": ["hand", null], "👋": ["hand", null], "🖐️": ["hand", null], "🤏": ["hand", null], "🎮": ["game", null], "🃏": ["game", null], "🎟️": ["ticket", null], "🎫": ["ticket", null], "🔗": ["link", null], "🌙": ["moon", null], "❄️": ["snow", "#5AC8FA"], "🧊": ["snow", "#5AC8FA"], "🏕️": ["tent", null], "🌧️": ["rain", null], "⚠️": ["warn", "#F4B63F"], "🕶️": ["glasses", null], "✗": ["close", null], "🛌": ["sleep", null], "💤": ["sleep", null], "🌄": ["sunrise", "#F4B63F"], "🌅": ["sunrise", "#F4B63F"], "🎶": ["music", null], "🇵🇭": ["phflag", null], "🪜": ["ladder", null], "🔀": ["shuffle", null]};
+const EMO={"🎯": ["target", "#CDF54A"], "🏹": ["target", "#CDF54A"], "✓": ["check", null], "✅": ["checkc", "#2FC48D"], "🧗": ["climb", "#FF5C8A"], "🧗‍♀️": ["climb", "#FF5C8A"], "🪨": ["climb", "#FF5C8A"], "🧱": ["climb", "#FF5C8A"], "⚡": ["bolt", "#F4B63F"], "🏋️": ["lift", "#E8A93A"], "💪": ["lift", "#E8A93A"], "🦾": ["lift", "#E8A93A"], "🦵": ["lift", "#E8A93A"], "🏁": ["flag", null], "🚩": ["flag", null], "🏳️": ["flag", null], "🏔️": ["hike", "#C99A5B"], "⛰️": ["hike", "#C99A5B"], "🗻": ["hike", "#C99A5B"], "🌋": ["hike", "#C99A5B"], "🔥": ["flame", "#FF8A4C"], "💥": ["flame", "#FF8A4C"], "☄️": ["flame", "#FF8A4C"], "💧": ["drop", "#5AC8FA"], "🧴": ["drop", "#5AC8FA"], "→": ["arrowR", null], "🥾": ["boot", null], "👟": ["boot", null], "🎽": ["boot", null], "🚴": ["ride", "#2FC48D"], "🚲": ["ride", "#2FC48D"], "🚵": ["ride", "#2FC48D"], "🏆": ["trophies", "#F4B63F"], "🥇": ["medal", "#F4B63F"], "🥈": ["medal", "#C0C6CF"], "🥉": ["medal", "#C8834B"], "🏅": ["medal", "#F4B63F"], "🎖️": ["medal", "#F4B63F"], "🛡️": ["shield", null], "🪖": ["shield", null], "🌟": ["star", "#F4B63F"], "⭐": ["star", "#F4B63F"], "★": ["star", "#F4B63F"], "✨": ["sparkle", "#F4B63F"], "💫": ["sparkle", "#F4B63F"], "🔮": ["sparkle", "#F4B63F"], "🛤️": ["track", "#E8643C"], "🏟️": ["stadium", null], "🏛️": ["stadium", null], "🏰": ["stadium", null], "🏗️": ["stadium", null], "🛣️": ["road", null], "🗺️": ["compass", null], "🧭": ["compass", null], "📍": ["places", "#FF3B47"], "🎒": ["bag", null], "🧳": ["bag", null], "👜": ["bag", null], "📦": ["bag", null], "📅": ["calendar", null], "🗓️": ["calendar", null], "📆": ["calendar", null], "🔟": ["tally", null], "💯": ["tally", null], "👑": ["crown", "#F4B63F"], "🚀": ["rocket", null], "⏱️": ["timer", null], "⌚": ["timer", null], "⏰": ["timer", null], "⏳": ["timer", null], "🥊": ["glove", "#FF3B47"], "🧤": ["glove", "#FF3B47"], "💎": ["gem", "#5AC8FA"], "💍": ["gem", "#5AC8FA"], "🕯️": ["light", "#F4B63F"], "🔦": ["light", "#F4B63F"], "💨": ["wind", null], "🌀": ["wind", null], "📈": ["trend", "#2FC48D"], "↑": ["arrowUp", null], "🐐": ["goat", "#F4B63F"], "🙂": ["face", null], "😎": ["face", null], "🥹": ["face", null], "🤓": ["face", null], "🌱": ["sprout", "#2FC48D"], "🌳": ["sprout", "#2FC48D"], "🏓": ["pickle", "#E4D33C"], "🏀": ["hoops", "#F26A2E"], "🎋": ["sprout", "#2FC48D"], "🌲": ["sprout", "#2FC48D"], "🪵": ["sprout", "#2FC48D"], "🌸": ["sprout", "#2FC48D"], "🎄": ["sprout", "#2FC48D"], "🏊": ["waves", "#5AC8FA"], "🚢": ["waves", "#5AC8FA"], "🏠": ["home", null], "🛋️": ["home", null], "🚪": ["home", null], "⚖️": ["scale", null], "❤️": ["heart", "#FF3B47"], "💔": ["heart", "#8E8E93"], "🎉": ["party", "#F4B63F"], "🎆": ["party", "#F4B63F"], "🎀": ["party", "#F4B63F"], "🌍": ["globe", null], "🌌": ["globe", null], "🪐": ["globe", null], "🛞": ["gear", null], "⚙️": ["gear", null], "🔩": ["gear", null], "🦎": ["paw", null], "🐘": ["paw", null], "🐂": ["paw", null], "🐗": ["paw", null], "🐺": ["paw", null], "🐸": ["paw", null], "🦫": ["paw", null], "🐖": ["paw", null], "🦅": ["paw", null], "🕷️": ["paw", null], "🦍": ["paw", null], "🦉": ["paw", null], "🧪": ["flask", null], "🧂": ["bowl", null], "🍗": ["bowl", null], "🍚": ["bowl", null], "🍜": ["bowl", null], "🥐": ["bowl", null], "🥧": ["bowl", null], "🍧": ["bowl", null], "🍫": ["bowl", null], "🧅": ["bowl", null], "🏎️": ["car", null], "🚗": ["car", null], "🚐": ["car", null], "🤖": ["robot", null], "🗣️": ["speech", null], "🎤": ["speech", null], "🔴": ["dot", "#FF3B47"], "🔵": ["dot", "#4F8DFF"], "📖": ["book", null], "🏃": ["run", "#4F8DFF"], "🏃‍♂️": ["run", "#4F8DFF"], "🤸": ["run", "#4F8DFF"], "🕺": ["run", "#4F8DFF"], "🚶": ["walk", "#A58BFF"], "🙌": ["hand", null], "👋": ["hand", null], "🖐️": ["hand", null], "🤏": ["hand", null], "🎮": ["game", null], "🃏": ["game", null], "🎟️": ["ticket", null], "🎫": ["ticket", null], "🔗": ["link", null], "🌙": ["moon", null], "❄️": ["snow", "#5AC8FA"], "🧊": ["snow", "#5AC8FA"], "🏕️": ["tent", null], "🌧️": ["rain", null], "⚠️": ["warn", "#F4B63F"], "🕶️": ["glasses", null], "✗": ["close", null], "🛌": ["sleep", null], "💤": ["sleep", null], "🌄": ["sunrise", "#F4B63F"], "🌅": ["sunrise", "#F4B63F"], "🎶": ["music", null], "🇵🇭": ["phflag", null], "🪜": ["ladder", null], "🔀": ["shuffle", null]};
 const EMO_RE=new RegExp(Object.keys(EMO).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\uFE0F?").join("|")+"|\\p{Extended_Pictographic}\uFE0F?(?:\u200D\\p{Extended_Pictographic}\uFE0F?)*","gu");
 const symHTML=e=>{let m=EMO[e]||EMO[e.replace(/\uFE0F/g,"")];if(!m){if(/^[\u00A9\u00AE\u203C\u2049\u2122\u2139\u2194-\u2199\u21A9\u21AA\u24C2\u3030\u303D\u3297\u3299]/.test(e))return e;m=["star",null];}return `<svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${m[1]?` style="--sc:${m[1]}"`:""}>${ICONS[m[0]]||ICONS.star}</svg>`;};
 const SKIP_TAGS={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,svg:1,SVG:1,CANVAS:1,TITLE:1};
@@ -1275,7 +1288,56 @@ const haptic=(()=>{let lbl=null;return (kind)=>{try{
 }catch(e){}};})();
 function countUp(el,to,pre,suf,ms){if(!el||!(to>0))return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=pre+to.toLocaleString()+suf;return;}const t0=performance.now(),D=ms||900;const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);el.textContent=pre+Math.round(to*e).toLocaleString()+suf;if(k<1)requestAnimationFrame(f);};el.textContent=pre+"0"+suf;requestAnimationFrame(f);}
 
-const TYPES={run:"Run",walk:"Walk",hike:"Hike",ride:"Ride",lift:"Lift",climb:"Boulder",hang:"Hangboard",pickle:"Pickleball",stair:"Stairmaster",other:"Other"};
+const TYPES={run:"Run",walk:"Walk",hike:"Hike",ride:"Ride",lift:"Lift",climb:"Boulder",hang:"Hangboard",pickle:"Pickleball",stair:"Stairmaster",hoops:"Basketball",other:"Other"};
+/* ================= basketball (solo shootaround: one ball, you rebound yourself) ================= */
+const HZONES=[["lay","Layups and close"],["mid","Mid-range"],["three","Threes"],["ft","Free throws"]];
+const HLV=["easy","medium","hard","pro"],HLVN={easy:"Easy",medium:"Medium",hard:"Hard",pro:"Pro"};
+/* unit: max = higher score is better (reach t), min = lower is better (at most t), win = beat it or not.
+   att: fixed attempts, so the score also gives makes and attempts for the zone totals. Targets assume one ball and no rebounder. */
+const HDRILLS=[
+ {id:"mikan",g:"Finishing",n:"Mikan drill",z:"lay",u:"max",lab:"Makes in 60 s",d:"Alternate right- and left-hand layups under the rim without letting the ball touch the floor.",t:{easy:12,medium:18,hard:24,pro:30},mk:1},
+ {id:"rmikan",g:"Finishing",n:"Reverse Mikan",z:"lay",u:"max",lab:"Makes in 60 s",d:"Same rhythm, but reverse layups on the far side of the rim.",t:{easy:8,medium:12,hard:16,pro:22},mk:1},
+ {id:"xout",g:"Finishing",n:"X-out layups",z:"lay",u:"max",lab:"Makes in 60 s",d:"Layup, grab it, dribble out to the opposite elbow, come back for the other hand.",t:{easy:5,medium:7,hard:9,pro:11},mk:1},
+ {id:"form",g:"Form + free throws",n:"One-hand form shooting",z:"lay",u:"max",lab:"Makes of 50",att:50,d:"10 shots from each of 5 spots, 3 to 5 feet out, shooting hand only. A shot with bad form doesn't count.",t:{easy:30,medium:36,hard:42,pro:46}},
+ {id:"ft",g:"Form + free throws",n:"Free throws",z:"ft",u:"max",lab:"Makes of 20",att:20,d:"20 free throws, same routine every time. Rebound and walk back to the line.",t:{easy:10,medium:13,hard:16,pro:18}},
+ {id:"ftrow",g:"Form + free throws",n:"Free throws in a row",z:"ft",u:"max",lab:"Best streak",d:"Keep shooting until you miss. Your longest run counts.",t:{easy:3,medium:5,hard:10,pro:20},streak:1},
+ {id:"atw",g:"Spot shooting",n:"Around the world",z:"mid",u:"min",lab:"Shots to finish",d:"5 spots baseline to baseline. Move on after a make.",spec:{easy:"Mid-range, 1 make per spot",medium:"Mid-range, there and back (10 makes)",hard:"Threes, 1 make per spot",pro:"Threes, there and back (10 makes)"},zl:{hard:"three",pro:"three"},t:{easy:12,medium:20,hard:14,pro:24}},
+ {id:"spot5",g:"Spot shooting",n:"5-spot threes",z:"three",u:"max",lab:"Makes of 50",att:50,d:"10 threes from each corner, wing and the top. Rebound your own and sprint back to the spot.",t:{easy:15,medium:20,hard:25,pro:30}},
+ {id:"m100",g:"Spot shooting",n:"100 makes",z:"mid",u:"min",lab:"Minutes",d:"Catch-and-shoot around the arc until you hit 100. Timed, so chase your rebounds.",spec:{easy:"Mid-range, under 45 min",medium:"Mid-range, under 35 min",hard:"Threes, under 45 min",pro:"Threes, under 30 min"},zl:{hard:"three",pro:"three"},t:{easy:45,medium:35,hard:45,pro:30}},
+ {id:"pullup",g:"Spot shooting",n:"Pull-ups off the dribble",z:"mid",u:"max",lab:"Makes of 20",att:20,d:"One or two hard dribbles from the wing or top, rise and shoot from the elbow. 10 each direction.",t:{easy:8,medium:10,hard:12,pro:14}},
+ {id:"btp",g:"Games vs yourself",n:"Beat the Pro",z:"mid",u:"win",lab:"Won?",d:"+1 for every make, the Pro gets +2 for every miss. First to the target wins.",spec:{easy:"Free throws, first to 11",medium:"Mid-range, first to 11",hard:"Threes, first to 11",pro:"Threes, first to 21"},zl:{easy:"ft",hard:"three",pro:"three"},t:{easy:11,medium:11,hard:11,pro:21}},
+ {id:"contest",g:"Games vs yourself",n:"3-point contest, one ball",z:"three",u:"max",lab:"Points of 30",d:"5 spots, 5 shots each, rebound and reset yourself. The 5th shot at each spot is the money ball, worth 2.",t:{easy:8,medium:12,hard:16,pro:20}},
+ {id:"sprint",g:"Games vs yourself",n:"Sprint and shoot",z:"mid",u:"max",lab:"Makes in 2 min",d:"Shoot, chase the rebound, sprint to half court and back to a new spot, shoot again.",t:{easy:6,medium:8,hard:10,pro:12}}];
+const hdrill=id=>HDRILLS.find(x=>x.id===id);let HADD_OPEN=false;
+const hzoneOf=(D,lvl)=>(D.zl&&D.zl[lvl])||D.z;
+const hcleared=r=>{const D=hdrill(r.id);if(!D)return false;const t=D.t[r.lvl];if(D.u==="win")return !!r.won;if(r.score==null||r.score==="")return false;return D.u==="min"?+r.score<=t&&+r.score>0:+r.score>=t;};
+const htarget=(D,lvl)=>D.u==="win"?D.spec[lvl]:D.u==="min"?(D.lab==="Minutes"?D.spec[lvl]:`${D.spec[lvl]}, in ${D.t[lvl]} shots or fewer`):`${D.t[lvl]}+ ${D.lab.toLowerCase()}`;
+/* makes and attempts that a drill result tells us, for the zone totals */
+function hDrillShots(r){const D=hdrill(r.id);if(!D||r.score==null||r.score==="")return null;const z=hzoneOf(D,r.lvl),s=+r.score;
+  if(D.att)return {z,m:Math.min(s,D.att),a:D.att};if(D.mk)return {z,m:s,a:s};return null;}
+function hShots(s){const o={};HZONES.forEach(([k])=>{const v=s.shots&&s.shots[k];o[k]=v&&(v[1]||v[0])?[+v[0]||0,+v[1]||0]:[0,0];});return o;}
+function hTot(s){const z=hShots(s);let m=0,a=0;for(const k in z){m+=z[k][0];a+=z[k][1];}return {m,a,z};}
+const hPct=(m,a)=>a?Math.round(m/a*100):null;
+/* level you're on for a drill, and whether you're ready to move up: cleared your current level twice */
+function hLevelFor(id){const by={};live().filter(s=>s.type==="hoops").sort(chrono).forEach(s=>(s.drills||[]).forEach(r=>{if(r.id===id&&hcleared(r))by[r.lvl]=(by[r.lvl]||0)+1;}));
+  let cur="easy";for(const l of HLV)if(by[l])cur=l;const i=HLV.indexOf(cur),ready=(by[cur]||0)>=2&&i<3;return {lvl:cur,ready,next:ready?HLV[i+1]:null,clears:by};}
+function genHoops(o){
+  const why=[],lv=o.hlvl||"auto",n=Math.max(3,Math.min(8,Math.round(o.mins/12)));
+  const pick=id=>{const L=hLevelFor(id);const lvl=lv==="auto"?(L.ready?L.next:L.lvl):lv;return {id,lvl,ready:lv==="auto"&&L.ready};};
+  const order=["form","mikan","ft","spot5","pullup","atw","btp","rmikan","contest","m100","sprint","xout","ftrow"];
+  let ids=order.slice(0,n);if(o.effort==="hard"||o.effort==="max"){ids=ids.filter(x=>x!=="ftrow");if(!ids.includes("sprint"))ids.splice(ids.length-1,0,"sprint");}
+  if(o.mins<45)ids=ids.filter(x=>x!=="m100");
+  if(!ids.includes("ft"))ids.push("ft");
+  const ds=ids.map(pick);
+  why.push(lv==="auto"?"Each drill is set at the level you've reached. A drill moves up a level once you've cleared it twice.":`Every drill at ${HLVN[lv]}.`);
+  if(ds.some(x=>x.ready))why.push(`Ready to move up: ${ds.filter(x=>x.ready).map(x=>hdrill(x.id).n).join(", ")}.`);
+  why.push("Built for one ball and no rebounder: targets allow for chasing your own misses.");
+  const item=x=>{const D=hdrill(x.id);return {text:`${D.n} · ${HLVN[x.lvl]}: ${htarget(D,x.lvl)}`,hd:x};};
+  const warm=ds.filter(x=>["form","mikan","rmikan","xout"].includes(x.id)),main=ds.filter(x=>!warm.includes(x)&&x.id!=="ft"),ft=ds.filter(x=>x.id==="ft");
+  return {type:"hoops",title:"Shootaround",why,rpe:{easy:4,moderate:6,hard:7,max:8}[o.effort]||6,est:o.mins,hdrills:ds,
+    blocks:[{n:"Warm-up",items:[{text:"Two minutes of easy dribbling, then stretch your wrists, calves and hips"},...warm.map(item)]},{n:"Shooting",items:main.map(item)},{n:"Finish tired",items:[...ft.map(item),{text:"Cool down: walk, then stretch calves and quads"}]}]};
+}
+
 const DIST_TYPES=["run","walk","hike","ride","other"];
 const EFFORTS={
   run:[[400,"400m"],[800,"800m"],[1000,"1K"],[1609.34,"1 mile"],[3218.69,"2 mile"],[5000,"5K"],[10000,"10K"],[16093.4,"10 mile"],[21097.5,"Half marathon"],[42195,"Marathon"]],
@@ -1368,7 +1430,7 @@ const hasTimes=s=>!!(s.track&&s.track.length>1&&s.track[0][3]!=null);
 function defaultTitle(type,time){
   let part="";
   if(time){const h=+time.split(":")[0];part=h<5?"Night ":h<12?"Morning ":h<17?"Afternoon ":h<21?"Evening ":"Night ";}
-  const name={run:"Run",walk:"Walk",hike:"Hike",ride:"Ride",lift:"Lifting session",climb:"Bouldering session",hang:"Hangboard session",pickle:"Pickleball",stair:"Stairmaster",other:"Workout"}[type];
+  const name={run:"Run",walk:"Walk",hike:"Hike",ride:"Ride",lift:"Lifting session",climb:"Bouldering session",hang:"Hangboard session",pickle:"Pickleball",stair:"Stairmaster",hoops:"Shootaround",other:"Workout"}[type];
   return cap(part+(part?name.toLowerCase():name));
 }
 const titleOf=s=>s.title||(s.type==="climb"&&boardOf(s)?defaultTitle(s.type,s.time).replace(/bouldering session/i,boardOf(s).short.replace(" 2024","")+" session"):defaultTitle(s.type,s.time));
@@ -1398,7 +1460,7 @@ const TERRAIN_SLOW={flat:1,rolling:1.06,hilly:1.16,steep:1.32};
 const runPlaces=()=>places().filter(p=>!["climbgym","gym","pool","court"].includes(p.kind));
 const CLIMB_KINDS=["climbgym","crag","other"];
 // which kinds of place make sense for each activity ("other" places always show)
-const PLACE_FOR={climb:["climbgym","crag"],hang:["climbgym","gym","home"],lift:["gym","climbgym","home"],run:["track","park","trail","road","mountain","gym","home"],walk:["park","trail","road","track","mountain","gym"],hike:["mountain","trail","park","crag"],ride:["road","trail","park","mountain","gym","home"],pickle:["court"],stair:["gym","home","park"]};
+const PLACE_FOR={climb:["climbgym","crag"],hang:["climbgym","gym","home"],lift:["gym","climbgym","home"],run:["track","park","trail","road","mountain","gym","home"],walk:["park","trail","road","track","mountain","gym"],hike:["mountain","trail","park","crag"],ride:["road","trail","park","mountain","gym","home"],pickle:["court"],stair:["gym","home","park"],hoops:["court","gym","park","home"]};
 const placeFits=(p,type)=>!p||p.kind==="other"||!PLACE_FOR[type]||PLACE_FOR[type].includes(p.kind);
 const placesFor=(type,keep)=>places().filter(p=>placeFits(p,type)||(keep&&p.id===keep));
 // logos of the gyms in Metro Manila, matched by place name (your own uploaded logo wins)
@@ -2079,7 +2141,20 @@ const ACC=[
   {id:"d5",icon:"🗓️",name:"Five-day week",desc:"Work out on 5 different days in one week",xp:150,test:(s,c)=>c.weekDays[weekKey(s.date)].size>=5},
   {id:"m20",icon:"📆",name:"Twenty in a month",desc:"Log 20 workouts in one calendar month",xp:250,test:(s,c)=>c.months[s.date.slice(0,7)]>=20},
   {id:"allr",icon:"🔀",name:"All-rounder",desc:"Do 4 different activity types in one week",xp:150,test:(s,c)=>c.weekTypes[weekKey(s.date)].size>=4},
-  {id:"jack",icon:"🃏",name:"Jack of all trades",desc:"Log every activity type at least once",xp:300,prog:c=>[[...c.types].filter(t=>t!=="pickle"&&t!=="stair").length,Object.keys(TYPES).length-2]},
+  {id:"jack",icon:"🃏",name:"Jack of all trades",desc:"Log every activity type at least once",xp:300,prog:c=>[[...c.types].filter(t=>t!=="pickle"&&t!=="stair"&&t!=="hoops").length,Object.keys(TYPES).length-3]},
+  {id:"hp100",icon:"🏀",name:"Nothing but Net",desc:"Make 100 shots",xp:100,prog:c=>[c.hMakes||0,100]},
+  {id:"hp500",icon:"🏀",name:"Bang!",desc:"Make 500 shots",xp:200,prog:c=>[c.hMakes||0,500]},
+  {id:"hp1k",icon:"🏀",name:"Swish",desc:"Make 1,000 shots",xp:400,prog:c=>[c.hMakes||0,1000]},
+  {id:"hp20k",icon:"🏀",name:"20,000 Shots",desc:"Take 20,000 shots, like the summer training in Slam Dunk",xp:1000,prog:c=>[c.hAtt||0,20000]},
+  {id:"hp3s",icon:"🎯",name:"From Downtown",desc:"Make 100 threes",xp:250,prog:c=>[c.h3||0,100]},
+  {id:"hpft50",icon:"🎯",name:"Charity Stripe",desc:"Make 50 free throws in one session",xp:150,test:s=>s.type==="hoops"&&hShots(s).ft[0]>=50},
+  {id:"hphot",icon:"🔥",name:"Heating Up",desc:"Make 10 shots in a row",xp:150,prog:c=>[c.hStreak||0,10]},
+  {id:"hpfire",icon:"🔥",name:"On Fire",desc:"Make 25 free throws in a row",xp:300,prog:c=>[c.hFtRow||0,25]},
+  {id:"hpperf",icon:"💥",name:"Boomshakalaka",desc:"A perfect drill: every shot in a fixed-shot drill, or 30 in the 3-point contest",xp:300,test:s=>s.type==="hoops"&&(s.drills||[]).some(r=>{const D=hdrill(r.id);return D&&r.score!=null&&((D.att&&+r.score>=D.att)||(r.id==="contest"&&+r.score>=30));})},
+  {id:"hphard",icon:"🏅",name:"Hoosiers",desc:"Clear any basketball drill at Hard",xp:150,prog:c=>[c.hHard?1:0,1]},
+  {id:"hpmikan",icon:"🏅",name:"Mikan Rule",desc:"Clear the Mikan drill at Pro",xp:200,test:s=>s.type==="hoops"&&(s.drills||[]).some(r=>r.id==="mikan"&&r.lvl==="pro"&&hcleared(r))},
+  {id:"hppro5",icon:"🎮",name:"Monstars",desc:"Clear 5 different drills at Pro",xp:400,prog:c=>[c.hProN||0,5]},
+  {id:"hpall",icon:"🏆",name:"Gym Rat",desc:"Clear every basketball drill at Pro",xp:1000,prog:c=>[c.hProN||0,HDRILLS.length]},
   {id:"d100",icon:"💯",name:"Century of days",desc:"Work out on 100 different days",xp:300,prog:c=>[c.days.size,100]},
   {id:"dawn",icon:"🌄",name:"Dawn patrol",desc:"Start 10 workouts before 6:00 am",xp:150,prog:c=>[c.early,10]},
   {id:"5k",icon:"🥾",name:"5K finisher",desc:"Run at least 5 km in one go",test:s=>s.type==="run"&&s.dist>=5},
@@ -2162,6 +2237,12 @@ function cats(s){
   if(s.type!=="lift"&&s.type!=="climb"&&s.elev>0)out.push({key:"climb-"+s.type,kind:"biggest",noun:T+" climb",value:s.elev,dir:1,fmt:fmtElev});
   if(s.maxEle!=null&&s.type!=="lift"&&s.type!=="climb")out.push({key:"alt",kind:"highest",noun:"elevation reached",value:s.maxEle,dir:1,fmt:fmtElev});
   for(const [D,name] of EFFORTS[s.type]||[]){const v=s.efforts&&s.efforts[String(D)];if(v>0)out.push({key:`eff-${s.type}-${D}`,kind:"fastest",noun:name,value:v,dir:-1,fmt:fmtClock,pr:true,sub:s.type==="ride"?fmtSpeed(D/1000,v):fmtPace(v/(D/1000))});}
+  if(s.type==="hoops"){const T=hTot(s);
+    if(T.m>0)out.push({key:"hp-makes",kind:"most",noun:"makes in a session",value:T.m,dir:1,fmt:v=>v+(v===1?" make":" makes")});
+    if(T.z.three[1]>=20)out.push({key:"hp-3",kind:"best",noun:"3-point percentage",value:T.z.three[0]/T.z.three[1]*100,dir:1,fmt:v=>Math.round(v)+"%"});
+    if(T.z.ft[1]>=20)out.push({key:"hp-ft",kind:"best",noun:"free-throw percentage",value:T.z.ft[0]/T.z.ft[1]*100,dir:1,fmt:v=>Math.round(v)+"%"});
+    if(s.ftRow>0)out.push({key:"hp-ftrow",kind:"most",noun:"free throws in a row",value:s.ftRow,dir:1,fmt:v=>String(v)});
+    (s.drills||[]).forEach(r=>{const D=hdrill(r.id);if(!D||D.u==="win"||r.score==null||r.score===""||!(+r.score>0))return;out.push({key:`hd-${r.id}-${r.lvl}`,kind:D.u==="min"?"fastest":"best",noun:`${D.n} (${HLVN[r.lvl]})`,value:+r.score,dir:D.u==="min"?-1:1,fmt:v=>`${v} ${D.lab==="Minutes"?"min":D.lab.toLowerCase().split(" ")[0]}`});});}
   if(s.type==="pickle"&&s.won>0)out.push({key:"pk-won",kind:"most",noun:"pickleball games won",value:s.won,dir:1,fmt:v=>v+(v===1?" game":" games")});
   if(s.type==="stair"&&s.floors>0)out.push({key:"st-floors",kind:"most",noun:"stairmaster floors",value:s.floors,dir:1,fmt:v=>Math.round(v)+(v===1?" floor":" floors")});
   if(s.type==="stair"&&s.sdist>0)out.push({key:"st-dist",kind:"longest",noun:"stairmaster distance",value:s.sdist,dir:1,fmt:fmtDist});
@@ -2226,8 +2307,9 @@ function compute(){
     add(20,"Workout logged");
     // effort is the base for every sport: minutes × effort rating (1–10), the way coaches compare training load across sports.
     // Without a rating, a typical effort for the sport stands in. Performance bonuses below sit on top, kept smaller than the base.
-    if(s.dur){const RD={run:6,walk:3,hike:5,ride:5,lift:6,climb:6,hang:7,pickle:5,stair:7,other:4},e=s.rpe||RD[s.type]||5,m=Math.min(s.dur/60,240);
+    if(s.dur){const RD={run:6,walk:3,hike:5,ride:5,lift:6,climb:6,hang:7,pickle:5,stair:7,hoops:6,other:4},e=s.rpe||RD[s.type]||5,m=Math.min(s.dur/60,240);
       add(m*e*(s.type==="lift"?.21:.28),s.rpe?`Effort, ${Math.round(m)} min at ${s.rpe}/10`:`Time, ${Math.round(m)} min`);}
+    if(s.type==="hoops"){const T=hTot(s);if(T.m)add(Math.min(200,T.m),`${T.m} makes`);const HB={easy:20,medium:40,hard:80,pro:160};(s.drills||[]).filter(hcleared).forEach(r=>add(HB[r.lvl]||0,`${hdrill(r.id).n}, ${HLVN[r.lvl]} cleared`));}
     if(s.type!=="lift"&&s.type!=="climb"&&s.dist)add(s.dist*({run:4,walk:2,hike:3,ride:1,other:1.5}[s.type]||1.5),"Distance");
     // speed pays: every km run faster than 7:30 /km earns more, and quick runs of 3 km or more get a tier bonus
     if(s.type==="run"&&s.dist>=1&&s.dur){const pace=s.dur/60/s.dist;if(pace>2.5&&pace<7.5){add(s.dist*(7.5-pace)*5,`Pace, ${fmtPace(pace*60)}`);
@@ -2286,6 +2368,9 @@ function compute(){
     if(s.time&&s.time<"06:00")ctx.early++;
     ctx.vol+=volume(s);
     if(s.type==="climb"){ctx.sends+=sends(s).length;ctx.flashes+=flashes(s).length;}
+    if(s.type==="hoops"){const T=hTot(s);ctx.hMakes=(ctx.hMakes||0)+T.m;ctx.hAtt=(ctx.hAtt||0)+T.a;ctx.h3=(ctx.h3||0)+T.z.three[0];ctx.hStreak=Math.max(ctx.hStreak||0,s.streak||0);ctx.hFtRow=Math.max(ctx.hFtRow||0,s.ftRow||0);
+      ctx.hClr=ctx.hClr||{};(s.drills||[]).filter(hcleared).forEach(r=>{ctx.hClr[r.id]=ctx.hClr[r.id]||new Set();ctx.hClr[r.id].add(r.lvl);});
+      ctx.hProN=Object.values(ctx.hClr).filter(x=>x.has("pro")).length;ctx.hHard=Object.values(ctx.hClr).some(x=>x.has("hard")||x.has("pro"));}
     const mk=s.date.slice(0,7);ctx.months[mk]=(ctx.months[mk]||0)+1;
     const wk=weekKey(s.date);
     if(!ctx.weeks[wk]){
@@ -2659,7 +2744,7 @@ function effortOf(s){
   const mh=maxHR(),rh=bio().rhr;
   if(s.hr&&mh&&rh&&mh>rh){const p=(s.hr-rh)/(mh-rh);return {v:Math.max(1,Math.min(10,Math.round(p*10))),est:true};}
   const pt=s.placeId&&typeof placeById==="function"&&placeById(s.placeId);
-  return {v:({lift:6,climb:6,hang:7,run:5,ride:5,walk:3,hike:5,pickle:6,stair:7,other:5}[s.type]||5)+(pt&&pt.terrain==="steep"&&(s.type==="run"||s.type==="walk")?1:0),est:true};
+  return {v:({lift:6,climb:6,hang:7,run:5,ride:5,walk:3,hike:5,pickle:6,stair:7,hoops:6,other:5}[s.type]||5)+(pt&&pt.terrain==="steep"&&(s.type==="run"||s.type==="walk")?1:0),est:true};
 }
 const loadOf=s=>effortOf(s).v*(s.dur||0)/60;
 const recoveryHours=s=>Math.max(4,Math.min(72,12+(loadOf(s)-150)/12));
@@ -3092,6 +3177,10 @@ function cardNums(s){
     if(s.sdist)out.push(["Distance",fmtDist(s.sdist)]);
     if(s.elev)out.push(["Vertical",fmtElev(s.elev)]);
     if(s.dur)out.push(["Time",fmtDur(s.dur)]);
+  }else if(s.type==="hoops"){
+    const T=hTot(s);if(T.a)out.push(["Makes",`${T.m}/${T.a}`]);if(T.a)out.push(["FG",hPct(T.m,T.a)+"%"]);
+    const dc=(s.drills||[]).filter(hcleared).length;if((s.drills||[]).length)out.push(["Drills cleared",`${dc}/${s.drills.length}`]);
+    if(s.dur)out.push(["Time",fmtDur(s.dur)]);
   }else if(s.type==="pickle"){
     if(s.games)out.push(["Games won",(s.won||0)+"/"+s.games]);
     if(s.games)out.push(["Win rate",Math.round((s.won||0)/s.games*100)+"%"]);
@@ -3236,6 +3325,7 @@ function renderRecords(){
   </div>`;
   html+=renderClimbRecords(all);
   html+=renderPickleRecords(all);
+  html+=renderHoopsRecords(all);
   html+=renderStairRecords(all);
   const bp20=best(rides,s=>s.p20||null);
   html+=`<h2 class="sec" style="--c:var(--ride)"><i></i>Cycling</h2><div class="recs">
@@ -3541,6 +3631,21 @@ function renderStairRecords(all){
   if(sd)html+=`<div class="rec" style="--c:var(--stair)"><div class="l">Distance stepped</div><div class="v">${fmtDist(sd)}</div><div class="s">All sessions</div></div>`;
   if(vert)html+=`<div class="rec" style="--c:var(--stair)"><div class="l">Vertical</div><div class="v">${fmtElev(vert)}</div><div class="s">${ev>=.1?`${ev.toFixed(ev>=10?0:1)}× Everest`:`${Math.round(vert/330*10)/10}× the Eiffel Tower`}</div></div>`;
   html+=`</div>`;
+  return html;
+}
+function renderHoopsRecords(all){
+  const P=all.filter(s=>s.type==="hoops");if(!P.length)return "";
+  const Z={};HZONES.forEach(([k])=>Z[k]=[0,0]);let M=0,A=0;P.forEach(s=>{const T=hTot(s);M+=T.m;A+=T.a;for(const k in Z){Z[k][0]+=T.z[k][0];Z[k][1]+=T.z[k][1];}});
+  let html=`<h2 class="sec" style="--c:var(--hoops)"><i></i>Basketball</h2><div class="recs">`;
+  html+=recCard("Most makes",best(P,s=>hTot(s).m||null),v=>v+(v===1?" make":" makes"),"hoops");
+  html+=recCard("Best 3PT session",best(P.filter(s=>hShots(s).three[1]>=20),s=>{const z=hShots(s).three;return z[0]/z[1]*100;}),v=>Math.round(v)+"%","hoops");
+  html+=recCard("Best free throws",best(P.filter(s=>hShots(s).ft[1]>=20),s=>{const z=hShots(s).ft;return z[0]/z[1]*100;}),v=>Math.round(v)+"%","hoops");
+  html+=recCard("Free throws in a row",best(P,s=>s.ftRow||null),v=>String(v),"hoops");
+  html+=`<div class="rec" style="--c:var(--hoops)"><div class="l">Makes</div><div class="v">${M.toLocaleString()}</div><div class="s">${A?`${hPct(M,A)}% of ${A.toLocaleString()} shots`:"No shots logged yet"}</div></div>`;
+  HZONES.forEach(([k,n])=>{if(Z[k][1])html+=`<div class="rec" style="--c:var(--hoops)"><div class="l">${n}</div><div class="v">${hPct(Z[k][0],Z[k][1])}%</div><div class="s">${Z[k][0]} of ${Z[k][1]}</div></div>`;});
+  html+=`</div>`;
+  const rows=HDRILLS.map(D=>{const L=hLevelFor(D.id),any=Object.keys(L.clears).length;return any?`<div class="hdr-row"><b>${esc(D.n)}</b><span>${HLV.map(l=>`<i class="hlv${L.clears[l]?" on":""}" title="${HLVN[l]}">${HLVN[l][0]}</i>`).join("")}</span>${L.ready?`<em>Ready for ${HLVN[L.next]}</em>`:""}</div>`:"";}).join("");
+  if(rows)html+=`<h3 class="sub-h">Drill levels cleared</h3><div class="hdr-list">${rows}</div>`;
   return html;
 }
 function renderPickleRecords(all){
@@ -4110,7 +4215,7 @@ function workoutKcal(s){
   if((s.type==="run")&&s.dist)return kg*s.dist*1.0*(1+(elevOf(s)||0)/Math.max(1,s.dist*1000)*8);
   if((s.type==="walk"||s.type==="hike")&&s.dist)return kg*s.dist*.65+(elevOf(s)||0)*kg*.0075;
   if(s.type==="ride"&&s.dist)return kg*s.dist*.28;
-  const met={lift:5,climb:6.5,hang:4,pickle:6.5,stair:9,other:6,run:9,walk:3.5,hike:6,ride:7}[s.type]||6;
+  const met={lift:5,climb:6.5,hang:4,pickle:6.5,stair:9,hoops:4.5,other:6,run:9,walk:3.5,hike:6,ride:7}[s.type]||6;
   return met*kg*h*fx;
 }
 function bmrNow(){const b=bio(),kg=weightOn(keyOf(new Date()))||b.weight;if(!kg||!b.height||!b.age||!b.sex)return null;return Math.round(10*kg+6.25*b.height-5*b.age+(b.sex==="f"||b.sex==="female"?-161:5));}
@@ -4499,7 +4604,7 @@ function openForm(existing,preset){
   const v=x=>x==null?"":x;
   const draw=()=>{
     const h=Math.floor((d.dur||0)/3600),m=Math.floor((d.dur||0)%3600/60),s=Math.round((d.dur||0)%60);
-    const isLift=d.type==="lift",isClimb=d.type==="climb",isHang=d.type==="hang",isPickle=d.type==="pickle",isStair=d.type==="stair",noRoute=isLift||isClimb||isHang||isPickle||isStair;
+    const isLift=d.type==="lift",isClimb=d.type==="climb",isHang=d.type==="hang",isPickle=d.type==="pickle",isStair=d.type==="stair",isHoops=d.type==="hoops",noRoute=isLift||isClimb||isHang||isPickle||isStair||isHoops;
     let body=tgtFormHTML(d)+(isClimb&&!existing?`<h3>Bouldering session</h3><p class="sub">Tap + on a grade every time you send. Your count is kept on this phone until you save, even if you close the app.</p>`:`<h3>${existing?"Edit workout":"Add workout"}</h3><p class="sub">Copy the numbers from your other app, or import a GPX file. Only time is required.</p>`);
     if(!noRoute){
       body+=d.track?`<div class="gpx" style="--c:${col(d.type)}"><div class="route" style="margin:0;width:88px;flex:none">${routeSVG(d.track,{w:220,h:160,pad:12,sw:5})}</div><p style="flex:1">Route attached with ${d.track.length} points.${Object.keys(d.efforts).length?" Best efforts were calculated from it.":""}</p><button class="btn" id="rmroute">Remove</button></div>`
@@ -4552,6 +4657,21 @@ function openForm(existing,preset){
       <div class="grid2" style="margin-top:14px"><div><label for="f-gp">Games played</label><input id="f-gp" type="number" inputmode="numeric" min="0" placeholder="0" value="${v(d.games)}"></div>
       <div><label for="f-gw">Games won</label><input id="f-gw" type="number" inputmode="numeric" min="0" placeholder="0" value="${v(d.won)}"></div></div>
       <p class="hint">Games are kept per session, so you can see your win rate and most games won in Records.</p>`;
+    }
+    if(isHoops){
+      const T=hShots(d);d.drills=d.drills||[];
+      const drow=(r,i)=>{const D=hdrill(r.id);if(!D)return "";const L=hLevelFor(r.id),ok=hcleared(r);
+        return `<div class="hdrill"><div class="hd-top"><b>${esc(D.n)}</b>${ok?`<span class="hd-ok">Cleared</span>`:""}<button type="button" class="hd-x" data-hrm="${i}" aria-label="Remove ${esc(D.n)}">×</button></div>
+        <div class="seg hd-lv">${HLV.map(l=>`<button type="button" data-hlv="${i}:${l}" aria-pressed="${r.lvl===l}">${HLVN[l]}</button>`).join("")}</div>
+        <p class="hint">${esc(D.d)} <b>Target:</b> ${esc(htarget(D,r.lvl))}.${L.ready&&HLV.indexOf(r.lvl)<HLV.indexOf(L.next)?` You've cleared ${HLVN[L.lvl]} twice, so try ${HLVN[L.next]}.`:""}</p>
+        ${D.u==="win"?`<div class="seg">${[["1","Won"],["0","Lost"]].map(([v0,n])=>`<button type="button" data-hwon="${i}:${v0}" aria-pressed="${r.won!=null&&String(+!!r.won)===v0}">${n}</button>`).join("")}</div>`
+          :`<input data-hsc="${i}" type="number" inputmode="numeric" min="0" placeholder="${esc(D.lab)}" value="${r.score??""}" aria-label="${esc(D.n)}: ${esc(D.lab)}"><p class="hint" style="margin-top:4px">${esc(D.lab)}</p>`}</div>`;};
+      const groups=[...new Set(HDRILLS.map(x=>x.g))];
+      body+=`<label>Shots</label><p class="hint" style="margin-top:0">Made and taken, by zone. Leave a zone empty and your drill results fill it in when you save.</p>
+      <div class="hzones">${HZONES.map(([k,n])=>`<div class="hz"><span>${n}</span><input id="hz-${k}-m" type="number" inputmode="numeric" min="0" placeholder="Made" value="${T[k][1]||T[k][0]?T[k][0]:""}" aria-label="${n} made"><input id="hz-${k}-a" type="number" inputmode="numeric" min="0" placeholder="Taken" value="${T[k][1]||""}" aria-label="${n} taken"></div>`).join("")}</div>
+      <div class="grid2" style="margin-top:14px"><div><label for="f-ftrow">Free throws in a row</label><input id="f-ftrow" type="number" inputmode="numeric" min="0" placeholder="Best" value="${v(d.ftRow)}"></div><div><label for="f-hstreak">Makes in a row</label><input id="f-hstreak" type="number" inputmode="numeric" min="0" placeholder="Best" value="${v(d.streak)}"></div></div>
+      <label>Drills</label>${d.drills.map(drow).join("")}
+      <details class="hadd"${!d.drills.length||HADD_OPEN?" open":""}><summary>+ Add a drill</summary>${groups.map(g=>`<p class="hint" style="margin:10px 0 6px">${g}</p><div class="tchips" style="--c:var(--hoops);--ct:#fff">${HDRILLS.filter(x=>x.g===g).map(x=>{const L=hLevelFor(x.id);return `<button type="button" class="tchip" data-hadd="${x.id}">${esc(x.n)}${L.clears[L.lvl]?` · ${HLVN[L.ready?L.next:L.lvl]}`:""}</button>`;}).join("")}</div>`).join("")}</details>`;
     }
     if(isStair){
       const smode=d.smode||(d.sdist&&!d.floors?"dist":"floors");
@@ -4644,6 +4764,8 @@ function openForm(existing,preset){
     if($("f-smode")){const sm=$("f-smode").querySelector('[aria-pressed="true"]');d.smode=sm?sm.dataset.sm:"floors";d.lvl=num($("f-lvl").value);
       if($("f-fl"))d.floors=num($("f-fl").value);if($("f-sd")){const x=num($("f-sd").value);d.sdist=x!=null&&x>0?fromDispDist(x):null;}}
     if($("f-gp")){d.games=num($("f-gp").value);d.won=num($("f-gw").value);if(!d.fmt)d.fmt="doubles";}
+    if($("hz-lay-m")){d.shots={};HZONES.forEach(([k])=>{const m0=num($(`hz-${k}-m`).value),a0=num($(`hz-${k}-a`).value);if(m0!=null||a0!=null)d.shots[k]=[m0||0,Math.max(a0||0,m0||0)];});d.ftRow=num($("f-ftrow").value);d.streak=num($("f-hstreak").value);
+      document.querySelectorAll("[data-hsc]").forEach(i=>{const r=d.drills&&d.drills[+i.dataset.hsc];if(r)r.score=num(i.value);});}
     if($("f-pw")){d.pw=num($("f-pw").value);d.np=num($("f-np").value);d.p20=num($("f-p20").value);d.pmax=num($("f-pmax").value);}
     document.querySelectorAll(".pname").forEach(i=>{const p=d.probs[+i.dataset.i];if(p)p.name=i.value.trim();});
     if($("f-dist")){const x=num($("f-dist").value);d.dist=x!=null&&x>0?fromDispDist(x):null;const el=num($("f-elev").value);
@@ -4683,6 +4805,11 @@ function openForm(existing,preset){
       d.placeId=p.id;placeTouched=true;addingPlace=false;makeDefault=!settings.defPlace||!settings.defPlace[d.type];draw();toast("Place added");
     };
     $("sheet").querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{read();d.fmt=b.dataset.pf;draw();});
+    $("sheet").querySelectorAll("[data-hadd]").forEach(b=>b.onclick=()=>{read();HADD_OPEN=true;const L=hLevelFor(b.dataset.hadd);d.drills=d.drills||[];d.drills.push({id:b.dataset.hadd,lvl:L.ready?L.next:L.lvl,score:null});haptic("light");draw();});
+    {const ha=$("sheet").querySelector(".hadd");if(ha)ha.ontoggle=()=>{HADD_OPEN=ha.open;};}
+    $("sheet").querySelectorAll("[data-hrm]").forEach(b=>b.onclick=()=>{read();d.drills.splice(+b.dataset.hrm,1);draw();});
+    $("sheet").querySelectorAll("[data-hlv]").forEach(b=>b.onclick=()=>{read();const [i,l]=b.dataset.hlv.split(":");d.drills[+i].lvl=l;draw();});
+    $("sheet").querySelectorAll("[data-hwon]").forEach(b=>b.onclick=()=>{read();const [i,w]=b.dataset.hwon.split(":");d.drills[+i].won=w==="1";draw();});
     $("sheet").querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{read();d.smode=b.dataset.sm;draw();});
     $("sheet").querySelectorAll("[data-tread]").forEach(b=>b.onclick=()=>{read();const on=b.dataset.tread==="1";if(on===!!d.tread)return;if(on){d.tread=true;d.elev=null;}else{delete d.tread;delete d.incl;d.elev=null;}haptic("light");draw();});
     if($("stest")){const upd=()=>{const g=id=>$(id)?num($(id).value):null,sd=g("f-sd"),dur=(g("f-h")||0)*3600+(g("f-m")||0)*60+(g("f-s")||0),fl=g("f-fl");
@@ -4805,6 +4932,13 @@ function openForm(existing,preset){
       {const dp={...(settings.defPlace||{})};let ch=false;if(makeDefault&&d.placeId&&dp[d.type]!==d.placeId){dp[d.type]=d.placeId;ch=true;}else if(!makeDefault&&dp[d.type]&&dp[d.type]===d.placeId){delete dp[d.type];ch=true;}if(ch){settings.defPlace=dp;settings.updatedAt=Date.now();saveLocal();pushSettings();}}
       if(d.type==="climb"){const L=gradeList(d.gs,d.placeId);d.probs=d.probs.map(p=>({...p,gl:L[p.g]?L[p.g].label:"?",gc:L[p.g]&&L[p.g].color||null}));}else{d.probs=[];}
       if(d.type!=="ride"){d.pw=d.np=d.p20=d.pmax=null;}
+      if(d.type!=="hoops"){delete d.shots;delete d.drills;delete d.ftRow;delete d.streak;}
+      else{d.drills=(d.drills||[]).filter(r=>hdrill(r.id));d.shots=d.shots||{};
+        // empty zones take their numbers from drills with a known shot count
+        const fill={};d.drills.forEach(r=>{const x=hDrillShots(r);if(x){fill[x.z]=fill[x.z]||[0,0];fill[x.z][0]+=x.m;fill[x.z][1]+=x.a;}});
+        for(const k in fill)if(!d.shots[k]||!(d.shots[k][0]||d.shots[k][1]))d.shots[k]=fill[k];
+        const fr=d.drills.filter(r=>r.id==="ftrow"&&r.score>0).map(r=>+r.score);if(fr.length)d.ftRow=Math.max(d.ftRow||0,...fr);
+        if(!d.ftRow)delete d.ftRow;if(!d.streak)delete d.streak;}
       if(d.type!=="pickle"){delete d.games;delete d.won;delete d.fmt;}else{if(d.games!=null)d.games=Math.max(0,Math.round(d.games));if(d.won!=null)d.won=Math.max(0,Math.round(d.won));if(d.games!=null&&d.won>d.games)d.games=d.won;if(d.won!=null&&d.games==null)d.games=d.won;}
       if(d.type!=="hike"){delete d.rests;delete d.restSec;delete d.pack;delete d.diff;delete d.cond;delete d.summit;delete d.eloss;}
       if(!["run","walk","hike","stair"].includes(d.type))delete d.steps;
@@ -4993,6 +5127,12 @@ function openDetail(s){
     if(s.floors&&s.dur)st.push(["Floors/min",(s.floors/(s.dur/60)).toFixed(1)]);
     if(s.steps)st.push(["Steps",Math.round(s.steps).toLocaleString()]);
     if(s.lvl)st.push(["Level",`${s.lvl}, ≈${stairSpm(s.lvl)} steps/min`]);
+    if(s.dur)st.push(["Time",fmtDur(s.dur)]);
+  }else if(s.type==="hoops"){
+    const T=hTot(s);if(T.a){st.push(["Makes",`${T.m} of ${T.a}`]);st.push(["Field goal",hPct(T.m,T.a)+"%"]);}
+    HZONES.forEach(([k,n])=>{const z=T.z[k];if(z[1])st.push([n,`${z[0]}/${z[1]} · ${hPct(z[0],z[1])}%`]);});
+    if(s.ftRow)st.push(["Free throws in a row",String(s.ftRow)]);if(s.streak)st.push(["Makes in a row",String(s.streak)]);
+    (s.drills||[]).forEach(r=>{const D=hdrill(r.id);if(D)st.push([`${D.n} · ${HLVN[r.lvl]}`,`${D.u==="win"?(r.won?"Won":"Lost"):r.score??"–"} ${hcleared(r)?"✓":""}`.trim()]);});
     if(s.dur)st.push(["Time",fmtDur(s.dur)]);
   }else if(s.type==="pickle"){
     if(s.games){st.push(["Games",String(s.games)]);st.push(["Won",String(s.won||0)]);st.push(["Win rate",Math.round((s.won||0)/s.games*100)+"%"]);}
@@ -5204,7 +5344,7 @@ function drawMuscleMap(x,cx,top,h,v,ink,hi){
 }
 
 const STRAVA="#FC4C02";
-const TYPE_HEX={run:"#4F8DFF",walk:"#A58BFF",hike:"#C99A5B",ride:"#2FC48D",lift:"#E8A93A",climb:"#FF5C8A",hang:"#FF8A4C",pickle:"#E4D33C",stair:"#2DD4BF",other:"#8E8E93"};
+const TYPE_HEX={run:"#4F8DFF",walk:"#A58BFF",hike:"#C99A5B",ride:"#2FC48D",lift:"#E8A93A",climb:"#FF5C8A",hang:"#FF8A4C",pickle:"#E4D33C",stair:"#2DD4BF",hoops:"#F26A2E",other:"#8E8E93"};
 const FONTS={
   sport:{num:'800 {s}px "Barlow Condensed","Arial Narrow",sans-serif',label:'600 {s}px "Barlow",system-ui,sans-serif',title:'700 {s}px "Barlow",system-ui,sans-serif',k:1},
   clean:{num:'700 {s}px "Barlow",system-ui,sans-serif',label:'500 {s}px "Barlow",system-ui,sans-serif',title:'600 {s}px "Barlow",system-ui,sans-serif',k:.78},
@@ -5279,6 +5419,9 @@ function allStats(s){
   {const tc=trackClimb(s);if(tc&&tc.maxGrade>=1&&s.type!=="lift"&&s.type!=="climb")o.push({k:"grade",l:"Max grade",v:gradeTxt(tc.maxGrade)});
    if(tc&&tc.avgGrade&&s.type!=="lift"&&s.type!=="climb")o.push({k:"agrade",l:"Avg grade",v:gradeTxt(tc.avgGrade)});
    const gp=gapOf(s);if(gp)o.push({k:"gap",l:"Adj. pace",v:fmtPace(gp)});}
+  if(s.type==="hoops"){const T=hTot(s);if(T.a){o.push({k:"hmakes",l:"Makes",v:`${T.m}/${T.a}`});o.push({k:"hfg",l:"FG",v:hPct(T.m,T.a)+"%"});}
+    if(T.z.three[1])o.push({k:"h3",l:"3PT",v:`${T.z.three[0]}/${T.z.three[1]}`});if(T.z.ft[1])o.push({k:"hft",l:"Free throws",v:`${T.z.ft[0]}/${T.z.ft[1]}`});
+    if((s.drills||[]).length)o.push({k:"hdr",l:"Drills cleared",v:`${s.drills.filter(hcleared).length}/${s.drills.length}`});}
   if(s.type==="pickle"&&s.games){o.push({k:"pkwon",l:"Games won",v:(s.won||0)+"/"+s.games});o.push({k:"pkrate",l:"Win rate",v:Math.round((s.won||0)/s.games*100)+"%"});o.push({k:"pkgames",l:"Games",v:String(s.games)});}
   if(s.type==="pickle"&&s.fmt)o.push({k:"pkfmt",l:"Format",v:s.fmt==="singles"?"Singles":"Doubles"});
   if(s.type==="stair"&&s.floors){o.push({k:"floors",l:"Floors",v:(s.fest?"≈":"")+Math.round(s.floors).toLocaleString()});if(s.dur)o.push({k:"fpm",l:"Floors/min",v:(s.floors/(s.dur/60)).toFixed(1)});}
@@ -5298,7 +5441,7 @@ function allStats(s){
   return o;
 }
 function defaultStats(s){
-  const pref={pickle:["pkwon","pkrate","time"],stair:["floors","sdist","elev","time"],run:["dist","pace","time"],walk:["dist","pace","time"],hike:["dist","elev","time"],ride:["dist","speed","time","pw"],lift:["vol","time","sets"],climb:["sends","hard","flash","time"],hang:["htime","hload","hsets"],other:["time","dist","cal"]}[s.type];
+  const pref={hoops:["hmakes","hfg","time"],pickle:["pkwon","pkrate","time"],stair:["floors","sdist","elev","time"],run:["dist","pace","time"],walk:["dist","pace","time"],hike:["dist","elev","time"],ride:["dist","speed","time","pw"],lift:["vol","time","sets"],climb:["sends","hard","flash","time"],hang:["htime","hload","hsets"],other:["time","dist","cal"]}[s.type];
   const have=allStats(s).map(x=>x.k);
   const out=pref.filter(k=>have.includes(k)).slice(0,s.type==="ride"&&s.pw?4:3);
   return out.length?out:have.slice(0,3);
@@ -5948,12 +6091,13 @@ function txW(t,sz){const k=document.createElement("canvas").getContext("2d");k.f
 
 const P3_STYLES=["tick","bib","bill"];
 function workoutSentence(s,o){
-  const verb={run:"Ran",walk:"Walked",hike:"Hiked",ride:"Rode",lift:"Lifted",climb:"Climbed",hang:"Hung on the board",pickle:"Played pickleball",stair:"Climbed",other:"Trained"}[s.type]||"Trained";
+  const verb={run:"Ran",walk:"Walked",hike:"Hiked",ride:"Rode",lift:"Lifted",climb:"Climbed",hang:"Hung on the board",pickle:"Played pickleball",stair:"Climbed",hoops:"Shot around",other:"Trained"}[s.type]||"Trained";
   let t=verb;
   if(s.dist&&DIST_TYPES.includes(s.type))t+=` ${fmtDist(s.dist)}`;
   else if(s.type==="lift"&&volume(s))t+=` ${fmtVol(volume(s))}`;
   else if(s.type==="climb"&&sends(s).length)t+=`, ${sends(s).length} ${sends(s).length===1?"send":"sends"}`;
   else if(s.type==="pickle"&&s.games)t+=`${s.fmt?" "+s.fmt:""}, won ${s.won||0} of ${s.games}`;
+  else if(s.type==="hoops"){const T=hTot(s);if(T.m)t+=`, ${T.m} makes${T.a?` of ${T.a}`:""}`;}
   else if(s.type==="stair")t+=s.floors?` ${s.fest?"about ":""}${Math.round(s.floors)} floors on the Stairmaster`:s.sdist?` ${fmtDist(s.sdist)} on the Stairmaster`:" the Stairmaster";
   if(s.dur)t+=` in ${fmtDur(s.dur)}`;
   if((s.type==="run"||s.type==="walk"||s.type==="hike")&&s.dist&&s.dur)t+=` at ${fmtPace(s.dur/s.dist)}`;
@@ -6308,7 +6452,7 @@ function parseCSVText(t){
     else if(c==='"')q=true;else if(c===","){row.push(f);f="";}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()!==""))rows.push(row);row=[];}else f+=c;}
   row.push(f);if(row.some(x=>x.trim()!==""))rows.push(row);return rows;
 }
-function csvType(v){v=String(v||"").toLowerCase();if(TYPES[v])return v;if(/pickle/.test(v))return "pickle";if(/stair|step ?mill|stepper|step ?climb/.test(v))return "stair";if(/trail ?run|run/.test(v))return "run";if(/hike/.test(v))return "hike";if(/walk/.test(v))return "walk";if(/ride|cycl|bike|spin/.test(v))return "ride";if(/weight|lift|strength|crossfit/.test(v))return "lift";if(/boulder|climb/.test(v))return "climb";if(/hang/.test(v))return "hang";return "other";}
+function csvType(v){v=String(v||"").toLowerCase();if(TYPES[v])return v;if(/pickle/.test(v))return "pickle";if(/basket|hoops|shootaround/.test(v))return "hoops";if(/stair|step ?mill|stepper|step ?climb/.test(v))return "stair";if(/trail ?run|run/.test(v))return "run";if(/hike/.test(v))return "hike";if(/walk/.test(v))return "walk";if(/ride|cycl|bike|spin/.test(v))return "ride";if(/weight|lift|strength|crossfit/.test(v))return "lift";if(/boulder|climb/.test(v))return "climb";if(/hang/.test(v))return "hang";return "other";}
 function csvDate(v){v=String(v||"").trim();let m=v.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/);if(m)return {date:`${m[1]}-${m[2]}-${m[3]}`,time:m[4]?pad(+m[4])+":"+m[5]:""};
   m=v.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4}),?\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP]M)?/i);
   if(m){const mo=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[1].toLowerCase());if(mo<0)return null;let h=+m[4];if(m[6]){const pm=/p/i.test(m[6]);if(pm&&h<12)h+=12;if(!pm&&h===12)h=0;}return {date:`${m[3]}-${pad(mo+1)}-${pad(+m[2])}`,time:pad(h)+":"+m[5]};}
@@ -10106,7 +10250,7 @@ function genCore(o){
       {n:"Cool-down",items:[{text:"2 minutes: child's pose and a gentle lying twist each side"}]}]};
 }
 function buildPlan(o){
-  if(o.coach==="off"){const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore})[o.type]({...o,feel:"fresh",noCoach:true});
+  if(o.coach==="off"){const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore,hoops:genHoops})[o.type]({...o,feel:"fresh",noCoach:true});
     pl.why.unshift(`Coach adjustments are off, so this is built at the ${({easy:"easy",moderate:"moderate",hard:"hard",max:"all-out"})[o.effort]} effort you picked, with no cuts for how you feel or your recent load.${cautionsNow().length?" Aches you've logged are still worked around. Mark them healed in Coach to train those areas.":""}`);return pl;}
   const order=["easy","moderate","hard","max"],names={easy:"easy",moderate:"moderate",hard:"hard",max:"all out"};
   let eff=o.effort;
@@ -10115,7 +10259,7 @@ function buildPlan(o){
   if(eff===o.effort&&order.indexOf(eff)>=2){const ls=loadStats(),fl=fingerLoad();
     if(ls.enough&&ls.ratio>1.5){spike=`Your training load this week is ${ls.ratio.toFixed(1)}× your 4-week average, so I've dialed this down from ${names[o.effort]} to ${names[order[order.indexOf(eff)-1]]} to keep injury risk low.`;eff=order[order.indexOf(eff)-1];}
     else if((o.type==="climb"||o.type==="hang")&&fl.enough&&fl.ratio>1.5&&fl.chronic>=90){spike=`Your finger load this week is ${fl.ratio.toFixed(1)}× your usual, so I've dialed this down from ${names[o.effort]} to ${names[order[order.indexOf(eff)-1]]}. Tendons adapt slower than muscles.`;eff=order[order.indexOf(eff)-1];}}
-  const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore})[o.type]({...o,effort:eff});
+  const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore,hoops:genHoops})[o.type]({...o,effort:eff});
   if(spike)pl.why.unshift(spike);
   else if(eff!==o.effort)pl.why.unshift(`You said you're ${o.feel}, so I've dialed it down from ${names[o.effort]} to ${names[eff]}.`);
   return pl;
@@ -10140,11 +10284,12 @@ function openPlanner(type){
     const rec=recoveryLeft();
     const g=goalFor(o.type);
     openSheet(`<h3>Start a workout</h3><p class="sub">Answer a few quick questions and I'll build today's session.</p>
-      <label>Activity</label><div class="seg seg-wrap" data-po="type">${[["lift","Lift"],["run","Run"],["ride","Ride"],["hike","Hike"],["climb","Boulder"],["hang","Board"],["core","Core"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.type===v}">${n}</button>`).join("")}</div>
+      <label>Activity</label><div class="seg seg-wrap" data-po="type">${[["lift","Lift"],["run","Run"],["ride","Ride"],["hike","Hike"],["climb","Boulder"],["hang","Board"],["core","Core"],["hoops","Hoops"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.type===v}">${n}</button>`).join("")}</div>
       <label>Time available</label><div class="tchips" data-po="mins" style="--c:#F5F5F7;--ct:#000">${TIME_OPTS.map(v=>`<button class="tchip" data-v="${v}" aria-pressed="${o.mins==v}">${timeLabel(v)}</button>`).join("")}</div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="hint" style="margin:0;white-space:nowrap">Or custom:</span><input id="pl-custom" type="number" inputmode="decimal" step="0.25" min="0.25" max="24" placeholder="hours, e.g. 5.5" value="${TIME_OPTS.includes(o.mins)?"":round(o.mins/60,2)}" style="max-width:150px"></div>
       <label>Effort goal</label><div class="seg" data-po="effort">${[["easy","Easy"],["moderate","Moderate"],["hard","Hard"],["max","All out"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.effort===v}">${n}</button>`).join("")}</div>
       <label>How do you feel?</label><div class="seg" data-po="feel">${[["fresh","Fresh"],["ok","OK"],["tired","Tired"],["sore","Sore"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.feel===v}">${n}</button>`).join("")}</div>
+      ${o.type==="hoops"?`<label>Drill level</label><div class="seg" data-po="hlvl">${[["auto","Auto"],...HLV.map(l=>[l,HLVN[l]])].map(([v0,n])=>`<button data-v="${v0}" aria-pressed="${(o.hlvl||"auto")===v0}">${n}</button>`).join("")}</div><p class="hint" style="margin-top:6px">${(o.hlvl||"auto")==="auto"?"Each drill at the level you've reached, moving up once you clear it twice.":"Every drill at this level."} Built for one ball, with you chasing your own rebounds.</p>`:""}
       ${o.type==="run"?(()=>{const rp=runPlaces();return `<label>Where</label><div class="tchips" id="pl-where" style="--c:#F5F5F7;--ct:#000"><button class="tchip" data-pw="" aria-pressed="${!o.placeId}">Anywhere</button>${rp.map(p=>`<button class="tchip" data-pw="${p.id}" aria-pressed="${o.placeId===p.id}">${esc(p.name)}</button>`).join("")}</div>
       <label>Terrain</label><div class="seg" data-po="terrain">${Object.entries(TERRAIN).map(([v,[n]])=>`<button data-v="${v}" aria-pressed="${(o.terrain||"flat")===v}">${n}</button>`).join("")}</div>
       <p class="hint" style="margin-top:6px">${esc(TERRAIN[o.terrain||"flat"][1])}.${o.terrain==="steep"||o.terrain==="hilly"?" Targets switch from pace to effort, with walking and downhill cues.":""}</p>`;})():""}
@@ -10220,11 +10365,13 @@ function openActive(){
       <p class="hint" style="margin:4px 0 10px">Tap a grade each time you top out. Share any send straight away; they all go into your log when you finish.</p>
       <div class="gchips">${CL.map((g,gi)=>g.color?`<button class="cdot gmk" data-alg="${gi}" aria-label="Log a ${esc(g.label)} send" title="${esc(g.label)}">${gm(g.label,g.color)}</button>`:`<button class="gchip" data-alg="${gi}" aria-label="Log a ${esc(g.label)} send">${esc(g.label)}</button>`).join("")}</div>
       ${active.probs.length?`<div class="tlist" style="margin-top:12px">${active.probs.map((p,i)=>{const G=CL[p.g]||{label:"?"};return `<div class="trow"><span class="mdot${G.color?" gmd":""}"${G.color?"":` style="background:var(--climb);font-size:.8rem;width:auto;min-width:32px;padding:0 6px;border-radius:8px"`}>${G.color?gm(G.label,G.color):esc(G.label)}</span><div class="tx"><b>${esc(G.label)}</b><span>${p.res==="flash"?"Flash":"Sent"}, #${i+1}</span></div><button type="button" class="tchip lshare" data-alsh="${i}" aria-label="Share ${esc(G.label)} ${p.res==="flash"?"flash":"send"}">${icon("share")} Share</button><button class="x" data-alrm="${i}" aria-label="Remove this send">×</button></div>`;}).join("")}</div>`:""}</div>`;})():"";
+  const hoopsHTML=pl.type==="hoops"&&pl.hdrills?(()=>{active.hd=active.hd||{};return `<div class="ex" style="--c:var(--hoops)"><div class="aex-h"><b>Drill results</b></div><p class="hint" style="margin:4px 0 10px">Fill in each drill as you finish it. They go into your log when you finish.</p>${pl.hdrills.map((x,i)=>{const D=hdrill(x.id),R=active.hd[i]||{},r={id:x.id,lvl:x.lvl,...R};
+    return `<div class="hdrill"><div class="hd-top"><b>${esc(D.n)} · ${HLVN[x.lvl]}</b>${hcleared(r)?`<span class="hd-ok">Cleared</span>`:""}</div><p class="hint">${esc(htarget(D,x.lvl))}</p>${D.u==="win"?`<div class="seg">${[["1","Won"],["0","Lost"]].map(([v0,n])=>`<button type="button" data-ahw="${i}:${v0}" aria-pressed="${R.won!=null&&String(+!!R.won)===v0}">${n}</button>`).join("")}</div>`:`<input data-ahs="${i}" type="number" inputmode="numeric" min="0" placeholder="${esc(D.lab)}" value="${R.score??""}" aria-label="${esc(D.n)}: ${esc(D.lab)}">`}</div>`;}).join("")}</div>`;})():"";
   const extraHTML=pl.type==="lift"?(extras.length?`<h4 style="margin:16px 0 6px">Added</h4>`+extras.map((e,j)=>exCard(e,ci+j)+exBody(e,ci+j)).join(""):"")+`<button class="addex" id="act-addex" style="margin-top:12px">+ Add exercise</button>`:"";
   openSheet(`<div style="--c:${col(pl.type)}"><div class="row2" style="display:flex;justify-content:space-between;align-items:center"><h3><span class="rec-dot"></span>${esc(pl.title)}</h3><span class="rpev" id="act-el" style="color:var(--red)">${fmtClock(elapsedSec())}</span></div>
     ${pl.targetId&&tgtById(pl.targetId)?`<div class="banner live-banner" style="margin:6px 0 10px"><b>🎯 ${esc(targetTitle(tgtById(pl.targetId)))}</b></div>`:""}
     <p class="sub">Target effort ${pl.rpe}/10, about ${pl.est} minutes. Tap items as you go.</p>
-    ${climbHTML}
+    ${climbHTML}${hoopsHTML}
     ${pl.type==="lift"?`<div class="timer"><b id="rt">${restLeft()?fmtClock(restLeft()):"Rest"}</b>${[60,90,120,180].map(t=>`<button data-rest="${t}">${t<120?t+"s":(t/60)+" min"}</button>`).join("")}<button data-rest="0">Stop</button></div><p class="hint" style="margin-top:-4px">Ticking off a set starts its rest timer automatically.</p>`:""}
     ${body}${extraHTML}
     <div class="row"><button class="btn" id="act-min">Minimize</button><button class="btn primary" id="act-fin">Finish and log</button></div>
@@ -10264,6 +10411,9 @@ function openActive(){
     sh.querySelectorAll("[data-alrm]").forEach(b=>b.onclick=()=>{active.probs.splice(+b.dataset.alrm,1);saveActive();reopen();});
     sh.querySelectorAll("[data-alsh]").forEach(b=>b.onclick=()=>{const st=new Date(active.started);const s={id:"live-"+active.started,type:"climb",date:keyOf(st),time:pad(st.getHours())+":"+pad(st.getMinutes()),gs:pl.gs||"v",placeId:pl.placeId||"",probs:active.probs.map(p=>({...p,gl:CL[p.g]?CL[p.g].label:"?",gc:CL[p.g]&&CL[p.g].color||null}))};haptic("light");openSendShare(s,+b.dataset.alsh,()=>{if(active)openActive();});});
   }
+  document.querySelectorAll("[data-ahs]").forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.ahs,x=pl.hdrills[i];active.hd[i]={...(active.hd[i]||{}),score:num(inp.value)};saveActive();
+    const card=inp.closest(".hdrill"),top=card.querySelector(".hd-top"),ok=hcleared({id:x.id,lvl:x.lvl,...active.hd[i]});let bd=top.querySelector(".hd-ok");if(ok&&!bd)top.insertAdjacentHTML("beforeend",`<span class="hd-ok">Cleared</span>`);else if(!ok&&bd)bd.remove();});
+  document.querySelectorAll("[data-ahw]").forEach(b=>b.onclick=()=>{const [i,w]=b.dataset.ahw.split(":");active.hd[+i]={...(active.hd[+i]||{}),won:w==="1"};saveActive();const t0=$("sheet").scrollTop;openActive();$("sheet").scrollTop=t0;});
   $("act-min").onclick=()=>{closeSheet();render();};
   $("act-del").onclick=()=>{const b=$("act-del");if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Tap to confirm";return;}active=null;saveActive();closeSheet();render();toast("Workout discarded");};
   $("act-fin").onclick=()=>{
@@ -10274,6 +10424,7 @@ function openActive(){
     else if(pl2.placeId)preset.placeId=pl2.placeId;
     if(pl2.targetId)preset.targetId=pl2.targetId;
     if(pl2.type==="hang"&&pl2.hangs)preset.hangs=JSON.parse(JSON.stringify(pl2.hangs));
+    if(pl2.type==="hoops"&&pl2.hdrills){const hd=active.hd||{};preset.drills=pl2.hdrills.map((x,i)=>({id:x.id,lvl:x.lvl,score:hd[i]&&hd[i].score!=null?hd[i].score:null,...(hd[i]&&hd[i].won!=null?{won:hd[i].won}:{})}));}
     active=null;saveActive();openForm(null,preset);toast("Add any final details, then save");
   };
 }
