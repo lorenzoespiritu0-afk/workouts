@@ -46,6 +46,9 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 .hdr-row span{display:flex;gap:4px}.hlv{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 12px system-ui;font-style:normal;background:var(--chip);color:var(--muted)}.hlv.on{background:var(--hoops);color:#141414}
 .hdr-row em{font-style:normal;font-size:12px;color:var(--hoops);font-weight:700}
 .sub-h{font-size:15px;margin:6px 0 0;color:var(--muted)}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 30%}
+.pc-big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.pc-big div{background:var(--card);border-radius:14px;padding:12px;text-align:center}.pc-big span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.pc-big b{display:block;font:800 40px/1.1 system-ui;font-variant-numeric:tabular-nums}
+.pc-bar{height:14px;border-radius:7px;background:var(--chip);overflow:hidden}.pc-bar i{display:block;height:100%;width:0;background:var(--run)}
 .hd-timer{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--chip)}
 .hd-clock{font:800 28px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:84px}.hd-tl{flex:1;font-size:13px;color:var(--muted)}.hd-go{min-width:84px}
 .hdrill.hd-run{border-color:var(--hoops);box-shadow:0 0 0 2px var(--hoops) inset}.hdrill.hd-run .hd-clock{color:var(--hoops)}
@@ -1325,6 +1328,73 @@ const hPct=(m,a)=>a?Math.round(m/a*100):null;
 /* level you're on for a drill, and whether you're ready to move up: cleared your current level twice */
 function hLevelFor(id){const by={};live().filter(s=>s.type==="hoops").sort(chrono).forEach(s=>(s.drills||[]).forEach(r=>{if(r.id===id&&hcleared(r))by[r.lvl]=(by[r.lvl]||0)+1;}));
   let cur="easy";for(const l of HLV)if(by[l])cur=l;const i=HLV.indexOf(cur),ready=(by[cur]||0)>=2&&i<3;return {lvl:cur,ready,next:ready?HLV[i+1]:null,clears:by};}
+/* ================= court cardio (solo, on a basketball court) and the PACER test ================= */
+const CLV=["easy","medium","hard","pro"];
+const CPROGS=[["mix","Mix"],["suicides","Suicides"],["17s","17s"],["layups","Full-court layups"],["slides","Slides + sprints"],["hiit","Court HIIT"],["pacer","PACER test"]];
+function courtCfg(id,lvl){const L=CLV.indexOf(lvl);
+  if(id==="suicides"){const reps=[4,6,8,10][L],work=[40,36,33,30][L],rest=[60,45,40,30][L];return {cfg:{key:"c-sui",name:"Suicides",kind:"core",prep:10,work,rest,reps,sets:1,setRest:0,names:Array(reps).fill("Suicide: free-throw line, half, far free-throw line, far baseline, back each time")},txt:`Suicides · ${HLVN[lvl]}: ${reps} reps, each under ${work} s, ${rest} s rest`};}
+  if(id==="17s"){const n=[10,13,17,17][L],work=[60,60,65,60][L],reps=[3,3,2,3][L],rest=[90,90,120,90][L];return {cfg:{key:"c-17",name:"17s",kind:"core",prep:10,work,rest,reps,sets:1,setRest:0,names:Array(reps).fill(`Sideline to sideline ${n} times`)},txt:`17s · ${HLVN[lvl]}: ${n} widths in ${work} s, ${reps} times, ${rest} s rest`};}
+  if(id==="layups"){const reps=[4,5,6,8][L],rest=[60,45,40,30][L],mk=[6,8,10,12][L];return {cfg:{key:"c-lay",name:"Full-court layups",kind:"core",prep:10,work:60,rest,reps,sets:1,setRest:0,names:Array(reps).fill(`Full-court layups: aim for ${mk}`)},txt:`Full-court layups · ${HLVN[lvl]}: ${reps} × 1 min, ${mk}+ layups each, ${rest} s rest`};}
+  if(id==="slides"){const W=[[20,40],[30,30],[40,20],[45,15]][L],sets=[3,4,5,6][L],names=["Lane slides, touch each lane line","Sprint baseline to baseline","Closeouts: sprint, chop feet, hands up","Backpedal to half, sprint back"];return {cfg:{key:"c-sl",name:"Slides and sprints",kind:"core",prep:10,work:W[0],rest:W[1],reps:names.length,sets,setRest:60,names},txt:`Slides and sprints · ${HLVN[lvl]}: ${sets} rounds of 4, ${W[0]} s on / ${W[1]} s off`};}
+  if(id==="hiit"){const W=[[30,30],[40,20],[45,15],[50,10]][L],sets=[2,3,3,4][L],names=["High knees","Defensive slides","Rim touches or tuck jumps","Burpees","Line hops","Backpedal and sprint"];return {cfg:{key:"c-hiit",name:"Court HIIT",kind:"core",prep:10,work:W[0],rest:W[1],reps:names.length,sets,setRest:60,names},txt:`Court HIIT · ${HLVN[lvl]}: ${sets} rounds of 6, ${W[0]} s on / ${W[1]} s off`};}
+  return null;}
+function genCourt(o){
+  const lvl=o.clvl||"medium",prog=o.cprog||"mix",why=[];
+  if(prog==="pacer")return {type:"run",title:"PACER test",why:["The 20 m shuttle: run between two lines on the beeps. It starts slow and gets faster every minute. Your score is the laps you finish.","Mark 20 m with cones or tape. On a full court that's from one baseline to about the top of the far three-point arc."],rpe:9,est:20,
+    blocks:[{n:"Warm-up",items:[{text:"5 minutes easy jogging, then leg swings and a few build-up runs"}]},{n:"Test",items:[{text:"PACER test: tap to open the beep player",pacer:1}]},{n:"Cool down",items:[{text:"Walk 5 minutes, then stretch calves, quads and hip flexors"}]}]};
+  const pool=["suicides","17s","layups","slides","hiit"];let main;
+  if(prog==="mix"){const rnd=seeded("court"+keyOf(new Date())+(o.seed||0));const k=Math.floor(rnd()*pool.length);main=[pool[k],pool[(k+2)%pool.length]];if(o.mins>=45)main.push(pool[(k+4)%pool.length]);if(o.mins<25)main=main.slice(0,1);}
+  else main=[prog];
+  why.push(`Everything at ${HLVN[lvl]}. Built for one person on a court, no equipment.`);
+  why.push("Every block has a timer with the loud buzzer, so you can keep your music on.");
+  return {type:"hoops",title:"Court cardio",why,rpe:{easy:5,medium:6,hard:8,pro:9}[lvl],est:o.mins,
+    blocks:[{n:"Warm-up",items:[{text:"3 minutes jogging the court, then high knees, butt kicks and carioca, one length each"},{text:"A few defensive slides and 3 build-up sprints"}]},
+      {n:"Conditioning",items:main.map(id=>{const c=courtCfg(id,lvl);return {text:c.txt,timer:c.cfg};})},
+      {n:"Cool down",items:[{text:"Walk 3 minutes, then stretch calves, hamstrings and hips"}]}]};
+}
+/* the FitnessGram PACER, 20 m: 21 levels, about a minute each; laps per level and speeds from the published table */
+const PACER_LAPS=[7,8,8,9,9,10,10,11,11,11,12,12,13,13,13,14,14,15,15,16,16];
+const pacerSpeed=lv=>lv===1?8:8.5+.5*(lv-1);
+const pacerLapT=lv=>20/(pacerSpeed(lv)/3.6);
+const pacerVO2=lv=>Math.max(0,-24.4+6*pacerSpeed(lv));
+function openPacer(back){
+  let st=null;const fin=()=>{if(!st)return;cancelAnimationFrame(st.raf);wake(false);const r={laps:st.laps,level:st.lv,lap:st.lapIn,dur:Math.round((performance.now()-st.t0)/1000)};st=null;done(r);};
+  const view=()=>{openSheet(`<h3>PACER test</h3><p class="sub">The 20 m beep test. Run to the far line before each beep, turn and run back. It speeds up every level, about once a minute.</p>
+    <div class="pc-big"><div><span>Level</span><b id="pc-lv">1</b></div><div><span>Lap</span><b id="pc-lap">0</b></div><div><span>Total laps</span><b id="pc-tot">0</b></div></div>
+    <div class="pc-bar"><i id="pc-fill"></i></div><p class="hint" id="pc-msg">Stand on one line. Starts with a 5-second countdown.</p>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="pc-go" style="flex:1">Start</button><button class="btn" id="pc-miss" style="flex:1" disabled>Missed a line</button></div>
+    <button class="btn" id="pc-stop" style="width:100%;margin-top:8px" disabled>I'm done</button>
+    <div class="seg hd-buzz" style="margin-top:14px" role="group" aria-label="Buzzer volume">${[["normal","Soft"],["loud","Loud"],["max","Max"]].map(([v0,n])=>`<button type="button" data-pbz="${v0}" aria-pressed="${buzzLevel()===v0}">${n}${v0==="max"?" buzzer":""}</button>`).join("")}</div>
+    <p class="hint" style="margin-top:12px">Mark 20 m with cones or tape. On a full court that's a baseline to about the top of the far three-point arc. The first time you miss a line it's a warning; the second miss ends the test.</p>
+    <div class="row" style="margin-top:8px"><button class="btn" id="pc-back">${back?"Back":"Close"}</button></div>`);
+    $("pc-back").onclick=()=>{if(st){st=null;wake(false);}back?back():closeSheet();};
+    document.querySelectorAll("[data-pbz]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("workouts-buzz",b.dataset.pbz);}catch(e){}document.querySelectorAll("[data-pbz]").forEach(z=>z.setAttribute("aria-pressed",z===b));beep(1320,260,.45);});
+    $("pc-go").onclick=()=>{try{audioOut();}catch(e){}if(st)return;$("pc-go").disabled=true;$("pc-miss").disabled=false;$("pc-stop").disabled=false;wake(true);
+      st={lv:1,lapIn:0,laps:0,miss:0,t0:performance.now()+5000,next:performance.now()+5000+pacerLapT(1)*1000,lapStart:performance.now()+5000};
+      say("PACER test. Get ready.");[1000,2000,3000,4000].forEach(d=>setTimeout(()=>st&&beep(880,140,.35),d));setTimeout(()=>{if(st){beep(1320,420,.45);say("Go");}},5000);
+      const loop=()=>{if(!st)return;const now=performance.now();
+        if(now>=st.next){st.laps++;st.lapIn++;
+          if(st.lapIn>=PACER_LAPS[st.lv-1]){if(st.lv>=21){beep(1320,600,.5);fin();return;}st.lv++;st.lapIn=0;beep(1320,180,.5);setTimeout(()=>beep(1320,180,.5),220);setTimeout(()=>beep(1320,180,.5),440);say(`Level ${st.lv}`);}
+          else beep(1250,260,.45);
+          st.lapStart=st.next;st.next+=pacerLapT(st.lv)*1000;}
+        const el=k=>document.getElementById(k);if(!el("pc-lv")){st=null;wake(false);return;}
+        el("pc-lv").textContent=now<st.t0?"–":st.lv;el("pc-lap").textContent=st.lapIn;el("pc-tot").textContent=st.laps;
+        el("pc-fill").style.width=now<st.t0?"0%":Math.min(100,(now-st.lapStart)/(st.next-st.lapStart)*100)+"%";
+        el("pc-msg").textContent=now<st.t0?`Starting in ${Math.ceil((st.t0-now)/1000)}`:`${pacerSpeed(st.lv).toFixed(1)} km/h · ${pacerLapT(st.lv).toFixed(1)} s a lap${st.miss?" · one miss used":""}`;
+        st.raf=requestAnimationFrame(loop);};
+      st.raf=requestAnimationFrame(loop);};
+    $("pc-miss").onclick=()=>{if(!st)return;st.miss++;haptic("heavy");if(st.miss>=2){say("Second miss. Test over.");fin();}else{say("Warning. One miss.");$("pc-miss").textContent="Missed again: end";}};
+    $("pc-stop").onclick=fin;};
+  const done=r=>{const lvDone=r.lap?r.level:Math.max(1,r.level-1),vo2=pacerVO2(r.level);
+    openSheet(`<h3>PACER result</h3><div class="pc-big"><div><span>Laps</span><b>${r.laps}</b></div><div><span>Level</span><b>${r.level}.${r.lap}</b></div><div><span>Metres</span><b>${r.laps*20}</b></div></div>
+      <p class="sub" style="margin-top:12px">Estimated VO₂max about <b>${Math.round(vo2)}</b> ml/kg/min, from the speed of the level you reached (Léger's 20 m shuttle formula for adults). Treat it as a rough guide.</p>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="pc-save" style="flex:1">Save to my log</button><button class="btn" id="pc-again" style="flex:1">Try again</button></div>`);
+    $("pc-again").onclick=view;
+    $("pc-save").onclick=()=>{const preset={type:"run",title:"PACER test",dist:+(r.laps*.02).toFixed(2),dur:r.dur,pacer:{laps:r.laps,level:r.level,lap:r.lap,vo2:Math.round(vo2)},rpe:9};
+      if(typeof active!=="undefined"&&active&&active.plan&&active.plan.title==="PACER test"){active=null;saveActive();}openForm(null,preset);};};
+  view();
+}
+
 /* time per drill: timed drills are their own round; the rest share the session's time by weight */
 const HWT={form:6,mikan:3,rmikan:3,xout:3,ft:6,ftrow:5,atw:6,spot5:10,pullup:6,btp:8,contest:6,sprint:3,m100:40};
 function hMins(pl){const ds=pl.hdrills||[],fixed=ds.map(x=>{const D=hdrill(x.id);return D.tsec?D.tsec/60:x.id==="m100"?D.t[x.lvl]:0;});
@@ -2152,6 +2222,8 @@ const ACC=[
   {id:"m20",icon:"📆",name:"Twenty in a month",desc:"Log 20 workouts in one calendar month",xp:250,test:(s,c)=>c.months[s.date.slice(0,7)]>=20},
   {id:"allr",icon:"🔀",name:"All-rounder",desc:"Do 4 different activity types in one week",xp:150,test:(s,c)=>c.weekTypes[weekKey(s.date)].size>=4},
   {id:"jack",icon:"🃏",name:"Jack of all trades",desc:"Log every activity type at least once",xp:300,prog:c=>[[...c.types].filter(t=>t!=="pickle"&&t!=="stair"&&t!=="hoops").length,Object.keys(TYPES).length-3]},
+  {id:"pacer1",icon:"🏃",name:"Beep Beep",desc:"Finish a PACER test",xp:100,test:s=>!!(s.pacer&&s.pacer.laps)},
+  {id:"pacer10",icon:"🏃",name:"Double Digits",desc:"Reach level 10 on the PACER test",xp:300,test:s=>!!(s.pacer&&s.pacer.level>=10)},
   {id:"hp100",icon:"🏀",name:"Nothing but Net",desc:"Make 100 shots",xp:100,prog:c=>[c.hMakes||0,100]},
   {id:"hp500",icon:"🏀",name:"Bang!",desc:"Make 500 shots",xp:200,prog:c=>[c.hMakes||0,500]},
   {id:"hp1k",icon:"🏀",name:"Swish",desc:"Make 1,000 shots",xp:400,prog:c=>[c.hMakes||0,1000]},
@@ -2247,6 +2319,7 @@ function cats(s){
   if(s.type!=="lift"&&s.type!=="climb"&&s.elev>0)out.push({key:"climb-"+s.type,kind:"biggest",noun:T+" climb",value:s.elev,dir:1,fmt:fmtElev});
   if(s.maxEle!=null&&s.type!=="lift"&&s.type!=="climb")out.push({key:"alt",kind:"highest",noun:"elevation reached",value:s.maxEle,dir:1,fmt:fmtElev});
   for(const [D,name] of EFFORTS[s.type]||[]){const v=s.efforts&&s.efforts[String(D)];if(v>0)out.push({key:`eff-${s.type}-${D}`,kind:"fastest",noun:name,value:v,dir:-1,fmt:fmtClock,pr:true,sub:s.type==="ride"?fmtSpeed(D/1000,v):fmtPace(v/(D/1000))});}
+  if(s.pacer&&s.pacer.laps>0)out.push({key:"pacer",kind:"most",noun:"PACER laps",value:s.pacer.laps,dir:1,fmt:v=>`${v} laps`});
   if(s.type==="hoops"){const T=hTot(s);
     if(T.m>0)out.push({key:"hp-makes",kind:"most",noun:"makes in a session",value:T.m,dir:1,fmt:v=>v+(v===1?" make":" makes")});
     if(T.z.three[1]>=20)out.push({key:"hp-3",kind:"best",noun:"3-point percentage",value:T.z.three[0]/T.z.three[1]*100,dir:1,fmt:v=>Math.round(v)+"%"});
@@ -3187,6 +3260,8 @@ function cardNums(s){
     if(s.sdist)out.push(["Distance",fmtDist(s.sdist)]);
     if(s.elev)out.push(["Vertical",fmtElev(s.elev)]);
     if(s.dur)out.push(["Time",fmtDur(s.dur)]);
+  }else if(s.pacer){
+    out.push(["PACER laps",String(s.pacer.laps)]);out.push(["Level",`${s.pacer.level}.${s.pacer.lap}`]);if(s.pacer.vo2)out.push(["VO₂max est.",String(s.pacer.vo2)]);
   }else if(s.type==="hoops"){
     const T=hTot(s);if(T.a)out.push(["Makes",`${T.m}/${T.a}`]);if(T.a)out.push(["FG",hPct(T.m,T.a)+"%"]);
     const dc=(s.drills||[]).filter(hcleared).length;if((s.drills||[]).length)out.push(["Drills cleared",`${dc}/${s.drills.length}`]);
@@ -5138,6 +5213,8 @@ function openDetail(s){
     if(s.steps)st.push(["Steps",Math.round(s.steps).toLocaleString()]);
     if(s.lvl)st.push(["Level",`${s.lvl}, ≈${stairSpm(s.lvl)} steps/min`]);
     if(s.dur)st.push(["Time",fmtDur(s.dur)]);
+  }else if(s.pacer){
+    st.push(["PACER laps",String(s.pacer.laps)]);st.push(["Level reached",`${s.pacer.level}.${s.pacer.lap}`]);st.push(["Distance",fmtDist(s.dist||s.pacer.laps*.02)]);if(s.pacer.vo2)st.push(["VO₂max estimate",`about ${s.pacer.vo2}`]);if(s.dur)st.push(["Time",fmtDur(s.dur)]);
   }else if(s.type==="hoops"){
     const T=hTot(s);if(T.a){st.push(["Makes",`${T.m} of ${T.a}`]);st.push(["Field goal",hPct(T.m,T.a)+"%"]);}
     HZONES.forEach(([k,n])=>{const z=T.z[k];if(z[1])st.push([n,`${z[0]}/${z[1]} · ${hPct(z[0],z[1])}%`]);});
@@ -5429,6 +5506,7 @@ function allStats(s){
   {const tc=trackClimb(s);if(tc&&tc.maxGrade>=1&&s.type!=="lift"&&s.type!=="climb")o.push({k:"grade",l:"Max grade",v:gradeTxt(tc.maxGrade)});
    if(tc&&tc.avgGrade&&s.type!=="lift"&&s.type!=="climb")o.push({k:"agrade",l:"Avg grade",v:gradeTxt(tc.avgGrade)});
    const gp=gapOf(s);if(gp)o.push({k:"gap",l:"Adj. pace",v:fmtPace(gp)});}
+  if(s.pacer){o.push({k:"pclaps",l:"PACER laps",v:String(s.pacer.laps)});o.push({k:"pclv",l:"Level",v:`${s.pacer.level}.${s.pacer.lap}`});if(s.pacer.vo2)o.push({k:"pcvo",l:"VO₂max est.",v:String(s.pacer.vo2)});}
   if(s.type==="hoops"){const T=hTot(s);if(T.a){o.push({k:"hmakes",l:"Makes",v:`${T.m}/${T.a}`});o.push({k:"hfg",l:"FG",v:hPct(T.m,T.a)+"%"});}
     if(T.z.three[1])o.push({k:"h3",l:"3PT",v:`${T.z.three[0]}/${T.z.three[1]}`});if(T.z.ft[1])o.push({k:"hft",l:"Free throws",v:`${T.z.ft[0]}/${T.z.ft[1]}`});
     if((s.drills||[]).length)o.push({k:"hdr",l:"Drills cleared",v:`${s.drills.filter(hcleared).length}/${s.drills.length}`});}
@@ -5451,7 +5529,7 @@ function allStats(s){
   return o;
 }
 function defaultStats(s){
-  const pref={hoops:["hmakes","hfg","time"],pickle:["pkwon","pkrate","time"],stair:["floors","sdist","elev","time"],run:["dist","pace","time"],walk:["dist","pace","time"],hike:["dist","elev","time"],ride:["dist","speed","time","pw"],lift:["vol","time","sets"],climb:["sends","hard","flash","time"],hang:["htime","hload","hsets"],other:["time","dist","cal"]}[s.type];
+  const pref={hoops:["hmakes","hfg","time"],pickle:["pkwon","pkrate","time"],stair:["floors","sdist","elev","time"],run:["dist","pace","time"],walk:["dist","pace","time"],hike:["dist","elev","time"],ride:["dist","speed","time","pw"],lift:["vol","time","sets"],climb:["sends","hard","flash","time"],hang:["htime","hload","hsets"],other:["time","dist","cal"]}[s.pacer?"pacer":s.type]||["pclaps","pclv","time"];
   const have=allStats(s).map(x=>x.k);
   const out=pref.filter(k=>have.includes(k)).slice(0,s.type==="ride"&&s.pw?4:3);
   return out.length?out:have.slice(0,3);
@@ -10260,7 +10338,7 @@ function genCore(o){
       {n:"Cool-down",items:[{text:"2 minutes: child's pose and a gentle lying twist each side"}]}]};
 }
 function buildPlan(o){
-  if(o.coach==="off"){const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore,hoops:genHoops})[o.type]({...o,feel:"fresh",noCoach:true});
+  if(o.coach==="off"){const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore,hoops:genHoops,court:genCourt})[o.type]({...o,feel:"fresh",noCoach:true});
     pl.why.unshift(`Coach adjustments are off, so this is built at the ${({easy:"easy",moderate:"moderate",hard:"hard",max:"all-out"})[o.effort]} effort you picked, with no cuts for how you feel or your recent load.${cautionsNow().length?" Aches you've logged are still worked around. Mark them healed in Coach to train those areas.":""}`);return pl;}
   const order=["easy","moderate","hard","max"],names={easy:"easy",moderate:"moderate",hard:"hard",max:"all out"};
   let eff=o.effort;
@@ -10269,7 +10347,7 @@ function buildPlan(o){
   if(eff===o.effort&&order.indexOf(eff)>=2){const ls=loadStats(),fl=fingerLoad();
     if(ls.enough&&ls.ratio>1.5){spike=`Your training load this week is ${ls.ratio.toFixed(1)}× your 4-week average, so I've dialed this down from ${names[o.effort]} to ${names[order[order.indexOf(eff)-1]]} to keep injury risk low.`;eff=order[order.indexOf(eff)-1];}
     else if((o.type==="climb"||o.type==="hang")&&fl.enough&&fl.ratio>1.5&&fl.chronic>=90){spike=`Your finger load this week is ${fl.ratio.toFixed(1)}× your usual, so I've dialed this down from ${names[o.effort]} to ${names[order[order.indexOf(eff)-1]]}. Tendons adapt slower than muscles.`;eff=order[order.indexOf(eff)-1];}}
-  const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore,hoops:genHoops})[o.type]({...o,effort:eff});
+  const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore,hoops:genHoops,court:genCourt})[o.type]({...o,effort:eff});
   if(spike)pl.why.unshift(spike);
   else if(eff!==o.effort)pl.why.unshift(`You said you're ${o.feel}, so I've dialed it down from ${names[o.effort]} to ${names[eff]}.`);
   return pl;
@@ -10294,11 +10372,13 @@ function openPlanner(type){
     const rec=recoveryLeft();
     const g=goalFor(o.type);
     openSheet(`<h3>Start a workout</h3><p class="sub">Answer a few quick questions and I'll build today's session.</p>
-      <label>Activity</label><div class="seg seg-wrap" data-po="type">${[["lift","Lift"],["run","Run"],["ride","Ride"],["hike","Hike"],["climb","Boulder"],["hang","Board"],["core","Core"],["hoops","Hoops"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.type===v}">${n}</button>`).join("")}</div>
+      <label>Activity</label><div class="seg seg-wrap" data-po="type">${[["lift","Lift"],["run","Run"],["ride","Ride"],["hike","Hike"],["climb","Boulder"],["hang","Board"],["core","Core"],["hoops","Hoops"],["court","Court cardio"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.type===v}">${n}</button>`).join("")}</div>
       <label>Time available</label><div class="tchips" data-po="mins" style="--c:#F5F5F7;--ct:#000">${TIME_OPTS.map(v=>`<button class="tchip" data-v="${v}" aria-pressed="${o.mins==v}">${timeLabel(v)}</button>`).join("")}</div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="hint" style="margin:0;white-space:nowrap">Or custom:</span><input id="pl-custom" type="number" inputmode="decimal" step="0.25" min="0.25" max="24" placeholder="hours, e.g. 5.5" value="${TIME_OPTS.includes(o.mins)?"":round(o.mins/60,2)}" style="max-width:150px"></div>
       <label>Effort goal</label><div class="seg" data-po="effort">${[["easy","Easy"],["moderate","Moderate"],["hard","Hard"],["max","All out"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.effort===v}">${n}</button>`).join("")}</div>
       <label>How do you feel?</label><div class="seg" data-po="feel">${[["fresh","Fresh"],["ok","OK"],["tired","Tired"],["sore","Sore"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.feel===v}">${n}</button>`).join("")}</div>
+      ${o.type==="court"?`<label>Program</label><div class="seg wrap" data-po="cprog">${CPROGS.map(([v0,n])=>`<button data-v="${v0}" aria-pressed="${(o.cprog||"mix")===v0}">${n}</button>`).join("")}</div>
+        <label>Level</label><div class="seg" data-po="clvl">${CLV.map(l=>`<button data-v="${l}" aria-pressed="${(o.clvl||"medium")===l}">${HLVN[l]}</button>`).join("")}</div><p class="hint" style="margin-top:6px">Solo on a basketball court, no equipment. Every block runs on a timer with the loud buzzer.</p>`:""}
       ${o.type==="hoops"?`<label>Drill level</label><div class="seg" data-po="hlvl">${[["auto","Auto"],...HLV.map(l=>[l,HLVN[l]])].map(([v0,n])=>`<button data-v="${v0}" aria-pressed="${(o.hlvl||"auto")===v0}">${n}</button>`).join("")}</div><p class="hint" style="margin-top:6px">${(o.hlvl||"auto")==="auto"?"Each drill at the level you've reached, moving up once you clear it twice.":"Every drill at this level."} Built for one ball, with you chasing your own rebounds.</p>`:""}
       ${o.type==="run"?(()=>{const rp=runPlaces();return `<label>Where</label><div class="tchips" id="pl-where" style="--c:#F5F5F7;--ct:#000"><button class="tchip" data-pw="" aria-pressed="${!o.placeId}">Anywhere</button>${rp.map(p=>`<button class="tchip" data-pw="${p.id}" aria-pressed="${o.placeId===p.id}">${esc(p.name)}</button>`).join("")}</div>
       <label>Terrain</label><div class="seg" data-po="terrain">${Object.entries(TERRAIN).map(([v,[n]])=>`<button data-v="${v}" aria-pressed="${(o.terrain||"flat")===v}">${n}</button>`).join("")}</div>
@@ -10365,6 +10445,7 @@ function openActive(){
   const body=wuHTML+pl.blocks.map((b,bi)=>`<h4 style="margin:16px 0 6px">${esc(b.n)}</h4>`+b.items.map((it,ii)=>{
     if(it.ex){const k=ci++,e=active.ex[k];if(!e)return "";return exCard(e,k)+exBody(e,k);}
     const key=bi+"-"+ii;
+    if(it.pacer)return `<div class="ex tcard" style="--c:var(--run)"><b style="display:block;margin-bottom:8px;white-space:normal">${esc(it.text)}</b><button class="btn go tstart" data-pacer="1">${icon("timer")} Open the PACER beeps</button></div>`;
     if(it.hang||it.timer){const tc=it.timer||hangCfg(it.hang);tmrItems[key]=tc;return `<div class="ex tcard" style="--c:${it.hang?"var(--hang)":"var(--core)"}"><b style="display:block;margin-bottom:8px;white-space:normal">${esc(it.text)}</b><button class="btn go tstart" data-tmr="${key}">${icon("timer")} Start timer <span>${fmtClock(tmTotal(tc))}</span></button><button class="tchip" data-ac="${key}" aria-pressed="${!!active.checks[key]}" style="margin-top:8px">${active.checks[key]?"Done ✓":"Mark done"}</button></div>`;}
     return `<button class="trow" data-ac="${key}" style="width:100%;text-align:left"><span class="mdot" style="background:${active.checks[key]?col(pl.type):"var(--chip)"};color:${active.checks[key]?"#fff":"var(--muted)"}">${active.checks[key]?"✓":""}</span><div class="tx"><b style="white-space:normal;font-weight:${active.checks[key]?400:600};${active.checks[key]?"text-decoration:line-through;color:var(--muted)":""}">${esc(it.text)}</b></div></button>`;
   }).join("")).join("");
@@ -10424,6 +10505,7 @@ function openActive(){
     sh.querySelectorAll("[data-alrm]").forEach(b=>b.onclick=()=>{active.probs.splice(+b.dataset.alrm,1);saveActive();reopen();});
     sh.querySelectorAll("[data-alsh]").forEach(b=>b.onclick=()=>{const st=new Date(active.started);const s={id:"live-"+active.started,type:"climb",date:keyOf(st),time:pad(st.getHours())+":"+pad(st.getMinutes()),gs:pl.gs||"v",placeId:pl.placeId||"",probs:active.probs.map(p=>({...p,gl:CL[p.g]?CL[p.g].label:"?",gc:CL[p.g]&&CL[p.g].color||null}))};haptic("light");openSendShare(s,+b.dataset.alsh,()=>{if(active)openActive();});});
   }
+  document.querySelectorAll("[data-pacer]").forEach(b=>b.onclick=()=>openPacer(()=>openActive()));
   document.querySelectorAll("[data-hbz]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("workouts-buzz",b.dataset.hbz);}catch(e){}document.querySelectorAll("[data-hbz]").forEach(z=>z.setAttribute("aria-pressed",z===b));buzzer();});
   document.querySelectorAll("[data-hgo]").forEach(b=>b.onclick=()=>{const i=+b.dataset.hgo;try{audioOut();}catch(e){}
     const rerender=()=>{if(!document.querySelector("[data-hcard]"))return;const t0=$("sheet").scrollTop;openActive();$("sheet").scrollTop=t0;};
@@ -12094,14 +12176,14 @@ function toolHead(t,sub){return `<h3>${t}</h3><p class="sub">${sub}</p>`;}
 function openToolsHub(){
   const T=(id,ic,colr,t,d)=>`<button class="tool" id="${id}" type="button"><span class="chico" style="color:${colr};background:color-mix(in srgb,${colr} 14%,transparent)">${icon(ic)}</span><b>${t}</b><span>${d}</span></button>`;
   openSheet(toolHead("More tools","Calculators, planners and players. Nothing here changes your log unless you save.")+`
-    <label>Running</label><div class="tools">${T("tl-pace","run","var(--run)","Pace and race predictor","Convert pace, time and distance, and predict your races")}${T("tl-split","timer","var(--run)","Interval splits","Lap targets for 200 m to 1600 m reps, then run them")}${T("tl-bpm","play","var(--run)","Run tempo","Your target cadence as BPM, with playlists and a metronome")}${T("tl-plan","calendar","var(--run)",settings.runPlan?"Your training plan":"Training plan",settings.runPlan?"See this week and start today's run":"A 5K, 10K or half plan to your race date")}</div>
+    <label>Running</label><div class="tools">${T("tl-pace","run","var(--run)","Pace and race predictor","Convert pace, time and distance, and predict your races")}${T("tl-pacer","timer","var(--run)","PACER test","The 20 m beep test with loud beeps, level by level")}${T("tl-split","timer","var(--run)","Interval splits","Lap targets for 200 m to 1600 m reps, then run them")}${T("tl-bpm","play","var(--run)","Run tempo","Your target cadence as BPM, with playlists and a metronome")}${T("tl-plan","calendar","var(--run)",settings.runPlan?"Your training plan":"Training plan",settings.runPlan?"See this week and start today's run":"A 5K, 10K or half plan to your race date")}</div>
     <label>Gym</label><div class="tools">${T("tl-plate","lift","var(--lift)","Plate loader","Plates per side, plus your warm-up sets")}${T("tl-rm","target","var(--lift)","1RM and RPE","Estimate a max and get loads for any RPE")}</div>
     <label>Climbing</label><div class="tools">${T("tl-next","climb","var(--climb)","Next session plan","What to try next time at each gym")}${T("tl-times","calendar","var(--climb)","Best times to climb","When you climb best at each gym")}</div>
     <label>Recovery</label><div class="tools">${T("tl-mob","timer","#2FC48D","Guided mobility","Timed stretches with voice cues: fingers, hips, shoulders, back")}</div>
     <label>Recaps</label><div class="tools">${T("tl-week","play","var(--accent)","Weekly recap video","Your week in an animated story video")}${T("tl-year","play","#FFD700","Year in review","Your year's highlights as a story video")}${T("tl-sp","target","#FFD700","Season pass","This month's 30 tiers of rewards")}</div>
     <div class="row"><button class="btn" id="tl-x">Close</button></div>`);
   const go=(id,fn)=>$(id).onclick=()=>{closeSheet();setTimeout(fn,220);};
-  go("tl-pace",openPaceTool);go("tl-split",()=>openSplitTool());go("tl-bpm",openBPMTool);go("tl-plate",()=>openPlateTool());go("tl-rm",openRMTool);
+  go("tl-pace",openPaceTool);go("tl-pacer",()=>openPacer());go("tl-split",()=>openSplitTool());go("tl-bpm",openBPMTool);go("tl-plate",()=>openPlateTool());go("tl-rm",openRMTool);
   go("tl-next",()=>openNextClimb());go("tl-times",()=>openGymTimes());go("tl-mob",()=>openTimerPicker("fingers"));go("tl-week",()=>openWeekRecap());go("tl-plan",openPlan);go("tl-year",()=>openYearReview());go("tl-sp",openSeason);$("tl-x").onclick=closeSheet;
 }
 /* ---- pace & race predictor ---- */
