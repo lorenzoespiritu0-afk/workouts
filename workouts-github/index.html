@@ -1330,11 +1330,13 @@ function hLevelFor(id){const by={};live().filter(s=>s.type==="hoops").sort(chron
   let cur="easy";for(const l of HLV)if(by[l])cur=l;const i=HLV.indexOf(cur),ready=(by[cur]||0)>=2&&i<3;return {lvl:cur,ready,next:ready?HLV[i+1]:null,clears:by};}
 /* ================= court cardio (solo, on a basketball court) and the PACER test ================= */
 const CLV=["easy","medium","hard","pro"];
+/* court distances. A suicide is baseline to the near free-throw line (5.8 m), half court, the far free-throw line and the far baseline, back to the start each time: 5 court lengths, 140 m on a 28 m court. A width is sideline to sideline (15 m on a regulation court) */
+const courtM=c=>{if(!c)return 0;const L=+c.len||28,Wd=15*L/28;return (+c.sui||0)*5*L+(+c.w||0)*Wd+(+c.len2||0)*L;};
 const CPROGS=[["mix","Mix"],["suicides","Suicides"],["17s","17s"],["layups","Full-court layups"],["slides","Slides + sprints"],["hiit","Court HIIT"],["pacer","PACER test"]];
 function courtCfg(id,lvl){const L=CLV.indexOf(lvl);
-  if(id==="suicides"){const reps=[4,6,8,10][L],work=[40,36,33,30][L],rest=[60,45,40,30][L];return {cfg:{key:"c-sui",name:"Suicides",kind:"core",prep:10,work,rest,reps,sets:1,setRest:0,names:Array(reps).fill("Suicide: free-throw line, half, far free-throw line, far baseline, back each time")},txt:`Suicides · ${HLVN[lvl]}: ${reps} reps, each under ${work} s, ${rest} s rest`};}
-  if(id==="17s"){const n=[10,13,17,17][L],work=[60,60,65,60][L],reps=[3,3,2,3][L],rest=[90,90,120,90][L];return {cfg:{key:"c-17",name:"17s",kind:"core",prep:10,work,rest,reps,sets:1,setRest:0,names:Array(reps).fill(`Sideline to sideline ${n} times`)},txt:`17s · ${HLVN[lvl]}: ${n} widths in ${work} s, ${reps} times, ${rest} s rest`};}
-  if(id==="layups"){const reps=[4,5,6,8][L],rest=[60,45,40,30][L],mk=[6,8,10,12][L];return {cfg:{key:"c-lay",name:"Full-court layups",kind:"core",prep:10,work:60,rest,reps,sets:1,setRest:0,names:Array(reps).fill(`Full-court layups: aim for ${mk}`)},txt:`Full-court layups · ${HLVN[lvl]}: ${reps} × 1 min, ${mk}+ layups each, ${rest} s rest`};}
+  if(id==="suicides"){const reps=[4,6,8,10][L],work=[40,36,33,30][L],rest=[60,45,40,30][L];return {per:{sui:1},cfg:{key:"c-sui",name:"Suicides",kind:"core",prep:10,work,rest,reps,sets:1,setRest:0,names:Array(reps).fill("Suicide: free-throw line, half, far free-throw line, far baseline, back each time")},txt:`Suicides · ${HLVN[lvl]}: ${reps} reps, each under ${work} s, ${rest} s rest`};}
+  if(id==="17s"){const n=[10,13,17,17][L],work=[60,60,65,60][L],reps=[3,3,2,3][L],rest=[90,90,120,90][L];return {per:{w:n},cfg:{key:"c-17",name:"17s",kind:"core",prep:10,work,rest,reps,sets:1,setRest:0,names:Array(reps).fill(`Sideline to sideline ${n} times`)},txt:`17s · ${HLVN[lvl]}: ${n} widths in ${work} s, ${reps} times, ${rest} s rest`};}
+  if(id==="layups"){const reps=[4,5,6,8][L],rest=[60,45,40,30][L],mk=[6,8,10,12][L];return {per:{len2:mk},cfg:{key:"c-lay",name:"Full-court layups",kind:"core",prep:10,work:60,rest,reps,sets:1,setRest:0,names:Array(reps).fill(`Full-court layups: aim for ${mk}`)},txt:`Full-court layups · ${HLVN[lvl]}: ${reps} × 1 min, ${mk}+ layups each, ${rest} s rest`};}
   if(id==="slides"){const W=[[20,40],[30,30],[40,20],[45,15]][L],sets=[3,4,5,6][L],names=["Lane slides, touch each lane line","Sprint baseline to baseline","Closeouts: sprint, chop feet, hands up","Backpedal to half, sprint back"];return {cfg:{key:"c-sl",name:"Slides and sprints",kind:"core",prep:10,work:W[0],rest:W[1],reps:names.length,sets,setRest:60,names},txt:`Slides and sprints · ${HLVN[lvl]}: ${sets} rounds of 4, ${W[0]} s on / ${W[1]} s off`};}
   if(id==="hiit"){const W=[[30,30],[40,20],[45,15],[50,10]][L],sets=[2,3,3,4][L],names=["High knees","Defensive slides","Rim touches or tuck jumps","Burpees","Line hops","Backpedal and sprint"];return {cfg:{key:"c-hiit",name:"Court HIIT",kind:"core",prep:10,work:W[0],rest:W[1],reps:names.length,sets,setRest:60,names},txt:`Court HIIT · ${HLVN[lvl]}: ${sets} rounds of 6, ${W[0]} s on / ${W[1]} s off`};}
   return null;}
@@ -1349,7 +1351,7 @@ function genCourt(o){
   why.push("Every block has a timer with the loud buzzer, so you can keep your music on.");
   return {type:"hoops",title:"Court cardio",why,rpe:{easy:5,medium:6,hard:8,pro:9}[lvl],est:o.mins,
     blocks:[{n:"Warm-up",items:[{text:"3 minutes jogging the court, then high knees, butt kicks and carioca, one length each"},{text:"A few defensive slides and 3 build-up sprints"}]},
-      {n:"Conditioning",items:main.map(id=>{const c=courtCfg(id,lvl);return {text:c.txt,timer:c.cfg};})},
+      {n:"Conditioning",items:main.map(id=>{const c=courtCfg(id,lvl);return {text:c.txt,timer:{...c.cfg,per:c.per||null}};})},
       {n:"Cool down",items:[{text:"Walk 3 minutes, then stretch calves, hamstrings and hips"}]}]};
 }
 /* the FitnessGram PACER, 20 m: 21 levels, about a minute each; laps per level and speeds from the published table */
@@ -3265,6 +3267,7 @@ function cardNums(s){
   }else if(s.type==="hoops"){
     const T=hTot(s);if(T.a)out.push(["Makes",`${T.m}/${T.a}`]);if(T.a)out.push(["FG",hPct(T.m,T.a)+"%"]);
     const dc=(s.drills||[]).filter(hcleared).length;if((s.drills||[]).length)out.push(["Drills cleared",`${dc}/${s.drills.length}`]);
+    if(s.dist)out.push(["Ran",fmtDist(s.dist)]);
     if(s.dur)out.push(["Time",fmtDur(s.dur)]);
   }else if(s.type==="pickle"){
     if(s.games)out.push(["Games won",(s.won||0)+"/"+s.games]);
@@ -4755,6 +4758,10 @@ function openForm(existing,preset){
       body+=`<label>Shots</label><p class="hint" style="margin-top:0">Made and taken, by zone. Leave a zone empty and your drill results fill it in when you save.</p>
       <div class="hzones">${HZONES.map(([k,n])=>`<div class="hz"><span>${n}</span><input id="hz-${k}-m" type="number" inputmode="numeric" min="0" placeholder="Made" value="${T[k][1]||T[k][0]?T[k][0]:""}" aria-label="${n} made"><input id="hz-${k}-a" type="number" inputmode="numeric" min="0" placeholder="Taken" value="${T[k][1]||""}" aria-label="${n} taken"></div>`).join("")}</div>
       <div class="grid2" style="margin-top:14px"><div><label for="f-ftrow">Free throws in a row</label><input id="f-ftrow" type="number" inputmode="numeric" min="0" placeholder="Best" value="${v(d.ftRow)}"></div><div><label for="f-hstreak">Makes in a row</label><input id="f-hstreak" type="number" inputmode="numeric" min="0" placeholder="Best" value="${v(d.streak)}"></div></div>
+      <label>Court running</label><p class="hint" style="margin-top:0">Count what you ran and the app works out the distance.</p>
+      <div class="grid3"><div><input id="f-csui" type="number" inputmode="numeric" min="0" placeholder="0" value="${(d.court&&d.court.sui)||""}" aria-label="Suicides"><p class="hint">Suicides</p></div><div><input id="f-cw" type="number" inputmode="numeric" min="0" placeholder="0" value="${(d.court&&d.court.w)||""}" aria-label="Widths, sideline to sideline"><p class="hint">Widths (a 17 is 17)</p></div><div><input id="f-cl" type="number" inputmode="numeric" min="0" placeholder="0" value="${(d.court&&d.court.len2)||""}" aria-label="Full-court lengths"><p class="hint">Court lengths</p></div></div>
+      <div class="seg" id="f-clen" style="margin-top:8px">${[[28,"28 m court"],[26,"26 m"],[24,"24 m"]].map(([L,n])=>`<button type="button" data-clen="${L}" aria-pressed="${(+(d.court&&d.court.len)||28)===L}">${n}</button>`).join("")}</div>
+      <p class="hint" id="f-cdist" style="margin-top:6px">${courtM(d.court)?`About ${fmtDist(courtM(d.court)/1000)} run on the court.`:"A suicide is 5 court lengths, 140 m on a regulation court."}</p>
       <label>Drills</label>${d.drills.map(drow).join("")}
       <details class="hadd"${!d.drills.length||HADD_OPEN?" open":""}><summary>+ Add a drill</summary>${groups.map(g=>`<p class="hint" style="margin:10px 0 6px">${g}</p><div class="tchips" style="--c:var(--hoops);--ct:#fff">${HDRILLS.filter(x=>x.g===g).map(x=>{const L=hLevelFor(x.id);return `<button type="button" class="tchip" data-hadd="${x.id}">${esc(x.n)}${L.clears[L.lvl]?` · ${HLVN[L.ready?L.next:L.lvl]}`:""}</button>`;}).join("")}</div>`).join("")}</details>`;
     }
@@ -4849,6 +4856,7 @@ function openForm(existing,preset){
     if($("f-smode")){const sm=$("f-smode").querySelector('[aria-pressed="true"]');d.smode=sm?sm.dataset.sm:"floors";d.lvl=num($("f-lvl").value);
       if($("f-fl"))d.floors=num($("f-fl").value);if($("f-sd")){const x=num($("f-sd").value);d.sdist=x!=null&&x>0?fromDispDist(x):null;}}
     if($("f-gp")){d.games=num($("f-gp").value);d.won=num($("f-gw").value);if(!d.fmt)d.fmt="doubles";}
+    if($("f-csui")){const c={sui:num($("f-csui").value)||0,w:num($("f-cw").value)||0,len2:num($("f-cl").value)||0,len:(d.court&&d.court.len)||28};d.court=c.sui||c.w||c.len2?c:null;}
     if($("hz-lay-m")){d.shots={};HZONES.forEach(([k])=>{const m0=num($(`hz-${k}-m`).value),a0=num($(`hz-${k}-a`).value);if(m0!=null||a0!=null)d.shots[k]=[m0||0,Math.max(a0||0,m0||0)];});d.ftRow=num($("f-ftrow").value);d.streak=num($("f-hstreak").value);
       document.querySelectorAll("[data-hsc]").forEach(i=>{const r=d.drills&&d.drills[+i.dataset.hsc];if(r)r.score=num(i.value);});}
     if($("f-pw")){d.pw=num($("f-pw").value);d.np=num($("f-np").value);d.p20=num($("f-p20").value);d.pmax=num($("f-pmax").value);}
@@ -4890,6 +4898,8 @@ function openForm(existing,preset){
       d.placeId=p.id;placeTouched=true;addingPlace=false;makeDefault=!settings.defPlace||!settings.defPlace[d.type];draw();toast("Place added");
     };
     $("sheet").querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{read();d.fmt=b.dataset.pf;draw();});
+    $("sheet").querySelectorAll("[data-clen]").forEach(b=>b.onclick=()=>{read();d.court={...(d.court||{}),len:+b.dataset.clen};draw();});
+    ["f-csui","f-cw","f-cl"].forEach(id=>{const el=$(id);if(el)el.oninput=()=>{const c={sui:num($("f-csui").value)||0,w:num($("f-cw").value)||0,len2:num($("f-cl").value)||0,len:(d.court&&d.court.len)||28},m=courtM(c);$("f-cdist").textContent=m?`About ${fmtDist(m/1000)} run on the court.`:"A suicide is 5 court lengths, 140 m on a regulation court.";};});
     $("sheet").querySelectorAll("[data-hadd]").forEach(b=>b.onclick=()=>{read();HADD_OPEN=true;const L=hLevelFor(b.dataset.hadd);d.drills=d.drills||[];d.drills.push({id:b.dataset.hadd,lvl:L.ready?L.next:L.lvl,score:null});haptic("light");draw();});
     {const ha=$("sheet").querySelector(".hadd");if(ha)ha.ontoggle=()=>{HADD_OPEN=ha.open;};}
     $("sheet").querySelectorAll("[data-hrm]").forEach(b=>b.onclick=()=>{read();d.drills.splice(+b.dataset.hrm,1);draw();});
@@ -5017,8 +5027,8 @@ function openForm(existing,preset){
       {const dp={...(settings.defPlace||{})};let ch=false;if(makeDefault&&d.placeId&&dp[d.type]!==d.placeId){dp[d.type]=d.placeId;ch=true;}else if(!makeDefault&&dp[d.type]&&dp[d.type]===d.placeId){delete dp[d.type];ch=true;}if(ch){settings.defPlace=dp;settings.updatedAt=Date.now();saveLocal();pushSettings();}}
       if(d.type==="climb"){const L=gradeList(d.gs,d.placeId);d.probs=d.probs.map(p=>({...p,gl:L[p.g]?L[p.g].label:"?",gc:L[p.g]&&L[p.g].color||null}));}else{d.probs=[];}
       if(d.type!=="ride"){d.pw=d.np=d.p20=d.pmax=null;}
-      if(d.type!=="hoops"){delete d.shots;delete d.drills;delete d.ftRow;delete d.streak;}
-      else{d.drills=(d.drills||[]).filter(r=>hdrill(r.id));d.shots=d.shots||{};
+      if(d.type!=="hoops"){delete d.shots;delete d.drills;delete d.ftRow;delete d.streak;delete d.court;}
+      else{if(d.court){const m=courtM(d.court);d.dist=m?+(m/1000).toFixed(3):null;}else if(!d.pacer)d.dist=null;d.drills=(d.drills||[]).filter(r=>hdrill(r.id));d.shots=d.shots||{};
         // empty zones take their numbers from drills with a known shot count
         const fill={};d.drills.forEach(r=>{const x=hDrillShots(r);if(x){fill[x.z]=fill[x.z]||[0,0];fill[x.z][0]+=x.m;fill[x.z][1]+=x.a;}});
         for(const k in fill)if(!d.shots[k]||!(d.shots[k][0]||d.shots[k][1]))d.shots[k]=fill[k];
@@ -5218,6 +5228,7 @@ function openDetail(s){
   }else if(s.type==="hoops"){
     const T=hTot(s);if(T.a){st.push(["Makes",`${T.m} of ${T.a}`]);st.push(["Field goal",hPct(T.m,T.a)+"%"]);}
     HZONES.forEach(([k,n])=>{const z=T.z[k];if(z[1])st.push([n,`${z[0]}/${z[1]} · ${hPct(z[0],z[1])}%`]);});
+    if(s.dist)st.push(["Distance run",fmtDist(s.dist)]);if(s.court&&s.court.sui)st.push(["Suicides",String(s.court.sui)]);if(s.court&&s.court.w)st.push(["Widths",String(s.court.w)]);
     if(s.ftRow)st.push(["Free throws in a row",String(s.ftRow)]);if(s.streak)st.push(["Makes in a row",String(s.streak)]);
     (s.drills||[]).forEach(r=>{const D=hdrill(r.id);if(D)st.push([`${D.n} · ${HLVN[r.lvl]}`,`${D.u==="win"?(r.won?"Won":"Lost"):r.score??"–"} ${hcleared(r)?"✓":""}`.trim()]);});
     if(s.dur)st.push(["Time",fmtDur(s.dur)]);
@@ -5509,6 +5520,7 @@ function allStats(s){
   if(s.pacer){o.push({k:"pclaps",l:"PACER laps",v:String(s.pacer.laps)});o.push({k:"pclv",l:"Level",v:`${s.pacer.level}.${s.pacer.lap}`});if(s.pacer.vo2)o.push({k:"pcvo",l:"VO₂max est.",v:String(s.pacer.vo2)});}
   if(s.type==="hoops"){const T=hTot(s);if(T.a){o.push({k:"hmakes",l:"Makes",v:`${T.m}/${T.a}`});o.push({k:"hfg",l:"FG",v:hPct(T.m,T.a)+"%"});}
     if(T.z.three[1])o.push({k:"h3",l:"3PT",v:`${T.z.three[0]}/${T.z.three[1]}`});if(T.z.ft[1])o.push({k:"hft",l:"Free throws",v:`${T.z.ft[0]}/${T.z.ft[1]}`});
+    if(s.dist)o.push({k:"hdist",l:"Ran",v:fmtDist(s.dist)});if(s.court&&s.court.sui)o.push({k:"hsui",l:"Suicides",v:String(s.court.sui)});
     if((s.drills||[]).length)o.push({k:"hdr",l:"Drills cleared",v:`${s.drills.filter(hcleared).length}/${s.drills.length}`});}
   if(s.type==="pickle"&&s.games){o.push({k:"pkwon",l:"Games won",v:(s.won||0)+"/"+s.games});o.push({k:"pkrate",l:"Win rate",v:Math.round((s.won||0)/s.games*100)+"%"});o.push({k:"pkgames",l:"Games",v:String(s.games)});}
   if(s.type==="pickle"&&s.fmt)o.push({k:"pkfmt",l:"Format",v:s.fmt==="singles"?"Singles":"Doubles"});
@@ -5529,7 +5541,7 @@ function allStats(s){
   return o;
 }
 function defaultStats(s){
-  const pref={hoops:["hmakes","hfg","time"],pickle:["pkwon","pkrate","time"],stair:["floors","sdist","elev","time"],run:["dist","pace","time"],walk:["dist","pace","time"],hike:["dist","elev","time"],ride:["dist","speed","time","pw"],lift:["vol","time","sets"],climb:["sends","hard","flash","time"],hang:["htime","hload","hsets"],other:["time","dist","cal"]}[s.pacer?"pacer":s.type]||["pclaps","pclv","time"];
+  const pref={hoops:["hmakes","hfg","hdist","hsui","time"],pickle:["pkwon","pkrate","time"],stair:["floors","sdist","elev","time"],run:["dist","pace","time"],walk:["dist","pace","time"],hike:["dist","elev","time"],ride:["dist","speed","time","pw"],lift:["vol","time","sets"],climb:["sends","hard","flash","time"],hang:["htime","hload","hsets"],other:["time","dist","cal"]}[s.pacer?"pacer":s.type]||["pclaps","pclv","time"];
   const have=allStats(s).map(x=>x.k);
   const out=pref.filter(k=>have.includes(k)).slice(0,s.type==="ride"&&s.pw?4:3);
   return out.length?out:have.slice(0,3);
@@ -10473,7 +10485,7 @@ function openActive(){
   clearInterval(actIv);actIv=setInterval(()=>{const el=$("act-el");if(!el||!active){clearInterval(actIv);return;}el.textContent=fmtClock(elapsedSec());},1000);
   const sh=$("sheet");
   sh.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));
-  sh.querySelectorAll("[data-tmr]").forEach(b=>b.onclick=()=>{const k=b.dataset.tmr,c=tmrItems[k];if(!c)return;startTimer(c,{log:false,onClose:sm=>{if(sm.complete||sm.work>0){active.checks[k]=true;saveActive();}if(active)openActive();}});});
+  sh.querySelectorAll("[data-tmr]").forEach(b=>b.onclick=()=>{const k=b.dataset.tmr,c=tmrItems[k];if(!c)return;startTimer(c,{log:false,onClose:sm=>{if(sm.complete||sm.work>0){active.checks[k]=true;active.tdone=active.tdone||{};const all=tmReps(c)*Math.max(1,c.sets|0);active.tdone[k]=Math.max(active.tdone[k]||0,sm.complete?all:Math.min(all,Math.floor((sm.work+1)/Math.max(1,c.work))));saveActive();}if(active)openActive();}});});
   sh.querySelectorAll("[data-wu]").forEach(b=>b.onclick=()=>{const back=()=>{if(active)openActive();},run={log:false,onCancel:back,onClose:sm=>{if(sm.complete||sm.work>=120){active.checks.wu=true;saveActive();}back();}};
     if(b.dataset.wu==="go")startTimer(wuCfg(),run);else openTimerPicker(null,{...wuCfg(),run},"timers");});
   sh.querySelectorAll("[data-thold]").forEach(b=>b.onclick=()=>{const k=+b.dataset.thold,e=active.ex[k];const it=pl.blocks.flatMap(x=>x.items).find(x=>x.ex===e.name);const m=it&&it.note&&it.note.match(/(\d+)\s*seconds/);
@@ -10538,6 +10550,8 @@ function openActive(){
     else if(pl2.placeId)preset.placeId=pl2.placeId;
     if(pl2.targetId)preset.targetId=pl2.targetId;
     if(pl2.type==="hang"&&pl2.hangs)preset.hangs=JSON.parse(JSON.stringify(pl2.hangs));
+    if(pl2.blocks.some(b=>b.items.some(it=>it.timer&&it.timer.per))){const cr={sui:0,w:0,len2:0};pl2.blocks.forEach((b,bi)=>b.items.forEach((it,ii)=>{const n=(active.tdone||{})[bi+"-"+ii]||0;if(it.timer&&it.timer.per&&n)for(const k in it.timer.per)cr[k]+=it.timer.per[k]*n;}));
+      if(cr.sui||cr.w||cr.len2){preset.court={...cr,len:28};preset.dist=+(courtM(preset.court)/1000).toFixed(3);}}
     if(pl2.type==="hoops"&&pl2.hdrills){const hd=active.hd||{};preset.drills=pl2.hdrills.map((x,i)=>({id:x.id,lvl:x.lvl,score:hd[i]&&hd[i].score!=null?hd[i].score:null,...(hd[i]&&hd[i].won!=null?{won:hd[i].won}:{})}));}
     active=null;saveActive();openForm(null,preset);toast("Add any final details, then save");
   };
