@@ -46,6 +46,10 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 .hdr-row span{display:flex;gap:4px}.hlv{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 12px system-ui;font-style:normal;background:var(--chip);color:var(--muted)}.hlv.on{background:var(--hoops);color:#141414}
 .hdr-row em{font-style:normal;font-size:12px;color:var(--hoops);font-weight:700}
 .sub-h{font-size:15px;margin:6px 0 0;color:var(--muted)}
+.hd-timer{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--chip)}
+.hd-clock{font:800 28px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:84px}.hd-tl{flex:1;font-size:13px;color:var(--muted)}.hd-go{min-width:84px}
+.hdrill.hd-run{border-color:var(--hoops);box-shadow:0 0 0 2px var(--hoops) inset}.hdrill.hd-run .hd-clock{color:var(--hoops)}
+.hdrill.hd-done{opacity:.72}.hd-fin{background:var(--chip)!important;color:var(--text)!important}.hd-buzz{margin-bottom:6px}
 /* v68 stairmaster estimate */
 .stest:not(:empty){color:var(--stair);font-weight:600;margin-top:10px}
 /* v59 motion tracking */
@@ -1295,9 +1299,9 @@ const HLV=["easy","medium","hard","pro"],HLVN={easy:"Easy",medium:"Medium",hard:
 /* unit: max = higher score is better (reach t), min = lower is better (at most t), win = beat it or not.
    att: fixed attempts, so the score also gives makes and attempts for the zone totals. Targets assume one ball and no rebounder. */
 const HDRILLS=[
- {id:"mikan",g:"Finishing",n:"Mikan drill",z:"lay",u:"max",lab:"Makes in 60 s",d:"Alternate right- and left-hand layups under the rim without letting the ball touch the floor.",t:{easy:12,medium:18,hard:24,pro:30},mk:1},
- {id:"rmikan",g:"Finishing",n:"Reverse Mikan",z:"lay",u:"max",lab:"Makes in 60 s",d:"Same rhythm, but reverse layups on the far side of the rim.",t:{easy:8,medium:12,hard:16,pro:22},mk:1},
- {id:"xout",g:"Finishing",n:"X-out layups",z:"lay",u:"max",lab:"Makes in 60 s",d:"Layup, grab it, dribble out to the opposite elbow, come back for the other hand.",t:{easy:5,medium:7,hard:9,pro:11},mk:1},
+ {id:"mikan",tsec:60,g:"Finishing",n:"Mikan drill",z:"lay",u:"max",lab:"Makes in 60 s",d:"Alternate right- and left-hand layups under the rim without letting the ball touch the floor.",t:{easy:12,medium:18,hard:24,pro:30},mk:1},
+ {id:"rmikan",tsec:60,g:"Finishing",n:"Reverse Mikan",z:"lay",u:"max",lab:"Makes in 60 s",d:"Same rhythm, but reverse layups on the far side of the rim.",t:{easy:8,medium:12,hard:16,pro:22},mk:1},
+ {id:"xout",tsec:60,g:"Finishing",n:"X-out layups",z:"lay",u:"max",lab:"Makes in 60 s",d:"Layup, grab it, dribble out to the opposite elbow, come back for the other hand.",t:{easy:5,medium:7,hard:9,pro:11},mk:1},
  {id:"form",g:"Form + free throws",n:"One-hand form shooting",z:"lay",u:"max",lab:"Makes of 50",att:50,d:"10 shots from each of 5 spots, 3 to 5 feet out, shooting hand only. A shot with bad form doesn't count.",t:{easy:30,medium:36,hard:42,pro:46}},
  {id:"ft",g:"Form + free throws",n:"Free throws",z:"ft",u:"max",lab:"Makes of 20",att:20,d:"20 free throws, same routine every time. Rebound and walk back to the line.",t:{easy:10,medium:13,hard:16,pro:18}},
  {id:"ftrow",g:"Form + free throws",n:"Free throws in a row",z:"ft",u:"max",lab:"Best streak",d:"Keep shooting until you miss. Your longest run counts.",t:{easy:3,medium:5,hard:10,pro:20},streak:1},
@@ -1307,7 +1311,7 @@ const HDRILLS=[
  {id:"pullup",g:"Spot shooting",n:"Pull-ups off the dribble",z:"mid",u:"max",lab:"Makes of 20",att:20,d:"One or two hard dribbles from the wing or top, rise and shoot from the elbow. 10 each direction.",t:{easy:8,medium:10,hard:12,pro:14}},
  {id:"btp",g:"Games vs yourself",n:"Beat the Pro",z:"mid",u:"win",lab:"Won?",d:"+1 for every make, the Pro gets +2 for every miss. First to the target wins.",spec:{easy:"Free throws, first to 11",medium:"Mid-range, first to 11",hard:"Threes, first to 11",pro:"Threes, first to 21"},zl:{easy:"ft",hard:"three",pro:"three"},t:{easy:11,medium:11,hard:11,pro:21}},
  {id:"contest",g:"Games vs yourself",n:"3-point contest, one ball",z:"three",u:"max",lab:"Points of 30",d:"5 spots, 5 shots each, rebound and reset yourself. The 5th shot at each spot is the money ball, worth 2.",t:{easy:8,medium:12,hard:16,pro:20}},
- {id:"sprint",g:"Games vs yourself",n:"Sprint and shoot",z:"mid",u:"max",lab:"Makes in 2 min",d:"Shoot, chase the rebound, sprint to half court and back to a new spot, shoot again.",t:{easy:6,medium:8,hard:10,pro:12}}];
+ {id:"sprint",tsec:120,g:"Games vs yourself",n:"Sprint and shoot",z:"mid",u:"max",lab:"Makes in 2 min",d:"Shoot, chase the rebound, sprint to half court and back to a new spot, shoot again.",t:{easy:6,medium:8,hard:10,pro:12}}];
 const hdrill=id=>HDRILLS.find(x=>x.id===id);let HADD_OPEN=false;
 const hzoneOf=(D,lvl)=>(D.zl&&D.zl[lvl])||D.z;
 const hcleared=r=>{const D=hdrill(r.id);if(!D)return false;const t=D.t[r.lvl];if(D.u==="win")return !!r.won;if(r.score==null||r.score==="")return false;return D.u==="min"?+r.score<=t&&+r.score>0:+r.score>=t;};
@@ -1321,6 +1325,12 @@ const hPct=(m,a)=>a?Math.round(m/a*100):null;
 /* level you're on for a drill, and whether you're ready to move up: cleared your current level twice */
 function hLevelFor(id){const by={};live().filter(s=>s.type==="hoops").sort(chrono).forEach(s=>(s.drills||[]).forEach(r=>{if(r.id===id&&hcleared(r))by[r.lvl]=(by[r.lvl]||0)+1;}));
   let cur="easy";for(const l of HLV)if(by[l])cur=l;const i=HLV.indexOf(cur),ready=(by[cur]||0)>=2&&i<3;return {lvl:cur,ready,next:ready?HLV[i+1]:null,clears:by};}
+/* time per drill: timed drills are their own round; the rest share the session's time by weight */
+const HWT={form:6,mikan:3,rmikan:3,xout:3,ft:6,ftrow:5,atw:6,spot5:10,pullup:6,btp:8,contest:6,sprint:3,m100:40};
+function hMins(pl){const ds=pl.hdrills||[],fixed=ds.map(x=>{const D=hdrill(x.id);return D.tsec?D.tsec/60:x.id==="m100"?D.t[x.lvl]:0;});
+  const left=Math.max(ds.length*3,(pl.est||45)-8-fixed.reduce((a,b)=>a+b,0)),w=ds.map((x,i)=>fixed[i]?0:HWT[x.id]||5),W=w.reduce((a,b)=>a+b,0)||1;
+  return ds.map((x,i)=>fixed[i]||Math.max(2,Math.round(left*w[i]/W)));}
+let HT=null;
 function genHoops(o){
   const why=[],lv=o.hlvl||"auto",n=Math.max(3,Math.min(8,Math.round(o.mins/12)));
   const pick=id=>{const L=hLevelFor(id);const lvl=lv==="auto"?(L.ready?L.next:L.lvl):lv;return {id,lvl,ready:lv==="auto"&&L.ready};};
@@ -10365,8 +10375,11 @@ function openActive(){
       <p class="hint" style="margin:4px 0 10px">Tap a grade each time you top out. Share any send straight away; they all go into your log when you finish.</p>
       <div class="gchips">${CL.map((g,gi)=>g.color?`<button class="cdot gmk" data-alg="${gi}" aria-label="Log a ${esc(g.label)} send" title="${esc(g.label)}">${gm(g.label,g.color)}</button>`:`<button class="gchip" data-alg="${gi}" aria-label="Log a ${esc(g.label)} send">${esc(g.label)}</button>`).join("")}</div>
       ${active.probs.length?`<div class="tlist" style="margin-top:12px">${active.probs.map((p,i)=>{const G=CL[p.g]||{label:"?"};return `<div class="trow"><span class="mdot${G.color?" gmd":""}"${G.color?"":` style="background:var(--climb);font-size:.8rem;width:auto;min-width:32px;padding:0 6px;border-radius:8px"`}>${G.color?gm(G.label,G.color):esc(G.label)}</span><div class="tx"><b>${esc(G.label)}</b><span>${p.res==="flash"?"Flash":"Sent"}, #${i+1}</span></div><button type="button" class="tchip lshare" data-alsh="${i}" aria-label="Share ${esc(G.label)} ${p.res==="flash"?"flash":"send"}">${icon("share")} Share</button><button class="x" data-alrm="${i}" aria-label="Remove this send">×</button></div>`;}).join("")}</div>`:""}</div>`;})():"";
-  const hoopsHTML=pl.type==="hoops"&&pl.hdrills?(()=>{active.hd=active.hd||{};return `<div class="ex" style="--c:var(--hoops)"><div class="aex-h"><b>Drill results</b></div><p class="hint" style="margin:4px 0 10px">Fill in each drill as you finish it. They go into your log when you finish.</p>${pl.hdrills.map((x,i)=>{const D=hdrill(x.id),R=active.hd[i]||{},r={id:x.id,lvl:x.lvl,...R};
-    return `<div class="hdrill"><div class="hd-top"><b>${esc(D.n)} · ${HLVN[x.lvl]}</b>${hcleared(r)?`<span class="hd-ok">Cleared</span>`:""}</div><p class="hint">${esc(htarget(D,x.lvl))}</p>${D.u==="win"?`<div class="seg">${[["1","Won"],["0","Lost"]].map(([v0,n])=>`<button type="button" data-ahw="${i}:${v0}" aria-pressed="${R.won!=null&&String(+!!R.won)===v0}">${n}</button>`).join("")}</div>`:`<input data-ahs="${i}" type="number" inputmode="numeric" min="0" placeholder="${esc(D.lab)}" value="${R.score??""}" aria-label="${esc(D.n)}: ${esc(D.lab)}">`}</div>`;}).join("")}</div>`;})():"";
+  const hoopsHTML=pl.type==="hoops"&&pl.hdrills?(()=>{active.hd=active.hd||{};const HM=hMins(pl);return `<div class="ex" style="--c:var(--hoops)"><div class="aex-h"><b>Drills</b></div><p class="hint" style="margin:4px 0 10px">Start a drill's timer and the buzzer goes when it's done. Type your result in as you finish each one; they go into your log at the end.</p>
+    <div class="seg hd-buzz" role="group" aria-label="Buzzer volume">${[["normal","Soft"],["loud","Loud"],["max","Max"]].map(([v0,n])=>`<button type="button" data-hbz="${v0}" aria-pressed="${buzzLevel()===v0}">${n}${v0==="max"?" buzzer":""}</button>`).join("")}</div>
+    ${pl.hdrills.map((x,i)=>{const D=hdrill(x.id),R=active.hd[i]||{},r={id:x.id,lvl:x.lvl,...R},sec=HM[i]*60,run=HT&&HT.i===i;
+    return `<div class="hdrill${R.done?" hd-done":""}${run?" hd-run":""}" data-hcard="${i}"><div class="hd-top"><b>${esc(D.n)} · ${HLVN[x.lvl]}</b>${hcleared(r)?`<span class="hd-ok">Cleared</span>`:R.done?`<span class="hd-ok hd-fin">Done</span>`:""}</div><p class="hint">${esc(htarget(D,x.lvl))}</p>
+    <div class="hd-timer"><span class="hd-clock" data-hclock="${i}">${run?fmtClock(Math.max(0,Math.ceil((HT.end-Date.now())/1000))):fmtClock(sec)}</span><span class="hd-tl">${D.tsec?"Timed round":"Time for this drill"}</span><button type="button" class="btn${run?"":" primary"} hd-go" data-hgo="${i}">${run?"Stop":R.done?"Again":"Start"}</button></div>${D.u==="win"?`<div class="seg">${[["1","Won"],["0","Lost"]].map(([v0,n])=>`<button type="button" data-ahw="${i}:${v0}" aria-pressed="${R.won!=null&&String(+!!R.won)===v0}">${n}</button>`).join("")}</div>`:`<input data-ahs="${i}" type="number" inputmode="numeric" min="0" placeholder="${esc(D.lab)}" value="${R.score??""}" aria-label="${esc(D.n)}: ${esc(D.lab)}">`}</div>`;}).join("")}</div>`;})():"";
   const extraHTML=pl.type==="lift"?(extras.length?`<h4 style="margin:16px 0 6px">Added</h4>`+extras.map((e,j)=>exCard(e,ci+j)+exBody(e,ci+j)).join(""):"")+`<button class="addex" id="act-addex" style="margin-top:12px">+ Add exercise</button>`:"";
   openSheet(`<div style="--c:${col(pl.type)}"><div class="row2" style="display:flex;justify-content:space-between;align-items:center"><h3><span class="rec-dot"></span>${esc(pl.title)}</h3><span class="rpev" id="act-el" style="color:var(--red)">${fmtClock(elapsedSec())}</span></div>
     ${pl.targetId&&tgtById(pl.targetId)?`<div class="banner live-banner" style="margin:6px 0 10px"><b>🎯 ${esc(targetTitle(tgtById(pl.targetId)))}</b></div>`:""}
@@ -10411,6 +10424,25 @@ function openActive(){
     sh.querySelectorAll("[data-alrm]").forEach(b=>b.onclick=()=>{active.probs.splice(+b.dataset.alrm,1);saveActive();reopen();});
     sh.querySelectorAll("[data-alsh]").forEach(b=>b.onclick=()=>{const st=new Date(active.started);const s={id:"live-"+active.started,type:"climb",date:keyOf(st),time:pad(st.getHours())+":"+pad(st.getMinutes()),gs:pl.gs||"v",placeId:pl.placeId||"",probs:active.probs.map(p=>({...p,gl:CL[p.g]?CL[p.g].label:"?",gc:CL[p.g]&&CL[p.g].color||null}))};haptic("light");openSendShare(s,+b.dataset.alsh,()=>{if(active)openActive();});});
   }
+  document.querySelectorAll("[data-hbz]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("workouts-buzz",b.dataset.hbz);}catch(e){}document.querySelectorAll("[data-hbz]").forEach(z=>z.setAttribute("aria-pressed",z===b));buzzer();});
+  document.querySelectorAll("[data-hgo]").forEach(b=>b.onclick=()=>{const i=+b.dataset.hgo;try{audioOut();}catch(e){}
+    const rerender=()=>{if(!document.querySelector("[data-hcard]"))return;const t0=$("sheet").scrollTop;openActive();$("sheet").scrollTop=t0;};
+    if(HT&&HT.i===i){clearInterval(HT.iv);HT=null;wake(false);rerender();return;}
+    if(HT){clearInterval(HT.iv);HT=null;}
+    const x=pl.hdrills[i],D=hdrill(x.id),sec=hMins(pl)[i]*60,lead=D.tsec?3:0;let warned=false;
+    HT={i,end:Date.now()+(sec+lead)*1000,start:Date.now()+lead*1000};wake(true);
+    if(lead){say(`${D.n}. Ready`);[0,1000,2000].forEach(d=>setTimeout(()=>{if(HT&&HT.i===i)beep(880,140,.35);},d));setTimeout(()=>{if(HT&&HT.i===i){beep(1320,380,.45);haptic("heavy");}},3000);}
+    else{beep(1320,260,.4);say(`${D.n}. ${Math.round(sec/60)} minutes`);}
+    HT.iv=setInterval(()=>{if(!HT)return;const left=Math.ceil((HT.end-Date.now())/1000),el=document.querySelector(`[data-hclock="${i}"]`);
+      if(el)el.textContent=Date.now()<HT.start?String(Math.ceil((HT.start-Date.now())/1000)):fmtClock(Math.max(0,left));
+      if(!D.tsec&&!warned&&left===60&&sec>=180){warned=true;beep(990,160,.4);setTimeout(()=>beep(990,160,.4),260);say("One minute left");}
+      if(D.tsec&&left<=3&&left>0&&HT.last!==left){HT.last=left;beep(990,120,.35);}
+      if(left<=0){clearInterval(HT.iv);HT=null;wake(false);buzzer();active.hd[i]={...(active.hd[i]||{}),done:true};
+        const nx=pl.hdrills.findIndex((y,k)=>k>i&&!(active.hd[k]&&active.hd[k].done));setTimeout(()=>say(`Time. ${D.n} done.${nx>=0?` Next, ${hdrill(pl.hdrills[nx].id).n}.`:" That's every drill."}`),1600);
+        // tick the matching item in the plan list
+        try{pl.blocks.forEach((bl,bi)=>bl.items.forEach((it,ii)=>{if(it.hd&&it.hd.id===x.id&&it.hd.lvl===x.lvl){active.checks=active.checks||{};active.checks[bi+"-"+ii]=true;}}));}catch(e){}
+        saveActive();rerender();}},250);
+    rerender();});
   document.querySelectorAll("[data-ahs]").forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.ahs,x=pl.hdrills[i];active.hd[i]={...(active.hd[i]||{}),score:num(inp.value)};saveActive();
     const card=inp.closest(".hdrill"),top=card.querySelector(".hd-top"),ok=hcleared({id:x.id,lvl:x.lvl,...active.hd[i]});let bd=top.querySelector(".hd-ok");if(ok&&!bd)top.insertAdjacentHTML("beforeend",`<span class="hd-ok">Cleared</span>`);else if(!ok&&bd)bd.remove();});
   document.querySelectorAll("[data-ahw]").forEach(b=>b.onclick=()=>{const [i,w]=b.dataset.ahw.split(":");active.hd[+i]={...(active.hd[+i]||{}),won:w==="1"};saveActive();const t0=$("sheet").scrollTop;openActive();$("sheet").scrollTop=t0;});
@@ -12600,7 +12632,20 @@ function timerSeq(c){
 const tmTotal=c=>timerSeq(c).reduce((a,x)=>a+x.dur,0);
 const fmtS=v=>v>=60?`${Math.floor(v/60)}:${pad(Math.round(v%60))}`:`${Math.round(v)}s`;
 let actx=null;
-function beep(f,ms,vol){try{if(localStorage.getItem("workouts-timer-sound")==="off")return;actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.3,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+ms/1000+0.05);}catch(e){}}
+/* timer sounds. Loud and Max cut through music: a brighter square wave in the 1.5 to 3 kHz range the ear hears best,
+   pushed through a compressor so it's as loud as the speaker allows without crackling, and on iPhone the music ducks while it plays */
+const buzzLevel=()=>{try{return localStorage.getItem("workouts-buzz")||"loud";}catch(e){return "loud";}};
+let actxOut=null;
+function audioOut(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+  if(!actxOut){const c=actx.createDynamicsCompressor();c.threshold.value=-24;c.knee.value=6;c.ratio.value=12;c.attack.value=.002;c.release.value=.12;const g=actx.createGain();g.gain.value=1.6;c.connect(g);g.connect(actx.destination);actxOut=c;}
+  return actxOut;}
+let duckT=0;function duck(ms){try{if(navigator.audioSession){navigator.audioSession.type="transient";clearTimeout(duckT);duckT=setTimeout(()=>{try{navigator.audioSession.type="auto";}catch(e){}},ms+400);}}catch(e){}}
+function beep(f,ms,vol){try{if(localStorage.getItem("workouts-timer-sound")==="off")return;const L=buzzLevel();actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+  const t=actx.currentTime,loud=L!=="normal",dest=loud?audioOut():actx.destination,tones=L==="max"?[f*2,f*3]:loud?[f*2]:[f];if(loud)duck(ms);
+  tones.forEach((fr,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=loud?"square":"sine";o.frequency.value=Math.min(fr,3400);const v=loud?(L==="max"?.9:.7)/(k+1):(vol||0.3);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.008);g.gain.setValueAtTime(v,t+Math.max(.02,ms/1000-.04));g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);o.connect(g);g.connect(dest);o.start(t);o.stop(t+ms/1000+0.05);});}catch(e){}}
+/* the end-of-drill buzzer: three long pulses, plus a long vibration */
+function buzzer(){const L=buzzLevel();[0,380,760].forEach(d=>setTimeout(()=>beep(L==="normal"?880:1250,300,.45),d));if(L!=="normal")setTimeout(()=>beep(1250,700,.45),1140);try{navigator.vibrate&&navigator.vibrate([400,120,400,120,700]);}catch(e){}}
 function say(t){try{if(localStorage.getItem("workouts-timer-voice")==="off"||!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u);}catch(e){}}
 let TM=null,wakeL=null;
 async function wake(on){try{if(on&&navigator.wakeLock&&!wakeL){wakeL=await navigator.wakeLock.request("screen");wakeL.addEventListener("release",()=>{wakeL=null;});}else if(!on&&wakeL){await wakeL.release();wakeL=null;}}catch(e){}}
