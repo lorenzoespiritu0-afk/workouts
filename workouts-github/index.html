@@ -37,22 +37,36 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 /* basketball */
 .typepick button[data-type="hoops"][aria-pressed=true]{color:#fff}
 .hzones{display:grid;gap:8px}.hz{display:grid;grid-template-columns:1fr 92px 92px;gap:8px;align-items:center}.hz span{font-weight:600;font-size:15px}
-.hdrill{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.hdrill{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface)}
 .hd-top{display:flex;align-items:center;gap:8px}.hd-top b{flex:1}.hd-ok{font:700 12px/1 system-ui;letter-spacing:.04em;text-transform:uppercase;color:#141414;background:var(--hoops);padding:5px 8px;border-radius:999px}
-.hd-x{width:32px;height:32px;border-radius:50%;border:0;background:var(--chip);color:var(--text);font-size:18px}
+.hd-x{width:32px;height:32px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:18px}
 .hd-lv{margin:10px 0 6px}.hdrill .hint{margin:6px 0 8px}
 .hadd summary{cursor:pointer;font-weight:600;color:var(--hoops);padding:10px 0}
-.hdr-list{display:grid;gap:6px;margin:8px 0 18px}.hdr-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card)}.hdr-row b{flex:1;font-size:15px}
+.hdr-list{display:grid;gap:6px;margin:8px 0 18px}.hdr-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface)}.hdr-row b{flex:1;font-size:15px}
 .hdr-row span{display:flex;gap:4px}.hlv{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 12px system-ui;font-style:normal;background:var(--chip);color:var(--muted)}.hlv.on{background:var(--hoops);color:#141414}
 .hdr-row em{font-style:normal;font-size:12px;color:var(--hoops);font-weight:700}
 .sub-h{font-size:15px;margin:6px 0 0;color:var(--muted)}
 .seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 30%}
-.pc-big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.pc-big div{background:var(--card);border-radius:14px;padding:12px;text-align:center}.pc-big span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.pc-big b{display:block;font:800 40px/1.1 system-ui;font-variant-numeric:tabular-nums}
+.pc-big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.pc-big div{background:var(--surface);border-radius:14px;padding:12px;text-align:center}.pc-big span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.pc-big b{display:block;font:800 40px/1.1 system-ui;font-variant-numeric:tabular-nums}
 .pc-bar{height:14px;border-radius:7px;background:var(--chip);overflow:hidden}.pc-bar i{display:block;height:100%;width:0;background:var(--run)}
 .hd-timer{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--chip)}
 .hd-clock{font:800 28px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:84px}.hd-tl{flex:1;font-size:13px;color:var(--muted)}.hd-go{min-width:84px}
 .hdrill.hd-run{border-color:var(--hoops);box-shadow:0 0 0 2px var(--hoops) inset}.hdrill.hd-run .hd-clock{color:var(--hoops)}
-.hdrill.hd-done{opacity:.72}.hd-fin{background:var(--chip)!important;color:var(--text)!important}.hd-buzz{margin-bottom:6px}
+.hdrill.hd-done{opacity:.72}.hd-fin{background:var(--chip)!important;color:var(--ink)!important}.hd-buzz{margin-bottom:6px}
+.lgrace{width:100%;height:auto;display:block;background:var(--surface);border-radius:14px;padding:6px}
+.lgpods{display:flex;gap:14px;align-items:center;margin:10px 0;padding:10px 14px;border-radius:14px;background:var(--surface)}.lgpods span{font-size:20px}.lgpods b{font-size:16px;margin-left:2px}.lgpods em{font-style:normal;color:var(--muted);font-size:13px;margin-left:auto}
+.spb{display:inline-grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--sa),var(--sb));color:#fff;line-height:1;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.spb.gold{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 2px #F4B63F}.spb.none{width:44px;height:44px;background:var(--chip);color:var(--muted);font-size:18px}
+.spb-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.spb-pick{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--ink);padding:6px;border-radius:12px}.spb-pick[aria-pressed=true]{background:var(--chip)}.spb-pick small{font-size:11px;color:var(--muted)}
+.qlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.qlist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--chip)}
+.qlist li.done{opacity:.6}.qlist li.done .qt{text-decoration:line-through}.qlist .qt{flex:1;font-size:14px;line-height:1.3}.qlist b{font-size:13px;font-variant-numeric:tabular-nums;color:var(--xp)}.qlist li.done b{color:var(--ride)}
+.qtier{font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;flex:none;width:54px;text-align:center}.qtier.q0{background:rgba(52,199,89,.18);color:#34C759}.qtier.q1{background:rgba(255,159,10,.18);color:#FF9F0A}.qtier.q2{background:rgba(255,69,58,.18);color:#FF453A}
+.qrr{background:none;border:0;color:var(--muted);font-size:18px;width:32px;height:32px;margin:-6px -6px -6px 0;border-radius:50%}.qrr:active{background:var(--line)}
+.qweek{margin-top:12px;padding:12px;border-radius:12px;background:var(--chip);--sa:var(--gold);--sb:var(--gold)}.qweek span{font-size:14px}.qweek small{color:var(--muted);font-size:12px}.qweek .sp-bar{margin:8px 0 4px}.qweek.done b{color:var(--ride)}
+.nxrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;margin:0 -18px 6px;padding:2px 18px 8px;scrollbar-width:none}.nxrow::-webkit-scrollbar{display:none}
+.nxc{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:16px;border:0;background:var(--surface);color:var(--ink)}
+.nxc .nxi{font-size:24px}.nxc b{font-size:13px;line-height:1.25;min-height:2.5em}.nxc small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.nxc .mini{width:100%;margin:4px 0 0}.nxc em{font-style:normal;font-size:11px;font-weight:700;color:var(--xp)}
+.badge .pct{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
 /* v68 stairmaster estimate */
 .stest:not(:empty){color:var(--stair);font-weight:600;margin-top:10px}
 /* v59 motion tracking */
@@ -2050,8 +2064,9 @@ function fmtChal(ch,v){
 const MONTH_HUES=["#2F6BFF","#7A5AF8","#10A36A","#E39B00","#D9467E","#0E9FB0","#E0532F","#5B3FD6","#B8733A","#C2185B","#1E88E5","#43A047"];
 
 /* ================= XP, medals & accolades ================= */
-const xpForLevel=L=>50*L*(L-1);
-const levelOf=xp=>Math.max(1,Math.floor((1+Math.sqrt(1+0.08*xp))/2));
+/* levels 1 to 10 cost 40% less, so the climb back after a service medal starts fast; from level 10 on each level costs 100 × level as before */
+const xpForLevel=L=>L<=10?30*L*(L-1):50*L*(L-1)-1800;
+const levelOf=xp=>Math.max(1,Math.floor(xp<2700?(1+Math.sqrt(1+xp/7.5))/2:(1+Math.sqrt(1+0.08*(xp+1800)))/2+1e-9));
 const RANKS=[[40,"Legend"],[30,"Elite"],[20,"Veteran"],[15,"Athlete"],[10,"Contender"],[5,"Regular"],[1,"Rookie"]];
 const rankOf=L=>RANKS.find(r=>L>=r[0])[1];
 const MEDAL_XP=[25,10,5];
@@ -2102,14 +2117,14 @@ const ACC=[
   {id:"hpheid",icon:"🏛️",name:"Pheidippides would be proud",desc:"Run 40 km in one week, the legendary Marathon-to-Athens distance",xp:200,test:(s,c)=>s.type==="run"&&c.fun.wkRunKm>=40},
   {id:"hbannister",icon:"⏱️",name:"Bannister chaser",desc:"Run a mile in under 6 minutes",xp:250,test:s=>s.type==="run"&&s.efforts&&s.efforts["1609.34"]<360},
   {id:"hbolt",icon:"⚡",name:"Lightning pose",desc:"Run 400 m in under 90 seconds",xp:250,test:s=>s.type==="run"&&s.efforts&&s.efforts["400"]<90},
-  {id:"hbreak2",icon:"🧪",name:"Breaking2 fan club",desc:"Hold under 4:30 per km for 5 km or more",xp:300,test:s=>s.type==="run"&&s.dist>=5&&s.dur/s.dist<270},
+  {id:"hbreak2",icon:"🧪",name:"Sub-two dreamer",desc:"Hold under 4:30 per km for 5 km or more",xp:300,test:s=>s.type==="run"&&s.dist>=5&&s.dur/s.dist<270},
   {id:"hsalt",icon:"🧂",name:"Salt March",desc:"Walk 390 km in total, the length of Gandhi's 1930 march",xp:400,prog:c=>[c.td.walk||0,390],pf:pDist(390)},
   {id:"hlegion",icon:"🛡️",name:"Legionary",desc:"Walk or hike 30 km in one go, a Roman legion's standard day",xp:250,test:s=>(s.type==="walk"||s.type==="hike")&&s.dist>=30},
   {id:"hhannibal",icon:"🐘",name:"Hannibal's crossing",desc:"Climb 2,000 m in one hike",xp:400,test:s=>s.type==="hike"&&s.elev>=2000},
   {id:"hgarin",icon:"🚴",name:"Maurice Garin",desc:"Ride 2,428 km in total, the length of the first Tour de France in 1903",xp:400,prog:c=>[c.td.ride||0,2428],pf:pDist(2428)},
   {id:"hhour",icon:"⌚",name:"Hour record chaser",desc:"Average 35 km/h on a ride of 45+ minutes",xp:300,test:s=>s.type==="ride"&&s.dur>=2700&&s.dist/(s.dur/3600)>=35},
   {id:"hmilo",icon:"🐂",name:"Milo of Croton",desc:"Log 30 lifting sessions. He carried a calf daily until it was a bull.",xp:250,prog:c=>[c.tc.lift||0,30]},
-  {id:"hdiaz",icon:"🥇",name:"Hidilyn's 224",desc:"Your best squat, bench, and deadlift add up to 224 kg or more",xp:300,test:s=>s.type==="lift"&&bestE1rm("squat")+bestE1rm("bench")+bestE1rm("deadlift")>=224},
+  {id:"hdiaz",icon:"🥇",name:"Two-two-four club",desc:"Your best squat, bench, and deadlift add up to 224 kg or more",xp:300,test:s=>s.type==="lift"&&bestE1rm("squat")+bestE1rm("bench")+bestE1rm("deadlift")>=224},
   {id:"hbleau",icon:"🪨",name:"Bleausard",desc:"Log 25 bouldering sessions, like the Fontainebleau regulars",xp:250,prog:c=>[c.tc.climb||0,25]},
   {id:"hgullich",icon:"🪜",name:"Güllich's board",desc:"Log 10 hangboard sessions",xp:200,prog:c=>[c.tc.hang||0,10]},
   {id:"hitgoes",icon:"🗣️",name:"It goes, boys!",desc:"Flash 3 problems in one session",xp:150,test:s=>s.type==="climb"&&flashes(s).length>=3},
@@ -2131,7 +2146,7 @@ const ACC=[
   {id:"pundas",icon:"🕯️",name:"Undas walk",desc:"Work out on November 1",xp:100,test:s=>s.date.slice(5)==="11-01"},
   {id:"phugot",icon:"💔",name:"Hugot session",desc:"Work out on February 14",xp:100,test:s=>s.date.slice(5)==="02-14"},
   {id:"pyulo",icon:"🤸",name:"Double gold",desc:"Earn two gold medals in one workout",xp:150,test:(s,c)=>(c.curGold||0)>=2},
-  {id:"pobiena",icon:"🎋",name:"100 pole vaults",desc:"Climb 600 m in one week, a hundred of EJ Obiena's 6-meter vaults",xp:200,test:(s,c)=>(c.fun.wkElev[weekKey(s.date)]||0)>=600},
+  {id:"pobiena",icon:"🎋",name:"100 pole vaults",desc:"Climb 600 m in one week, a hundred 6-metre pole vaults",xp:200,test:(s,c)=>(c.fun.wkElev[weekKey(s.date)]||0)>=600},
   {id:"p9000",icon:"💥",name:"It's over 9000!",desc:"Lift more than 9,000 kg in one session",xp:150,test:s=>volume(s)>9000},
   {id:"pforrest",icon:"🏃‍♂️",name:"Run, Forrest, run",desc:"Run 3 days in a row",xp:100,test:(s,c)=>s.type==="run"&&c.fun.runRun.n>=3},
   {id:"pmordor",icon:"💍",name:"One does not simply walk",desc:"Hike 15+ km with 1,000+ m of climbing",xp:300,test:s=>s.type==="hike"&&s.dist>=15&&s.elev>=1000},
@@ -2285,7 +2300,7 @@ const ACC=[
   {id:"r10k50",icon:"🎯",name:"Sub-50 10K",desc:"Run 10 km in under 50 minutes",xp:200,test:s=>s.type==="run"&&s.dist>=10&&s.dur/s.dist*10<3000},
   {id:"rhour",icon:"⏱️",name:"Hour of power",desc:"Run 12 km or more in under an hour",xp:300,test:s=>s.type==="run"&&s.dist>=12&&s.dur<3600},
   {id:"rhalf",icon:"🥈",name:"Half-marathon",desc:"Run 21.1 km in one go",xp:300,test:s=>s.type==="run"&&s.dist>=21.1},
-  {id:"rkipchoge",icon:"🇰🇪",name:"Kipchoge pace, briefly",desc:"Run 400 m or more at 2:50 per km or faster",xp:300,test:s=>s.type==="run"&&s.dist>=.4&&s.dur/60/s.dist<=2.84},
+  {id:"rkipchoge",icon:"🇰🇪",name:"Elite pace, briefly",desc:"Run 400 m or more at 2:50 per km or faster",xp:300,test:s=>s.type==="run"&&s.dist>=.4&&s.dur/60/s.dist<=2.84},
   // lifting
   {id:"luni",icon:"⚖️",name:"Balanced",desc:"Do 3 one-side exercises in one lifting session",xp:100,test:s=>s.type==="lift"&&(s.ex||[]).filter(isUni).length>=3},
   {id:"lsplit",icon:"🦵",name:"Bulgarian bargain",desc:"Log Bulgarian split squats 5 times",xp:100,test:s=>s.type==="lift"&&live().filter(x=>chrono(x,s)<=0&&(x.ex||[]).some(e=>/bulgarian/i.test(e.name||""))).length>=5},
@@ -2309,6 +2324,20 @@ const ACC=[
   {id:"pplastic",icon:"💗",name:"Life in plastic",desc:"Send 5 pink problems in one session",xp:150,test:s=>s.type==="climb"&&s.gs==="color"&&sends(s).filter(p=>/pink/i.test(((gradeList("color",s.placeId)[p.g])||{}).label||"")).length>=5},
   {id:"pbayani",icon:"🦸",name:"Bayani ng bundok",desc:"Hike 1,000 m of climbing in one go",xp:300,test:s=>s.type==="hike"&&(s.elev||0)>=1000},
   {id:"psnap",icon:"🫰",name:"Snap back to reality",desc:"Come back from a 14-day break with a workout",xp:150,test:(s,c)=>(c.fun.gap||0)>=14},
+  {id:"pkonami",icon:"🎮",name:"Up, up, down, down",desc:"Complete 30 daily quests",xp:200,prog:c=>[c.questsDone||0,30]},
+  {id:"pplusultra",icon:"💥",name:"Plus Ultra!",desc:"Finish all three daily quests on 10 days",xp:300,prog:c=>[c.q3All||0,10]},
+  {id:"pjedi",icon:"🗡️",name:"Do or do not",desc:"Complete 20 hard quests. There is no try.",xp:300,prog:c=>[c.hardQ||0,20]},
+  {id:"pfellowship",icon:"💍",name:"The Fellowship",desc:"Complete 9 weekly quests, one for each walker",xp:350,prog:c=>[c.wqDone||0,9]},
+  {id:"pmatrix",icon:"🥄",name:"There is no spoon",desc:"Hit your weekly XP goal 4 weeks in a row",xp:250,prog:c=>[c.wkRunBest||0,4]},
+  {id:"pbelieve",icon:"🍥",name:"Believe it!",desc:"Hit your weekly XP goal 10 times",xp:300,prog:c=>[Object.keys(c.wkHit||{}).length,10]},
+  {id:"pcombo",icon:"🕹️",name:"C-c-combo breaker!",desc:"Earn 10 combo days, two sports on the same day",xp:250,prog:c=>[c.comboN||0,10]},
+  {id:"pdude",icon:"🎳",name:"The Dude abides",desc:"Log 10 proper rest days. Unlocks with your next workout.",xp:150,prog:c=>[c.restN||0,10]},
+  {id:"pgumby",icon:"🧘",name:"Bendy like Gumby",desc:"Log mobility or stretching on 15 days. Unlocks with your next workout.",xp:150,prog:c=>[c.mobN||0,15]},
+  {id:"ptiger",icon:"🐯",name:"Eye of the tiger",desc:"Finish 25 sessions rated 8/10 or harder",xp:250,prog:c=>[c.rpe8||0,25]},
+  {id:"psasageyo",icon:"🪽",name:"Sasageyo!",desc:"Give your heart: 5 sessions rated 9/10 or harder",xp:200,prog:c=>[c.rpe9||0,5]},
+  {id:"psaiyan",icon:"⚡",name:"Super Saiyan",desc:"Reach level 30 and unlock service medals",xp:400,test:(s,c)=>c.xpSoFar>=xpForLevel(30)},
+  {id:"pspirited",icon:"🐉",name:"Spirited away",desc:"Start 5 workouts after 10 pm",xp:150,prog:c=>[c.lateN||0,5]},
+  {id:"pmischief",icon:"🗺️",name:"Mischief managed",desc:"Use your daily quest reroll 10 times",xp:100,prog:c=>[Object.keys(settings.qReroll||{}).length,10]},
   {id:"pkilig",icon:"🥰",name:"Kilig",desc:"Flash your hardest-ever grade at a gym",xp:300,test:s=>s.type==="climb"&&s.placeId&&flashes(s).some(p=>!live().some(z=>z.type==="climb"&&z.placeId===s.placeId&&(z.gs||"v")===(s.gs||"v")&&chrono(z,s)<0&&sends(z).some(q=>q.g>=p.g)))&&live().some(z=>z.type==="climb"&&z.placeId===s.placeId&&chrono(z,s)<0)}
 ];
 
@@ -2393,7 +2422,7 @@ function compute(){
     // effort is the base for every sport: minutes × effort rating (1–10), the way coaches compare training load across sports.
     // Without a rating, a typical effort for the sport stands in. Performance bonuses below sit on top, kept smaller than the base.
     if(s.dur){const RD={run:6,walk:3,hike:5,ride:5,lift:6,climb:6,hang:7,pickle:5,stair:7,hoops:6,other:4},e=s.rpe||RD[s.type]||5,m=Math.min(s.dur/60,240);
-      add(m*e*(s.type==="lift"?.21:.28),s.rpe?`Effort, ${Math.round(m)} min at ${s.rpe}/10`:`Time, ${Math.round(m)} min`);}
+      add(m*e*.28,s.rpe?`Effort, ${Math.round(m)} min at ${s.rpe}/10`:`Time, ${Math.round(m)} min`);}
     if(s.type==="hoops"){const T=hTot(s);if(T.m)add(Math.min(200,T.m),`${T.m} makes`);const HB={easy:20,medium:40,hard:80,pro:160};(s.drills||[]).filter(hcleared).forEach(r=>add(HB[r.lvl]||0,`${hdrill(r.id).n}, ${HLVN[r.lvl]} cleared`));}
     if(s.type!=="lift"&&s.type!=="climb"&&s.dist)add(s.dist*({run:4,walk:2,hike:3,ride:1,other:1.5}[s.type]||1.5),"Distance");
     // speed pays: every km run faster than 7:30 /km earns more, and quick runs of 3 km or more get a tier bonus
@@ -2407,18 +2436,18 @@ function compute(){
     if(s.type==="ride"&&s.dist>=5&&s.dur){const sp=s.dist/(s.dur/3600);if(sp>18&&sp<60)add(s.dist*(sp-18)*.15,`Speed, ${sp.toFixed(1)} km/h`);}
     // lifting: the weight you moved counts as much as the time, and heavy sets (85%+ of your best for that lift so far) earn extra,
     // so a short heavy session isn't beaten by a long easy one or by lots of light reps
-    if(s.type==="lift"){const v=volume(s);if(v)add(Math.min(v/120,150),`Volume, ${fmtVol(v)}`);
+    if(s.type==="lift"){const v=volume(s);if(v)add(Math.min(v/90,200),`Volume, ${fmtVol(v)}`);
       let heavy=0;const top={};
       for(const e of s.ex||[]){if(isHoldEx(e)||!e.sets||!e.reps)continue;const k=(e.name||"").trim().toLowerCase();for(let i=0;i<e.sets;i++){const w=setW(e,i);const r=e1rm({w,reps:e.reps,name:e.name});if(r&&r>(top[k]||0))top[k]=r;}}
       for(const e of s.ex||[]){if(isHoldEx(e)||!e.sets||!e.reps)continue;const k=(e.name||"").trim().toLowerCase(),ref=liftBest.get(k)||0;if(!ref||e.reps>6)continue; // strength sets only: 6 reps or fewer, against your best before today
         for(let i=0;i<e.sets;i++){const r=e1rm({w:setW(e,i),reps:e.reps,name:e.name});if(r&&r>=ref*.85)heavy++;}}
       for(const k in top)if(top[k]>(liftBest.get(k)||0))liftBest.set(k,top[k]);
-      if(heavy)add(Math.min(heavy*4,40),`Heavy sets, ${heavy}`);}
+      if(heavy)add(Math.min(heavy*6,60),`Heavy sets, ${heavy}`);}
     if(s.type!=="lift"&&s.type!=="climb"&&s.elev)add(s.elev/10,"Elevation");
     if(s.type==="hike"&&s.summit)add(25,"Summit");
     if(s.type==="hang")add(hangTime(s)/10,"Hang time");
     // sends pay by real difficulty: the grade's V equivalent (so a V5 is worth the same at every gym), plus a little for a flash
-    if(s.type==="climb"){const len=gradeList(s.gs||"v",s.placeId).length;add(sends(s).reduce((a,p)=>{const v=nomV(s,p.g),V=v!=null?Math.max(0,v):diffOf(s.gs,p.g,len)*8;return a+3+3*V+(p.res==="flash"?3:0);},0),"Sends");}
+    if(s.type==="climb"){const len=gradeList(s.gs||"v",s.placeId).length;add(sends(s).reduce((a,p)=>{const v=nomV(s,p.g),V=v!=null?Math.max(0,v):diffOf(s.gs,p.g,len)*8;return a+5+5*V+(p.res==="flash"?5:0);},0),"Sends");}
     const year=s.date.slice(0,4);
     let mxp=0;
     for(const c of cats(s)){
@@ -2512,7 +2541,11 @@ function compute(){
       if(chs.length){const GP=(ctx.gchP=ctx.gchP||{}),k2=s.placeId+"|"+gs+"|"+wk2,P0=GP[k2]||(GP[k2]=[]),bef=chs.map(c=>gchVal(c,P0));P0.push(...(s.probs||[]));
         chs.forEach((c,i)=>{if(bef[i]<c.need&&gchVal(c,P0)>=c.need){(r.gch=r.gch||[]).push(c);ctx.gchDone=(ctx.gchDone||0)+1;add(c.xp,"Gym challenge: "+c.label);}});}}
     // daily quest
-    {const DQ=(ctx.dq=ctx.dq||{}),dl=(DQ[s.date]=DQ[s.date]||[]),q=questFor(s.date,ALLT);const before=q?q.ok(dl,ctx.lastBeforeDay):true;dl.push(s);if(q&&!before&&q.ok(dl,ctx.lastBeforeDay)){r.quest=q;ctx.questsDone=(ctx.questsDone||0)+1;add(q.xp,"Daily quest");}}
+    if(s.date<Q3_START){const DQ=(ctx.dq=ctx.dq||{}),dl=(DQ[s.date]=DQ[s.date]||[]),q=questFor(s.date,ALLT);const before=q?q.ok(dl,ctx.lastBeforeDay):true;dl.push(s);if(q&&!before&&q.ok(dl,ctx.lastBeforeDay)){r.quest=q;ctx.questsDone=(ctx.questsDone||0)+1;add(q.xp,"Daily quest");}}
+    else{const DQ=(ctx.dq=ctx.dq||{}),dl=(DQ[s.date]=DQ[s.date]||[]),qs=quests3(s.date,ALLT),bef=qs.map(q=>q?q.ok(dl,ctx.lastBeforeDay):true);dl.push(s);
+      qs.forEach((q,i)=>{if(q&&!bef[i]&&q.ok(dl,ctx.lastBeforeDay)){(r.quests=r.quests||[]).push(q);r.quest=q;ctx.questsDone=(ctx.questsDone||0)+1;if(i===2)ctx.hardQ=(ctx.hardQ||0)+1;add(q.xp,QT_NAMES[i]+" quest");}});
+      if(qs.every(q=>!q||q.ok(dl,ctx.lastBeforeDay))&&!(ctx.q3day||(ctx.q3day={}))[s.date]&&bef.some(b=>!b)){ctx.q3day[s.date]=1;ctx.q3All=(ctx.q3All||0)+1;add(30,"All three quests");}
+      const wk=weekKey(s.date),WL=(ctx.wq=ctx.wq||{}),wl=(WL[wk]=WL[wk]||[]),w=weeklyQuest(wk,ALLT);if(w){const b=w.v(wl)>=w.n;wl.push(s);if(!b&&w.v(wl)>=w.n){r.wquest=w;ctx.wqDone=(ctx.wqDone||0)+1;add(w.xp,"Weekly quest");}}}
     if(ctx.lastDay!==s.date)ctx.lastBeforeDay=ctx.lastSession||null;
     ctx.lastSession=s;
     if(ctx.lastDay!==s.date){ctx.dayStreak=ctx.lastDay&&keyOf(addDays(parseDate(ctx.lastDay),1))===s.date?ctx.dayStreak+1:1;ctx.dayStreakBest=Math.max(ctx.dayStreakBest,ctx.dayStreak);ctx.lastDay=s.date;}
@@ -2547,6 +2580,19 @@ function compute(){
       F.monthAct=F.monthAct||{};(F.monthAct[s.date.slice(0,7)]=F.monthAct[s.date.slice(0,7)]||new Set()).add(s.type);
       F.wkRunKm=F.weekRun[wk]||0;F.wkRide=F.wkRide||{};if(s.type==="ride")F.wkRide[wk]=(F.wkRide[wk]||0)+(s.dist||0);
       F.prevDate=s.date;ctx.xpSoFar=xp+r.xp;ctx.curGold=r.medals.filter(m=>m.rank===1).length;}
+    // comeback: the first session after a week or more off pays double (up to 300 extra)
+    if(ctx.prevSess&&(parseDate(s.date)-parseDate(ctx.prevSess))/864e5>=7)add(Math.min(300,r.xp),"Comeback ×2");
+    ctx.prevSess=s.date;
+    // combo day: a second (and third) different sport on the same day
+    {const dt=ctx.dayT||(ctx.dayT={}),ds=dt[s.date]||(dt[s.date]=new Set());if(!ds.has(s.type)){ds.add(s.type);if(ds.size===2){ctx.comboN=(ctx.comboN||0)+1;add(50,"Combo day, two sports");}else if(ds.size===3)add(75,"Combo day, three sports");}}
+    // weekly XP goal: crossing it pays 15% of the goal, plus 25 for every week in a row you've hit it (up to +250)
+    {const WG=+(settings.wkGoalXP||0),wk=weekKey(s.date),wx=ctx.wkXP||(ctx.wkXP={}),before=wx[wk]||0;wx[wk]=before+r.xp;
+      if(WG&&wk>=(settings.wkGoalFrom||"")&&before<WG&&wx[wk]>=WG){const hit=ctx.wkHit||(ctx.wkHit={});hit[wk]=1;const prev=keyOf(addDays(parseDate(wk),-7));ctx.wkRun=hit[prev]?(ctx.wkRun||1)+1:1;ctx.wkRunBest=Math.max(ctx.wkRunBest||0,ctx.wkRun);
+        const b=Math.round(WG*.15)+Math.min(250,25*(ctx.wkRun-1));add(b,`Weekly XP goal${ctx.wkRun>1?`, ${ctx.wkRun} weeks in a row`:""}`);wx[wk]+=b;}}
+    if(s.time&&s.time>="22:00")ctx.lateN=(ctx.lateN||0)+1;
+    if(s.rpe>=8)ctx.rpe8=(ctx.rpe8||0)+1;if(s.rpe>=9)ctx.rpe9=(ctx.rpe9||0)+1;
+    {const RL=ctx.RL||(ctx.RL=Object.entries(restLog()).sort((a,b)=>a[0]<b[0]?-1:1)),SD=ctx.SD||(ctx.SD=new Set(list.map(z=>z.date)));ctx.ri=ctx.ri||0;
+      while(ctx.ri<RL.length&&RL[ctx.ri][0]<=s.date){const [d,v]=RL[ctx.ri++];if(v.rest&&!SD.has(d))ctx.restN=(ctx.restN||0)+1;if(v.mob)ctx.mobN=(ctx.mobN||0)+1;}}
     for(const A of ACC){
       if(earned[A.id])continue;
       let ok;if(A.test)ok=A.test(s,ctx);else{const [a,b]=A.prog(ctx);ok=a>=b;}
@@ -2560,7 +2606,8 @@ function compute(){
   const thisWk=weekKey(keyOf(new Date())),lastWk=keyOf(addDays(parseDate(thisWk),-7));
   const curStreak=ctx.weeks[thisWk]||ctx.weeks[lastWk]||FROZEN.has(lastWk)?ctx.streak:0;
   const ltDone=longGoals().filter(g=>g.done);
-  const checkinXP=Object.keys(settings.checkins||{}).length*10;
+  {const RL=ctx.RL||Object.entries(restLog()),SD=ctx.SD||new Set(list.map(z=>z.date));for(let i=ctx.ri||0;i<RL.length;i++){const [d,v]=RL[i];if(v.rest&&!SD.has(d))ctx.restN=(ctx.restN||0)+1;if(v.mob)ctx.mobN=(ctx.mobN||0)+1;}ctx.ri=RL.length;}
+  const checkinXP=Object.keys(settings.checkins||{}).length*10+restXP(ctx);
   let planXP=0;try{for(const ev of events().filter(e=>e.plan))planXP+=planView(ev).filter(x=>x.status==="done").length*25;}catch(e){}
   const rankXP=Object.values(settings.rankBest||{}).reduce((a,t)=>a+(RANK_XP[t]||0),0);
   const ltXP=ltDone.reduce((a,g)=>a+(g.xp||500),0);
@@ -2644,7 +2691,14 @@ const RIV_WIN=60,RIV_KO=3,RIV_KO_XP=200;
 const lgWeekBonus=r=>r===1?250:r===2?175:r===3?125:r<=5?90:r<=10?50:r<=20?20:0;
 const lgDayBonus=r=>r===1?40:r<=3?25:r<=10?10:0;
 const ordN=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+/* from the week of 14 Dec 2026 the field is scaled to you: your usual week is the median of your last 4 (not your best),
+   divisions are closer together and the top tiers ask for 1.3 to 2 times your usual week, so promotion is always within reach. Earlier weeks keep their old results. */
+const LG_V2="2026-12-14";
+const LG_DIVF2=[.7,.8,.9,1,1.1,1.2];
+const LG_TIERS2=[["Couch potato",.15,.35,.22,4],["Weekend warrior",.35,.6,.35,5],["Casual",.55,.85,.45,5],["Regular",.8,1.05,.58,6],["Committed",1,1.25,.68,4],["Athlete",1.2,1.5,.78,3],["Elite",1.4,1.9,.9,2]];
+const LG_PROMO_XP=150,LG_PODIUM=["🥇","🥈","🥉"];
 function lgBase(wk,weekXP){
+  if(wk>=LG_V2){const v=[1,2,3,4].map(i=>weekXP[keyOf(addDays(parseDate(wk),-7*i))]||0).sort((a,b)=>a-b);return Math.max(150,Math.round((v[1]+v[2])/2));}
   // your usual week: the mean of your best 4 of the previous 6, never below 150 so there's always a field to race
   const v=[1,2,3,4,5,6].map(i=>weekXP[keyOf(addDays(parseDate(wk),-7*i))]||0).sort((a,b)=>b-a).slice(0,4);
   return Math.max(150,Math.round(v.reduce((a,b)=>a+b,0)/4));
@@ -2655,7 +2709,7 @@ function lgFill(carry,div,wk){
   return [...carry,...pool].slice(0,LG_N-1);
 }
 function lgRivals(wk,div,base,roster){
-  const rnd=seeded("league|"+wk+"|"+div),f=LG_DIVS[div][2],slots=LG_TIERS.flatMap(t=>Array(t[4]).fill(t));
+  const v2=wk>=LG_V2,rnd=seeded("league|"+wk+"|"+div),f=v2?LG_DIVF2[div]:LG_DIVS[div][2],slots=(v2?LG_TIERS2:LG_TIERS).flatMap(t=>Array(t[4]).fill(t));
   // the most able get the strongest weeks, with a little week-to-week luck
   const ppl=roster.map(n=>LG_FIGMAP[n]||{name:n,ab:50,desc:""}).map(x=>({...x,k:x.ab+rnd()*9})).sort((a,b)=>a.k-b.k);
   return ppl.map((x,i)=>{const [tier,lo,hi,p]=slots[Math.min(i,slots.length-1)];
@@ -2679,7 +2733,7 @@ function leagueRun(by,list,now){
   const today=keyOf(now),curWk=weekKey(today),hr=now.getHours()+now.getMinutes()/60;
   let div=0,wk=weekKey(st),xp=0,cur=null,roster=null;const hist=[];
   // your rival: one figure from your league who follows you between divisions. Head to head on weekly XP.
-  const RV={name:null,since:null,w:0,l:0,run:0,beaten:[],log:[]};
+  const RV={name:null,since:null,w:0,l:0,run:0,beaten:[],log:[]},PODS=[0,0,0];
   for(let g=0;g<520&&wk<=curWk;g++){
     if(!roster)roster=lgFill([],div,wk);
     const ch=lgChallenges(wk,list);let cX=0;
@@ -2702,7 +2756,10 @@ function leagueRun(by,list,now){
       if(!RV.name){// the next rival: whoever finished just ahead of you (stronger than the last one you beat), or right behind if you won
         const R=e.board.filter(x=>!x.me&&!RV.beaten.some(b=>b.name===x.name)),ahead=R.filter(x=>x.rank<e.rank).sort((a,b)=>b.rank-a.rank),pick=ahead[0]||R.find(x=>x.rank===e.rank+1)||R[0];
         if(pick){RV.name=pick.name;RV.since=nxt;RV.w=0;RV.l=0;RV.run=0;e.newRiv=pick.name;}}}
-      e.wB=lgWeekBonus(e.rank);e.next=e.rank<=LG_UP?Math.min(LG_DIVS.length-1,div+1):e.rank>LG_N-LG_DOWN?Math.max(0,div-1):div;xp+=dB+e.wB;hist.push(e);
+      e.wB=lgWeekBonus(e.rank);e.next=e.rank<=LG_UP?Math.min(LG_DIVS.length-1,div+1):e.rank>LG_N-LG_DOWN?Math.max(0,div-1):div;
+      if(wk>=LG_V2&&e.next>div){e.pB=LG_PROMO_XP*(div+1);e.wB+=e.pB;}
+      if(e.rank<=3)PODS[e.rank-1]++;
+      xp+=dB+e.wB;hist.push(e);
       // who comes with you: fellow promoted or dropped rivals, or everyone mid-table if you stay
       const R=e.board.filter(x=>!x.me),carry=(e.next>div?R.filter(x=>x.rank<=LG_UP):e.next<div?R.filter(x=>x.rank>LG_N-LG_DOWN):R.filter(x=>x.rank>LG_UP&&x.rank<=LG_N-LG_DOWN)).map(x=>x.name);
       if(RV.name&&!carry.includes(RV.name))carry.unshift(RV.name);
@@ -2711,7 +2768,27 @@ function leagueRun(by,list,now){
     wk=keyOf(addDays(parseDate(wk),7));
   }
   hist.forEach((e,i)=>{if(i<hist.length-1){delete e.rv;delete e.board;}});
-  return {xp,hist,cur,riv:RV};
+  return {xp,hist,cur,riv:RV,pods:PODS,best:hist.reduce((a,h)=>Math.max(a,h.div),cur?cur.div:0)};
+}
+/* the week's race: cumulative XP by day for you and the five places around you, plus your rival */
+function lgRaceSVG(e){
+  const di=e.di>=7?6:e.di,me=[];let acc=0;for(let i=0;i<=di;i++){acc+=e.dayXP[e.days[i]]||0;me.push(acc);}
+  const myR=e.rank,near=e.board.filter(x=>!x.me&&Math.abs(x.rank-myR)<=3).map(x=>x.name),riv=e.riv&&e.riv.name;if(riv&&!near.includes(riv))near.push(riv);
+  const lines=near.map(n=>{const r=e.rv.find(z=>z.name===n);return {n,riv:n===riv,pts:[...Array(di+1)].map((_,i)=>lgAt(r,i,i===di&&e.di<7?e.hr:24))};});
+  const mx=Math.max(50,...me,...lines.flatMap(l=>l.pts)),W=320,H=170,P=28,X=i=>P+i*(W-P-8)/6,Y=v=>H-20-(v/mx)*(H-34);
+  const path=pts=>pts.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  const lab=(x,y,t,c)=>`<text x="${Math.min(W-4,x+4)}" y="${y+4}" font-size="10" fill="${c}" text-anchor="${x>W-70?"end":"start"}">${esc(t)}</text>`;
+  return `<svg class="lgrace" viewBox="0 0 ${W} ${H}" role="img" aria-label="This week's XP race: you and the five places around you">
+    ${[0,.5,1].map(f=>`<line x1="${P}" x2="${W-8}" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="var(--line)"/><text x="${P-4}" y="${Y(mx*f)+3}" font-size="9" fill="var(--muted)" text-anchor="end">${Math.round(mx*f)}</text>`).join("")}
+    ${["M","T","W","T","F","S","S"].map((d,i)=>`<text x="${X(i)}" y="${H-4}" font-size="9" fill="var(--muted)" text-anchor="middle">${d}</text>`).join("")}
+    ${lines.map(l=>`<path d="${path(l.pts)}" fill="none" stroke="${l.riv?"var(--red,#E8323C)":"var(--muted)"}" stroke-width="${l.riv?2:1.4}" opacity="${l.riv?1:.55}"/>`).join("")}
+    <path d="${path(me)}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/>
+    ${(()=>{const L=[{t:"You",y:Y(me[di]),c:"var(--gold)",w:700},...lines.map(l=>({t:l.n.split(" ").slice(-1)[0],y:Y(l.pts[di]),c:l.riv?"var(--red,#E8323C)":"var(--muted)"}))].sort((a,b)=>a.y-b.y);
+      for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<11)L[i].y=L[i-1].y+11;const ov=L.length?L[L.length-1].y-(H-24):0;if(ov>0)L.forEach(l=>l.y-=ov);
+      const lx=Math.min(W-6,X(di)+8),anc=X(di)>W-70?"end":"start",ax=anc==="end"?X(di)-8:lx;
+      return L.map(l=>`<text x="${ax}" y="${l.y+3}" font-size="10" font-weight="${l.w||500}" fill="${l.c}" stroke="var(--surface,#141416)" stroke-width="3" paint-order="stroke" text-anchor="${anc}">${esc(l.t)}</text>`).join("");})()}
+    <circle cx="${X(di)}" cy="${Y(me[di])}" r="4" fill="var(--gold)"/>
+  </svg>`;
 }
 /* weekly league challenges: three climbing side quests a week, pitched at your calibrated level going into the week.
    Each pays 75 XP the day you finish it (it counts toward your league week too), and all three pay 75 more. */
@@ -2789,12 +2866,15 @@ function openLeague(){
   const dayDone=e.dayRes.filter(Boolean);
   openSheet(`<div class="lghead" style="--lg:${D[1]}"><span class="lgdot big"></span><div><h3 style="margin:0">${D[0]} league</h3><p class="sub" style="margin:2px 0 0">Week of ${fmtDate(e.wk,{month:"short",day:"numeric"})}. ${left?`${left} day${left===1?"":"s"} left, ends Sunday at midnight.`:"Ends tonight at midnight."}</p></div></div>
     <div class="lgstats"><div><span>Your rank</span><b>${ordN(e.rank)}</b></div><div><span>This week</span><b>${e.me.toLocaleString()}<small> XP</small></b></div><div><span>Today</span><b>${todayMe?ordN(todayRank):"–"}</b></div></div>
+    <h4 style="margin-bottom:4px">The race this week</h4>${lgRaceSVG(e)}<p class="hint" style="margin-top:2px">You in gold, your rival in red, and the three places either side of you in grey.</p>
+    ${(c.lg.pods||[0,0,0]).some(Boolean)?`<div class="lgpods">${(c.lg.pods).map((n,i)=>n?`<span>${LG_PODIUM[i]} <b>${n}</b></span>`:"").join("")}<em>podium finishes</em></div>`:""}
     ${rivalHTML(e,true)}${lgcHTML(e.ch)}
     <p class="hint">Movement arrows compare with the start of today. Rivals log their sessions at their own times of day, so the order keeps changing.</p>
     <div class="lglist">${rows}</div>
     <h4>Bonuses</h4>
     <div class="tlist" style="padding:12px 16px;font-size:.9rem;line-height:1.65;color:var(--muted)">
-      <b style="color:var(--ink)">End of the week:</b> 1st +250 XP, 2nd +175, 3rd +125, top ${LG_UP} +90, top 10 +50, top 20 +20.<br>
+      <b style="color:var(--ink)">End of the week:</b> 1st +250 XP, 2nd +175, 3rd +125, top ${LG_UP} +90, top 10 +50, top 20 +20. A top-3 finish adds a podium medal to your league record.<br>
+      <b style="color:var(--ink)">Promotion:</b> +${LG_PROMO_XP} XP × the division you leave (Bronze ${LG_PROMO_XP}, Silver ${LG_PROMO_XP*2}, up to ${LG_PROMO_XP*5} for reaching Legend).<br>
       <b style="color:var(--ink)">Every day:</b> your XP that day against each rival's. Win the day +40, top 3 +25, top 10 +10.<br>
       <b style="color:var(--ink)">Rivalry:</b> beat your rival's week +${RIV_WIN} XP; ${RIV_KO} weeks in a row defeats them for +${RIV_KO_XP} more.<br>
       <b style="color:var(--ink)">Challenges:</b> three climbing goals a week, pitched at your calibrated level. +${LGC_XP} XP each the day you finish it, +${LGC_ALL} for all three, and it all counts toward your league week.<br>
@@ -2814,7 +2894,7 @@ function checkLeague(){
   const D=LG_DIVS[h.div],N=LG_DIVS[h.next],up=h.next>h.div,dn=h.next<h.div;
   openSheet(`<div class="celeb"><div class="lgdot big" style="--lg:${N[1]};margin:6px auto 10px"></div><div class="big" style="color:${D[1]}">${ordN(h.rank)}</div>
     <h3 style="margin:6px 0 4px">${up?`Promoted to ${N[0]}`:dn?`Dropped to ${N[0]}`:`You stay in ${N[0]}`}</h3>
-    <p class="sub">You finished ${ordN(h.rank)} of ${LG_N} in the ${D[0]} league last week with ${h.me.toLocaleString()} XP, ahead of ${(LG_N-h.rank).toLocaleString()} rivals.${h.wB+h.dB?` Bonus: +${(h.wB+h.dB).toLocaleString()} XP.`:""}</p>
+    <p class="sub">You finished ${ordN(h.rank)} of ${LG_N} in the ${D[0]} league last week with ${h.me.toLocaleString()} XP, ahead of ${(LG_N-h.rank).toLocaleString()} rivals.${h.wB+h.dB?` Bonus: +${(h.wB+h.dB).toLocaleString()} XP${h.pB?`, including +${h.pB} for the promotion`:""}.`:""}${h.rank<=3?` ${LG_PODIUM[h.rank-1]} A podium finish.`:""}</p>
     ${h.rivRes?`<div class="rivc ${h.rivRes.win?"win":"lose"}" style="text-align:left;margin:10px 0"><div class="rivh"><b>${h.rivRes.ko?`⚔ ${esc(h.rivRes.name)} defeated`:h.rivRes.win?`You beat ${esc(h.rivRes.name)}`:`${esc(h.rivRes.name)} took the week`}</b><span>${h.rivRes.me.toLocaleString()} – ${h.rivRes.them.toLocaleString()}</span></div><p class="rivl">${h.rivRes.ko?`Three weeks straight. +${h.rivRes.xp} XP and a trophy.${h.newRiv?` Your new rival: ${esc(h.newRiv)}.`:""}`:h.rivRes.win?`+${h.rivRes.xp} XP.`:"No XP lost. Get them back this week."}</p></div>`:h.newRiv?`<div class="rivc" style="text-align:left;margin:10px 0"><div class="rivh"><b>New rival: ${esc(h.newRiv)}</b><span>${esc((LG_FIGMAP[h.newRiv]||{}).desc||"")}</span></div><p class="rivl">They finished just ahead of you. Beat their week to start the rivalry.</p></div>`:""}
     <p class="hint">${up?`${h.carried?`${h.carried} of last week's leaders came up with you. `:""}The new field is stronger. Same rules: top 5 go up.`:dn?`Finish in the top 5 this week to climb back.`:`The top 5 and bottom 5 moved on and new rivals have arrived. Top 5 this week to move up.`}</p>
     <div class="row"><button class="btn" id="lg-x">Close</button><button class="btn go" id="lg-see">See this week</button></div></div>`);
@@ -3324,7 +3404,7 @@ function renderLog(){
   const qq=logQ.trim().toLowerCase(),list=live().filter(s=>(filter==="all"||s.type===filter)&&(!placeFilter||s.placeId===placeFilter)&&(!qq||searchText(s).includes(qq))).sort((a,b)=>chrono(b,a));
   let html=viewer?`<div class="top"><h1>${esc(viewer.name?viewer.name+"'s":"Shared")} workouts</h1><div class="topr"><button class="lvpill" data-go="trophies">Level ${L}</button></div></div>
   <div class="banner">${viewer.shared?"You're viewing a shared workout log. It's read-only. Refresh the page to see anything new they've logged.":"Nothing has been shared here yet. The owner can turn on sharing in Settings."}</div>`
-  :`<div class="top"><h1>Workouts</h1><div class="topr"><button class="lvpill" data-go="trophies" style="display:flex;align-items:center;gap:4px">${svcList().length?serviceMedalSVG(svcList()[svcList().length-1].year,svcIndexInYear(svcList().length-1),22):""}<span class="lvk">Lv</span> ${L}${L>=40?" ★":""}</button>${live().length?`<button class="iconbtn" data-logmode="${logMode==="cal"?"list":"cal"}" aria-label="${logMode==="cal"?"Show list":"Show calendar"}">${icon(logMode==="cal"?"log":"calendar")}</button>`:""}<button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div></div>
+  :`<div class="top"><h1>Workouts</h1><div class="topr"><button class="lvpill" data-go="trophies" style="display:flex;align-items:center;gap:4px">${svcList().length?serviceMedalSVG(svcList()[svcList().length-1].year,svcIndexInYear(svcList().length-1),22):""}<span class="lvk">Lv</span> ${L}${L>=SVC_LV?" ★":""}</button>${live().length?`<button class="iconbtn" data-logmode="${logMode==="cal"?"list":"cal"}" aria-label="${logMode==="cal"?"Show list":"Show calendar"}">${icon(logMode==="cal"?"log":"calendar")}</button>`:""}<button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div></div>
   ${!viewer&&logMode!=="cal"&&!logSearch?homeTop():""}${live().length&&logMode!=="cal"&&settings.homeLayout!=="focus"?weekStrip():""}${!viewer&&logMode!=="cal"&&!logSearch?leagueStrip():""}
   ${logSearch?`<div class="lsearch"><span class="lsi">${icon("search")}</span><input id="lq" type="search" placeholder="Search titles, places, lifts, problems" value="${esc(logQ)}" autocomplete="off" enterkeyhint="search" aria-label="Search workouts"><button class="lsx" data-act="lsclose" aria-label="Close search">${icon("close")}</button></div>${qq?`<p class="lscount">${list.length} ${list.length===1?"workout":"workouts"} match</p>`:""}`:""}
   <div class="chips">${!viewer&&!logSearch&&live().length>4?`<button class="chip lsbtn" data-act="lsopen" aria-label="Search workouts">${icon("search")}</button>`:""}${[["all","All"],...Object.entries(TYPES)].map(([k,v])=>`<button class="chip" data-filter="${k}" aria-pressed="${filter===k}">${k==="all"?"":`<i class="fdot" style="--d:${col(k)}"></i>`}${v}</button>`).join("")}</div>`;
@@ -3462,11 +3542,13 @@ function renderChart(all){
 function levelBlock(xp){
   const L=levelOf(xp),a=xpForLevel(L),b=xpForLevel(L+1),pct=Math.min(100,(xp-a)/(b-a)*100),c=getC(),sv=svcList();
   return `<div class="level"><div class="lvcoin">${medal3D({num:L,c1:LV_METAL[0],c2:LV_METAL[1],size:92,cls:"k3sm",ink:"#2A1B00",label:"Level "+L,back:`${esc(rankOf(L))}`})}<span>Level</span></div>
-    <div><div class="rank">${rankOf(L)}</div>${(()=>{const T=allTitles(c),t=settings.title&&T.some(x=>x.t===settings.title)?settings.title:null;return T.length||(c.ctx.drops||[]).length?`<button class="ttl" data-act="titles">${t?`🎖 ${esc(t)}`:`🎖 ${T.length} title${T.length===1?"":"s"} · pick one`}</button>`:"";})()}<div class="xpbar"><span id="xpfill" style="width:${pct}%"></span></div>
+    <div><div class="rank" style="display:flex;align-items:center;gap:8px">${rankOf(L)}${viewer?"":wornBadge(24)}</div>${(()=>{const T=allTitles(c),t=settings.title&&T.some(x=>x.t===settings.title)?settings.title:null;return T.length||(c.ctx.drops||[]).length?`<button class="ttl" data-act="titles">${t?`🎖 ${esc(t)}`:`🎖 ${T.length} title${T.length===1?"":"s"} · pick one`}</button>`:"";})()}<div class="xpbar"><span id="xpfill" style="width:${pct}%"></span></div>
     <div class="xpinfo">${(b-xp).toLocaleString()} XP to level ${L+1}. ${c.xpTotal.toLocaleString()} lifetime XP.</div></div></div>
-    ${sv.length||L>=40?`<div class="ins" style="margin-top:10px"><div class="row2"><div><h3>Service medals</h3><div class="xpinfo">${sv.length?`${sv.length} earned`:"Unlocked at level 40"}</div></div>${L>=40&&!viewer?`<button class="chip" data-act="service" style="background:var(--gold);color:#fff">Claim ${new Date().getFullYear()} medal</button>`:""}</div>
+    ${viewer?"":(()=>{const WG=+(settings.wkGoalXP||0),wk=weekKey(keyOf(new Date())),lw=keyOf(addDays(parseDate(wk),-7)),now=(c.ctx.wkXP||{})[wk]||0,H=c.ctx.wkHit||{},run=H[wk]||H[lw]?c.ctx.wkRun||0:0;
+      return `<div class="ins" style="margin-top:10px"><div class="row2"><div><h3>Weekly XP goal</h3><div class="xpinfo">${WG?`${now.toLocaleString()} of ${WG.toLocaleString()} XP this week${run>1?` · ${run} weeks in a row`:""}`:"Hit a weekly target for bonus XP and a streak"}</div></div><button class="chip" data-act="wkgoal">${WG?"Change":"Set a goal"}</button></div>${WG?`<div class="xpbar" style="margin-top:8px"><span style="width:${Math.min(100,now/WG*100)}%"></span></div>`:""}</div>`;})()}
+    ${sv.length||L>=SVC_LV?`<div class="ins" style="margin-top:10px"><div class="row2"><div><h3>Service medals</h3><div class="xpinfo">${sv.length?`${sv.length} earned`:`Unlocked at level ${SVC_LV}`}</div></div>${L>=SVC_LV&&!viewer?`<button class="chip" data-act="service" style="background:var(--gold);color:#fff">Claim ${new Date().getFullYear()} medal</button>`:""}</div>
       ${sv.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${serviceShelf(54)}</div>`:""}
-      <p class="hint">At level 40 or above, you can trade your level for a service medal stamped with the year. Your level resets to 1, and each extra medal in the same year changes color: silver, sky, blue, purple, pink, red, then black.</p></div>`:""}`;
+      <p class="hint">At level ${SVC_LV} or above, you can trade your level for a service medal stamped with the year. Your level resets to 1, and each extra medal in the same year changes color: silver, sky, blue, purple, pink, red, then black.</p></div>`:""}`;
 }
 function badgeHTML(A,e,c){
   let sub;
@@ -3474,7 +3556,8 @@ function badgeHTML(A,e,c){
   else if(A.prog){const [a,b]=A.prog(c.ctx);sub=(A.pf?A.pf(c)(a):Math.min(a,b)+"/"+b);}
   else sub=A.desc;
   let bar="";
-  if(!e&&A.prog){const [a,b]=A.prog(c.ctx);bar=`<div class="mini"><i style="width:${Math.min(100,a/b*100)}%"></i></div>`;}
+  if(!e&&A.prog){const [a,b]=A.prog(c.ctx);bar=`<div class="mini"><i style="width:${Math.min(100,a/b*100)}%"></i></div><span class="pct">${Math.min(100,Math.floor(a/b*100))}%</span>`;}
+  else if(!e)bar=`<span class="pct">One session</span>`;
   return `<button class="badge${e?"":" locked"}" data-acc="${A.id}"><div class="ic" style="${e?`background:${tierBg(A.xp)}`:""}">${A.icon}</div><b>${esc(A.name)}</b><span>${esc(sub)}</span>${bar}<span style="color:${tierOf(A.xp)[2]};font-weight:700;font-size:.66rem;margin-top:4px">${tierOf(A.xp)[1]}, ${A.xp||100} XP</span></button>`;
 }
 function renderTrophies(){
@@ -3487,6 +3570,8 @@ function renderTrophies(){
   </div>
   <p class="hint">Gold is a new best, silver your 2nd best, bronze your 3rd best, judged against everything you'd logged up to that day. Medals start once there's something to beat, so your first workout of each kind sets the bar. ${c.curStreak?`You're on a ${c.curStreak}-week streak.`:""}</p>`;
   if(!viewer){const mo=new Date().getMonth();if(mo===11||mo===0)html+=`<button class="ins yir-card" data-act="yir"><h3>🎬 ${mo===11?new Date().getFullYear():new Date().getFullYear()-1} in review</h3><div class="xpinfo">Your year as a story video. Tap to watch and save.</div></button>`;html+=seasonCard();}
+  if(!viewer){const nx=ACC.filter(A=>!c.earned[A.id]&&A.prog).map(A=>{const [a,b]=A.prog(c.ctx);return {A,a,b,r:b?a/b:0};}).filter(x=>x.r>0&&x.r<1).sort((x,y)=>y.r-x.r).slice(0,6);
+    if(nx.length)html+=`<h2 class="sec">Next up</h2><div class="nxrow">${nx.map(({A,a,b,r})=>`<button class="nxc" data-acc="${A.id}"><span class="nxi">${A.icon}</span><b>${esc(A.name)}</b><small>${esc(A.pf?A.pf(c)(a)+" of "+A.pf(c)(b):Math.floor(a).toLocaleString()+" of "+b.toLocaleString())}</small><div class="mini"><i style="width:${Math.round(r*100)}%"></i></div><em>${Math.round(r*100)}% · +${A.xp||100} XP</em></button>`).join("")}</div>`;}
   if(!viewer)html+=questCard();
   if(!viewer)html+=challengesHTML(c);
   if(!viewer){const f=freezeInfo(c);html+=`<div class="ins"><div class="row2"><div><h3>🧊 Streak freezes</h3><div class="xpinfo">${f.avail} available. Earn one for every perfect week.</div></div>${f.canUse?`<button class="chip" data-act="freeze" style="background:#2F9BD6;color:#fff">Use on last week</button>`:""}</div><p class="hint">A freeze covers a week with no workouts so your weekly streak doesn't break, for sick weeks or travel.${f.canUse?" Last week was empty, so your streak is at risk. Use a freeze to save it.":""}</p></div>`;}
@@ -3660,6 +3745,8 @@ $("app").addEventListener("click",e=>{
   else if(d.act==="lsopen"){logSearch=true;render();const i=$("lq");if(i)i.focus();}
   else if(d.act==="lsclose"){logSearch=false;logQ="";render();}
   else if(d.act==="service")openServiceClaim();
+  else if(d.act==="wkgoal")openWkGoal();
+  else if(d.act==="qreroll")rerollQuest(+t.dataset.t);
   else if(d.act==="league")openLeague();
   else if(d.act==="titles")openTitles();
   else if(d.act==="gcal")openGradeCal();
@@ -5191,8 +5278,9 @@ function celebrate(id,beforeXP){
     ${r.acc.length?`<h4>New accolade${r.acc.length>1?"s":""}</h4><div class="badges">${r.acc.map(A=>badgeHTML(A,c.earned[A.id],c)).join("")}</div>`:""}
     ${r.projects.length?`<h4>Project sent!</h4><div class="tlist">${r.projects.map(x=>`<div class="trow"><span class="mdot" style="background:var(--climb)">🎯</span><div class="tx"><b>${esc(x.name)}</b><span>After ${x.attempts} attempt${x.attempts===1?"":"s"}</span></div><span class="tv">${esc(x.grade||"")}</span></div>`).join("")}</div>`:""}
     ${tgtResultHTML(r)}
-    ${r.quest?`<div class="trow" style="justify-content:center;border:0"><span class="xpchip" style="background:var(--ride)">🎯 Daily quest done: ${esc(r.quest.t)}, +${r.quest.xp} XP</span></div>`:""}
-    ${L1>=40&&!viewer?`<div class="row" style="margin-top:6px"><button class="btn" id="csv" style="background:var(--gold);color:#fff">🏅 Service medal available</button></div>`:""}
+    ${(r.quests||(r.quest?[r.quest]:[])).map(q=>`<div class="trow" style="justify-content:center;border:0"><span class="xpchip" style="background:var(--ride)">${q.tier!=null?QT_NAMES[q.tier]+" quest":"Daily quest"} done: ${esc(q.t)}, +${q.xp} XP</span></div>`).join("")}
+    ${r.wquest?`<div class="trow" style="justify-content:center;border:0"><span class="xpchip" style="background:var(--gold)">Weekly quest done: ${esc(r.wquest.t)}, +${r.wquest.xp} XP</span></div>`:""}
+    ${L1>=SVC_LV&&!viewer?`<div class="row" style="margin-top:6px"><button class="btn" id="csv" style="background:var(--gold);color:#fff">🏅 Service medal available</button></div>`:""}
     ${r.chal.length?`<h4>Challenge${r.chal.length>1?"s":""} complete</h4><div class="tlist">${r.chal.map(ch=>`<div class="trow"><span class="mdot" style="background:${tierBg(ch.xp)}">${ch.kind==="week"?"W":"M"}</span><div class="tx"><b>${esc(ch.label)}</b><span>${ch.kind==="week"?"Weekly":"Monthly"} challenge, +${ch.xp} XP</span></div></div>`).join("")}${r.perfect.map(pf=>`<div class="trow"><span class="mdot" style="background:${tierBg(CH_BONUS[pf.kind])}">🌟</span><div class="tx"><b>Perfect ${pf.kind}!</b><span>All 3 challenges done, +${CH_BONUS[pf.kind]} XP</span></div></div>`).join("")}</div>`:""}
     ${r.goals.length?`<h4>Weekly goal${r.goals.length>1?"s":""} reached</h4><div class="tlist">${r.goals.map(g=>`<div class="trow"><span class="mdot" style="background:var(--ride)">✓</span><div class="tx"><b>${esc(goalLabel(g))}</b><span>Target ${esc(fmtGoal(g,g.target))}</span></div></div>`).join("")}</div>`:""}
     ${r.medals.length||(r.ymedals||[]).length?`<h4>Medals</h4><div class="tlist">${medalRows(r)}</div><div class="row"><button class="btn" id="cpr">Share PRs as image</button></div>`:""}
@@ -5729,6 +5817,9 @@ async function posterBg(x,s,o,W,H,veil=1){
   else if(o.bg==="dark"){x.fillStyle="#0B0B0C";x.fillRect(0,0,W,H);const g=x.createRadialGradient(W*.22,H*.3,10,W*.22,H*.3,W*.7);g.addColorStop(0,"rgba(255,255,255,.10)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H);}
   else if(o.bg==="light"){x.fillStyle="#F4F5F7";x.fillRect(0,0,W,H);}
   else if(o.bg==="color"){x.fillStyle=TYPE_HEX[s.type];x.fillRect(0,0,W,H);}
+  else if(o.bg==="season"){let ym=o.spBg;try{const B=seasonUnlocks().bgs;if(!ym||!B.includes(ym))ym=B[B.length-1];}catch(e){}const S=seasonOf(ym||keyOf(new Date()).slice(0,7));
+    const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,S.b);g.addColorStop(1,"#0B0B0F");x.fillStyle=g;x.fillRect(0,0,W,H);const r=x.createRadialGradient(W*.8,H*.15,10,W*.8,H*.15,W*.9);r.addColorStop(0,S.a+"99");r.addColorStop(1,S.a+"00");x.fillStyle=r;x.fillRect(0,0,W,H);
+    x.save();x.globalAlpha=.08;x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font=`${Math.round(W*.9)}px system-ui,sans-serif`;x.fillText(S.ic,W*.62,H*.6);x.restore();}
   if(o.grain&&(img||(o.bg!=="none"&&o.bg!=="glass"))){const n=document.createElement("canvas");n.width=n.height=160;const nx=n.getContext("2d"),d=nx.createImageData(160,160);
     let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
     for(let i=0;i<d.data.length;i+=4){const v=rnd()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=26;}nx.putImageData(d,0,0);
@@ -6430,7 +6521,8 @@ function openShare(s){
   try{const sv=JSON.parse(localStorage.getItem(SPK)||"{}");for(const k of LOOK)if(sv[k]!=null)o[k]=sv[k];if(o.bg==="photo"&&!s.photo)o.bg="dark";if(o.style==="trace"&&!hasRoute)o.style="classic";if(o.style==="classic"&&o.size==="poster")o.size="fit";}catch(e){}
   const saveLook=()=>{try{const sv={};for(const k of LOOK)sv[k]=o[k];localStorage.setItem(SPK,JSON.stringify(sv));}catch(e){}};
   const sameDay=live().filter(z=>z.date===s.date).length>1,canSplit=!!trackSplits(s);
-  const accents=[["#E8323C","Red"],["#CDF54A","Volt"],[STRAVA,"Strava orange"],["#FFFFFF","White"],[TYPE_HEX[s.type],"Activity color"]];
+  const SPU=(()=>{try{return seasonUnlocks();}catch(e){return {accents:[],stickers:[],bgs:[]};}})();
+  const accents=[["#E8323C","Red"],["#CDF54A","Volt"],[STRAVA,"Strava orange"],["#FFFFFF","White"],[TYPE_HEX[s.type],"Activity color"],...SPU.accents];
   let blob=null,busy=false,again=false;
   const swatches=[...new Set(["#FFFFFF","#121212",STRAVA,TYPE_HEX[s.type],"#FFD23F","#FF6FB5","#7CF2C0"])];
   const swName=h=>h===STRAVA?"Strava orange":h==="#FFFFFF"?"White":h==="#121212"?"Black":"Color "+h;
@@ -6464,7 +6556,8 @@ function openShare(s){
       <div class="plabel">App logo</div>${segH("o-logo","logo",[["none","None"],["badge","Badge"],["mark","Mark"],["word","Wordmark"]])}
       <div class="lgo"><div class="lcolw"><div class="plabel">App logo color</div>${segH("o-lcol","lcol",[["volt","Volt"],["white","White"],["black","Black"],["activity","Activity"],["text","Text"]])}</div>
       <div class="plabel">Logo position</div>${segH("o-lpos","lpos",[["tl","Top left"],["tc","Top"],["tr","Top right"],["bl","Bottom left"],["bc","Bottom"],["br","Bottom right"]])}</div>
-      <div class="plabel">Background</div>${segH("o-bg","bg",[["none","None"],["glass","Glass"],["dark","Dark"],["light","Light"],["color","Color"],["photo","Photo"]])}
+      <div class="plabel">Background</div>${segH("o-bg","bg",[["none","None"],["glass","Glass"],["dark","Dark"],["light","Light"],["color","Color"],["photo","Photo"],...(SPU.bgs.length?[["season","Season"]]:[])])}
+      ${SPU.stickers.length?`<div class="plabel">Season sticker</div>${segH("o-spStk","spStk",[["","None"],...SPU.stickers.slice(-4).map(ym=>[ym,seasonOf(ym).n])])}`:""}
       <button class="addex" id="o-pick" style="margin-top:10px">${s.photo?"Use a different photo":"Choose a photo"}</button><input type="file" id="o-file" accept="image/*" hidden>
     </div>
     <div class="row" style="margin-top:16px"><button class="btn" id="sback">Back</button></div>`);
@@ -6479,6 +6572,7 @@ function openShare(s){
     let c=o.style==="classic"?await drawShare(s,oo):await drawPoster(s,oo);
     if(placed)drawSendsAt(c,s,o);
     if(uni)await depthOver(c,s,o,o.style==="trace"?.4:1);
+    if(o.spStk)drawSpSticker(c,o.spStk);
     c=fitPost(c,o);
     if(oo.cutFail)o.cutFail=true;
     sposShow();if($("o-dlw"))$("o-dlw").hidden=!o.depth;
@@ -6490,7 +6584,7 @@ function openShare(s){
     busy=false;if(again){again=false;redraw();}
   };
   const seg=(id,key)=>{const el=$(id);el.querySelectorAll("button").forEach(b=>b.onclick=()=>{el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));o[key]=b.dataset.v;redraw();});};
-  ["layout","size","font","align","color","head","accent","lcol","lpos","dlayer","gsz"].forEach(k=>seg("o-"+k,k));seg("o-acc","accOn");
+  ["layout","size","font","align","color","head","accent","lcol","lpos","dlayer","gsz"].forEach(k=>seg("o-"+k,k));if($("o-spStk"))seg("o-spStk","spStk");seg("o-acc","accOn");
   {let gyT=0;$("o-gy").oninput=e=>{o.gy=+e.target.value;$("o-gyv").textContent=o.gy+"%";clearTimeout(gyT);gyT=setTimeout(redraw,120);};}
   const lgShow=()=>{$("sopts").dataset.logo=appLogoOn(o)||(hasGL&&o.glogo&&o.glogo!=="none")?(appLogoOn(o)?o.logo:"gym"):"none";};lgShow();
   $("o-logo").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.logo=b.dataset.v;$("o-logo").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));lgShow();redraw();});
@@ -10645,6 +10739,12 @@ function openPain(p){
   if($("pn-d"))$("pn-d").onclick=()=>commit(painList().filter(x=>x.id!==d.id));
 }
 
+/* ---------- rest-day credit: a planned rest day you log, mobility done, a good night's sleep. Kept in its own small log so it never expires ---------- */
+const restLog=()=>settings.restLog||{};
+function restXP(ctx){const L=restLog(),wk={};let x=0;const worked=new Set(live().map(z=>z.date));
+  for(const d of Object.keys(L).sort()){const e=L[d],k=weekKey(d);let p=0;if(e.rest&&!worked.has(d))p+=15;if(e.mob)p+=10;if(e.sleep>=7)p+=5;if(!p)continue;if((wk[k]=(wk[k]||0)+1)>3)continue;x+=p;}
+  if(ctx){ctx.restDays=Object.values(L).filter(e=>e.rest).length;ctx.mobDays=Object.values(L).filter(e=>e.mob).length;}return x;}
+function logRest(patch){const d=keyOf(new Date());settings.restLog={...restLog(),[d]:{...(restLog()[d]||{}),...patch}};settings.updatedAt=Date.now();invalidate();saveLocal();pushSettings();render();}
 /* ---------- morning check-in & readiness ---------- */
 const todayCheck=()=>(settings.checkins||{})[keyOf(new Date())];
 function readiness(){
@@ -10674,10 +10774,16 @@ function openCheckin(){
     <label>Stress</label>${seg("stress",[[1,"Calm"],[2,"Low"],[3,"Some"],[4,"High"],[5,"Very high"]])}
     <label>Energy</label>${seg("energy",[[1,"Drained"],[2,"Low"],[3,"Normal"],[4,"Good"],[5,"Great"]])}
     <label for="ck-r">Resting heart rate (optional)</label><input id="ck-r" type="number" inputmode="numeric" placeholder="bpm, measured before getting up" value="${c.rhr||""}">
+    <label>Today</label><div class="seg" id="ck-day">${[["0","Training"],["1","Rest day"]].map(([v0,n])=>`<button data-v="${v0}" aria-pressed="${String(+!!(restLog()[keyOf(new Date())]||{}).rest)===v0}">${n}</button>`).join("")}</div>
+    <div class="seg" id="ck-mob" style="margin-top:8px">${[["0","No mobility yet"],["1","Did mobility or stretching"]].map(([v0,n])=>`<button data-v="${v0}" aria-pressed="${String(+!!(restLog()[keyOf(new Date())]||{}).mob)===v0}">${n}</button>`).join("")}</div>
+    <p class="hint" style="margin-top:6px">Rest-day credit: 15 XP for a rest day with no workout, 10 for mobility, 5 for 7+ hours of sleep. Up to 3 days a week.</p>
     <div class="row"><button class="btn" id="ck-c">Cancel</button><button class="btn primary" id="ck-s">Save</button></div>`);
+  const rl={...(restLog()[keyOf(new Date())]||{})};
+  ["ck-day","ck-mob"].forEach(id=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{rl[id==="ck-day"?"rest":"mob"]=b.dataset.v==="1";$(id).querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));}));
   document.querySelectorAll("[data-ck]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{c[el.dataset.ck]=+b.dataset.v;el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));}));
   $("ck-c").onclick=closeSheet;
   $("ck-s").onclick=()=>{c.rhr=num($("ck-r").value);settings.checkins={...(settings.checkins||{}),[keyOf(new Date())]:c};
+    rl.sleep=c.sleep;settings.restLog={...restLog(),[keyOf(new Date())]:rl};invalidate();
     const keys=Object.keys(settings.checkins).sort();if(keys.length>120)for(const k of keys.slice(0,keys.length-120))delete settings.checkins[k];
     if(c.rhr)settings.bio={...bio(),rhr:Math.round(Object.values(settings.checkins).filter(x=>x.rhr).slice(-7).reduce((a,x,i,arr)=>a+x.rhr/arr.length,0))};
     settings.updatedAt=Date.now();saveLocal();pushSettings();render();closeSheet();const r=readiness();toast(`Readiness ${r}: ${readyWord(r).toLowerCase()}`);};
@@ -11467,6 +11573,45 @@ const QUESTS=[
   {id:"v5k",xp:35,t:"Lift 5,000 kg of total volume",ok:L=>L.reduce((a,s)=>a+volume(s),0)>=5000,need:"lift"},
   {id:"easy",xp:25,t:"Do an easy recovery session rated 4/10 or lower",ok:L=>L.some(s=>s.rpe&&s.rpe<=4)}
 ];
+/* from 14 Dec 2026: three quests a day (easy, medium, hard), one reroll a day, and one weekly quest */
+const Q3_START="2026-12-14",QT_NAMES=["Easy","Medium","Hard"];
+const sumL=(L,f)=>L.reduce((a,s)=>a+(f(s)||0),0);
+const QT=[
+  [{id:"e15",xp:20,t:"Move for 15 minutes or more",ok:L=>sumL(L,s=>s.dur)>=900},
+   {id:"erate",xp:20,t:"Log a workout with an effort rating",ok:L=>L.some(s=>s.rpe)},
+   {id:"edet",xp:20,t:"Add notes, a photo, or fueling to a workout",ok:L=>L.some(s=>s.notes||s.photo||s.fuel)},
+   {id:"eeasy",xp:20,t:"Do an easy session rated 4/10 or lower",ok:L=>L.some(s=>s.rpe&&s.rpe<=4)},
+   {id:"ed2",xp:20,t:"Cover 2 km or more",ok:L=>sumL(L,s=>DIST_TYPES.includes(s.type)?s.dist:0)>=2,need:"dist"},
+   {id:"es2",xp:20,t:"Send 2 boulder problems",ok:L=>sumL(L,s=>s.type==="climb"?sends(s).length:0)>=2,need:"climb"}],
+  [{id:"m30",xp:40,t:"Move for at least 30 minutes",ok:L=>sumL(L,s=>s.dur)>=1800},
+   {id:"vary",xp:40,t:"Do a different activity than your last one",ok:(L,prev)=>!prev||L.some(s=>s.type!==prev.type)},
+   {id:"early",xp:40,t:"Start a workout before 8 am",ok:L=>L.some(s=>s.time&&s.time<"08:00")},
+   {id:"d5",xp:40,t:"Cover 5 km or more",ok:L=>sumL(L,s=>DIST_TYPES.includes(s.type)?s.dist:0)>=5,need:"dist"},
+   {id:"s5",xp:40,t:"Send 5 boulder problems",ok:L=>sumL(L,s=>s.type==="climb"?sends(s).length:0)>=5,need:"climb"},
+   {id:"v5k",xp:40,t:"Lift 5,000 kg of total volume",ok:L=>sumL(L,volume)>=5000,need:"lift"}],
+  [{id:"m75",xp:75,t:"Train for 75 minutes or more today",ok:L=>sumL(L,s=>s.dur)>=4500},
+   {id:"hard",xp:75,t:"Finish a session rated 8/10 or harder",ok:L=>L.some(s=>s.rpe>=8)},
+   {id:"two",xp:75,t:"Do two different sports today",ok:L=>new Set(L.map(s=>s.type)).size>=2},
+   {id:"d10",xp:75,t:"Cover 10 km or more",ok:L=>sumL(L,s=>DIST_TYPES.includes(s.type)?s.dist:0)>=10,need:"dist"},
+   {id:"s10",xp:75,t:"Send 10 boulder problems",ok:L=>sumL(L,s=>s.type==="climb"?sends(s).length:0)>=10,need:"climb"},
+   {id:"fl3",xp:75,t:"Flash 3 problems",ok:L=>sumL(L,s=>s.type==="climb"?flashes(s).length:0)>=3,need:"climb"},
+   {id:"v10k",xp:75,t:"Lift 10,000 kg of total volume",ok:L=>sumL(L,volume)>=10000,need:"lift"}]];
+const WQ=[
+  {id:"w4",xp:250,t:"Train on 4 different days this week",n:4,v:L=>new Set(L.map(s=>s.date)).size},
+  {id:"w3t",xp:250,t:"Do 3 different activities this week",n:3,v:L=>new Set(L.map(s=>s.type)).size},
+  {id:"w5h",xp:250,t:"Train for 5 hours this week",n:300,u:"min",v:L=>Math.round(sumL(L,s=>s.dur)/60)},
+  {id:"w2h",xp:250,t:"Do 2 sessions rated 8/10 or harder",n:2,v:L=>L.filter(s=>s.rpe>=8).length},
+  {id:"w25",xp:250,t:"Cover 25 km this week",n:25,u:"km",v:L=>Math.round(sumL(L,s=>DIST_TYPES.includes(s.type)?s.dist:0)*10)/10,need:"dist"},
+  {id:"w30s",xp:250,t:"Send 30 boulder problems this week",n:30,v:L=>sumL(L,s=>s.type==="climb"?sends(s).length:0),need:"climb"},
+  {id:"w30k",xp:250,t:"Lift 30,000 kg this week",n:30000,u:"kg",v:L=>Math.round(sumL(L,volume)),need:"lift"}];
+const qPool=(arr,types)=>arr.filter(q=>!q.need||(q.need==="dist"?[...types].some(t=>DIST_TYPES.includes(t)):types.has(q.need)));
+function quests3(date,ctx){const types=ctx?ctx.types:new Set(live().map(s=>s.type)),rr=(settings.qReroll||{})[date];
+  return QT.map((arr,i)=>{const pool=qPool(arr,types);if(!pool.length)return null;let q=pool[Math.floor(seeded("quest"+date+"|"+i)()*pool.length)];
+    if(rr===i&&pool.length>1){const rest=pool.filter(z=>z!==q);q=rest[Math.floor(seeded("quest"+date+"|"+i+"|r")()*rest.length)];}
+    return Object.assign({tier:i},q);});}
+function weeklyQuest(wk,ctx){const types=ctx?ctx.types:new Set(live().map(s=>s.type)),pool=qPool(WQ,types);return pool[Math.floor(seeded("wquest"+wk)()*pool.length)];}
+function rerollQuest(i){const d=keyOf(new Date()),R=settings.qReroll||(settings.qReroll={});if(d in R){toast("You've used today's reroll");return;}
+  R[d]=i;settings.updatedAt=Date.now();saveLocal();pushSettings();invalidate();render();toast(`New ${QT_NAMES[i].toLowerCase()} quest`);}
 function questFor(date,ctx){
   const types=ctx?ctx.types:new Set(live().map(s=>s.type));
   const pool=QUESTS.filter(q=>!q.need||(q.need==="dist"?[...types].some(t=>DIST_TYPES.includes(t)):types.has(q.need)));
@@ -11475,7 +11620,16 @@ function questFor(date,ctx){
 }
 function questCard(){
   if(viewer)return "";
-  const today=keyOf(new Date()),q=questFor(today,null);if(!q)return "";
+  const today=keyOf(new Date());
+  if(today>=Q3_START){const qs=quests3(today,null),L=live().filter(s=>s.date===today),prev=live().filter(s=>s.date<today).sort(chrono).pop(),used=today in (settings.qReroll||{});
+    const wk=weekKey(today),w=weeklyQuest(wk,null),WL=live().filter(s=>weekKey(s.date)===wk),wv=w?w.v(WL):0,wd=w&&wv>=w.n;
+    const fmtN=(v,u)=>u==="kg"?Math.round(v).toLocaleString()+" kg":u==="km"?v+" km":u==="min"?(v>=60?Math.floor(v/60)+" h "+(v%60?v%60+" min":""):v+" min").trim():String(v);
+    const done=qs.map(q=>!!(q&&L.length&&q.ok(L,prev))),nd=done.filter(Boolean).length;
+    return `<div class="ins qcard"><div class="row2"><div><h3>Today's quests</h3><div class="xpinfo">${nd} of 3 done${nd===3?" · +30 XP bonus":" · finish all three for +30 XP"}</div></div><span class="xpchip" style="background:${nd===3?"var(--ride)":"var(--xp)"}">${nd}/3</span></div>
+      <ul class="qlist">${qs.map((q,i)=>q?`<li class="${done[i]?"done":""}"><span class="qtier q${i}">${QT_NAMES[i]}</span><span class="qt">${esc(q.t)}</span><b>${done[i]?"✓":"+"+q.xp}</b>${!done[i]&&!used?`<button class="qrr" data-act="qreroll" data-t="${i}" aria-label="Swap the ${QT_NAMES[i].toLowerCase()} quest">↻</button>`:""}</li>`:"").join("")}</ul>
+      ${w?`<div class="qweek${wd?" done":""}"><div class="row2"><span><b>Weekly quest</b> · ${esc(w.t)}</span><b>${wd?"✓":"+"+w.xp}</b></div><div class="sp-bar"><i style="width:${Math.min(100,wv/w.n*100)}%"></i></div><small>${fmtN(Math.min(wv,w.n),w.u)} of ${fmtN(w.n,w.u)}</small></div>`:""}
+      <p class="hint">${used?"Today's reroll is used. ":"Tap ↻ to swap one quest, once a day. "}${getC().ctx.questsDone||0} quests completed so far.</p></div>`;}
+  const q=questFor(today,null);if(!q)return "";
   const L=live().filter(s=>s.date===today),prev=live().filter(s=>s.date<today).sort(chrono).pop();
   const done=L.length&&q.ok(L,prev);
   return `<div class="ins" style="border:2px solid ${done?"var(--ride)":"var(--line)"}"><div class="row2"><div><h3>🎯 Daily quest</h3><div class="xpinfo">${esc(q.t)}</div></div><span class="xpchip" style="background:${done?"var(--ride)":"var(--xp)"}">${done?"Done ✓":"+"+q.xp+" XP"}</span></div><p class="hint">A new quest every day. ${getC().ctx.questsDone||0} completed so far.</p></div>`;
@@ -11483,7 +11637,7 @@ function questCard(){
 
 /* ================= service medals ================= */
 const SVC_COLORS=[["#E9EEF3","#9AA6B2","Silver"],["#BDEBFF","#4FB6F0","Sky"],["#8FB2FF","#2F5BFF","Blue"],["#D2A8FF","#8E44EC","Purple"],["#FFB3DD","#E0409F","Pink"],["#FF9C92","#E0352F","Red"],["#5A5A5A","#141414","Black"]];
-const svcList=()=>settings.service||[];
+const SVC_LV=30;const svcList=()=>settings.service||[];
 function svcIndexInYear(i){const L=svcList(),y=L[i].year;return L.slice(0,i+1).filter(x=>x.year===y).length-1;}
 function levelAt(cum,date){const off=svcList().filter(x=>x.date<=date).map(x=>x.xp).pop()||0;return levelOf(Math.max(0,cum-off));}
 function serviceMedalSVG(year,ci,size){
@@ -11507,9 +11661,17 @@ function serviceMedalSVG(year,ci,size){
   </svg>`;
 }
 function serviceShelf(size){return svcList().map((x,i)=>serviceMedalSVG(x.year,svcIndexInYear(i),size||44)).join("");}
+function openWkGoal(){const c=getC(),wx=c.ctx.wkXP||{},wk=weekKey(keyOf(new Date())),last=[1,2,3,4].map(i=>wx[keyOf(addDays(parseDate(wk),-7*i))]||0),avg=Math.round(last.reduce((a,b)=>a+b,0)/4),sug=Math.max(300,Math.round(avg*1.1/100)*100),cur=+(settings.wkGoalXP||0);
+  const opts=[...new Set([0,500,1000,1500,2500,sug])].sort((a,b)=>a-b);
+  openSheet(`<h3>Weekly XP goal</h3><p class="sub">Pick a target. Crossing it pays 15% of the goal as bonus XP, plus 25 more for every week in a row you've hit it (up to +250). It counts from this week on.</p>
+    <div class="seg wrap" id="wg">${opts.map(v=>`<button data-v="${v}" aria-pressed="${cur===v}">${v?v.toLocaleString()+(v===sug?" (suggested)":""):"Off"}</button>`).join("")}</div>
+    <p class="hint" style="margin-top:8px">${avg?`You've averaged ${avg.toLocaleString()} XP a week over the last 4 weeks; the suggestion is a little above that.`:"Log a few weeks and the app will suggest a goal."}</p>
+    <div class="row"><button class="btn primary" id="wg-x">Done</button></div>`);
+  $("wg").querySelectorAll("button").forEach(b=>b.onclick=()=>{settings.wkGoalXP=+b.dataset.v||0;if(settings.wkGoalXP&&!settings.wkGoalFrom)settings.wkGoalFrom=wk;settings.updatedAt=Date.now();invalidate();saveLocal();pushSettings();$("wg").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));});
+  $("wg-x").onclick=()=>{closeSheet();render();};}
 function openServiceClaim(){
   const c=getC(),L=levelOf(c.xp),y=new Date().getFullYear(),ci=svcList().filter(x=>x.year===y).length;
-  if(L<40){toast("Service medals unlock at level 40");return;}
+  if(L<SVC_LV){toast(`Service medals unlock at level ${SVC_LV}`);return;}
   openSheet(`<div class="celeb"><div style="display:flex;justify-content:center">${serviceMedalSVG(y,ci,150)}</div>
     <h3>Claim a ${y} service medal?</h3><p class="sub">Your level goes back to 1, and this medal goes on your profile for good. Your lifetime XP, trophies, and records all stay.${ci?` This is your ${ci+1}${["st","nd","rd"][ci]||"th"} medal this year, so it's ${SVC_COLORS[Math.min(ci,6)][2].toLowerCase()}.`:" Earn more this year and the color changes each time."}</p>
     <div class="row"><button class="btn" id="sv-c">Not yet</button><button class="btn primary" id="sv-ok">Claim medal</button></div></div>`);
@@ -12659,11 +12821,28 @@ const SEASONS=[
 const SP_STEP=200,SP_TIERS=30;
 function seasonXP(ym){const C=getC();return live().filter(z=>z.date.slice(0,7)===ym).reduce((a,z)=>a+((C.by[z.id]||{}).xp||0),0);}
 const seasonOf=ym=>SEASONS[+ym.slice(5,7)-1];
-const SP_REW={5:["color",1],10:["title",0],15:["color",0],20:["title",1],25:["title",2],30:["title",3]};
-function seasonReward(ym,t){const S=seasonOf(ym),r=SP_REW[t];if(!r)return null;return r[0]==="title"?{k:"title",v:S.ti[r[1]]}:{k:"color",v:r[1]?S.b:S.a,n:S.cn[r[1]]};}
-function seasonUnlocks(){const yms=[...new Set(live().map(z=>z.date.slice(0,7)))].filter(ym=>ym>=(settings.funStart||"2026-01").slice(0,7)),titles=[],colors=[];
-  for(const ym of yms){const tier=Math.min(SP_TIERS,Math.floor(seasonXP(ym)/SP_STEP));for(let t=1;t<=tier;t++){const r=seasonReward(ym,t);if(!r)continue;if(r.k==="title")titles.push({t:r.v,date:ym+"-28",src:`Season pass, ${seasonOf(ym).n} ${ym.slice(0,4)}`});if(r.k==="color"&&!colors.some(c=>c[0]===r.v))colors.push([r.v,r.n]);}}
-  return {titles,colors};}
+/* rewards by tier: a badge to wear, colours for the climb video, a share-image accent and sticker, a season background for share images, titles, and a gold badge at 22 */
+const SP_REW={3:["badge",0],5:["color",1],8:["accent",0],10:["title",0],12:["sticker",0],15:["color",0],18:["bg",0],20:["title",1],22:["badge",1],25:["title",2],30:["title",3]};
+const SP_RNAME={badge:"badge",color:"video colour",accent:"share accent",sticker:"share sticker",bg:"share background",title:"title"};
+function seasonReward(ym,t){const S=seasonOf(ym),r=SP_REW[t];if(!r)return null;
+  if(r[0]==="title")return {k:"title",v:S.ti[r[1]]};if(r[0]==="color")return {k:"color",v:r[1]?S.b:S.a,n:S.cn[r[1]]};
+  if(r[0]==="badge")return {k:"badge",v:ym+(r[1]?":g":""),n:`${S.n}${r[1]?" gold":""} badge`};
+  if(r[0]==="accent")return {k:"accent",v:S.a,n:`${S.n} accent`};if(r[0]==="sticker")return {k:"sticker",v:ym,n:`${S.n} sticker`};return {k:"bg",v:ym,n:`${S.n} background`};}
+const spRewLabel=r=>r.k==="title"?`the title “${r.v}”`:r.k==="color"?`the ${r.n} video colour`:`the ${r.n}`;
+function seasonUnlocks(){const yms=[...new Set(live().map(z=>z.date.slice(0,7)))].filter(ym=>ym>=(settings.funStart||"2026-01").slice(0,7)).sort(),titles=[],colors=[],badges=[],accents=[],stickers=[],bgs=[];
+  for(const ym of yms){const tier=Math.min(SP_TIERS,Math.floor(seasonXP(ym)/SP_STEP));for(let t=1;t<=tier;t++){const r=seasonReward(ym,t);if(!r)continue;if(r.k==="title")titles.push({t:r.v,date:ym+"-28",src:`Season pass, ${seasonOf(ym).n} ${ym.slice(0,4)}`});if(r.k==="color"&&!colors.some(c=>c[0]===r.v))colors.push([r.v,r.n]);
+    if(r.k==="badge"){const i=badges.findIndex(b=>b.ym===ym);if(i>=0)badges[i].gold=true;else badges.push({ym,gold:r.v.endsWith(":g")});}
+    if(r.k==="accent"&&!accents.some(c=>c[0]===r.v))accents.push([r.v,r.n]);if(r.k==="sticker")stickers.push(ym);if(r.k==="bg")bgs.push(ym);}}
+  return {titles,colors,badges,accents,stickers,bgs};}
+/* a season badge: the season's two colours, its emblem, a gold ring once you reach tier 22 */
+function spBadgeHTML(ym,gold,size){const S=seasonOf(ym);return `<span class="spb${gold?" gold":""}" style="--sa:${S.a};--sb:${S.b};width:${size}px;height:${size}px;font-size:${Math.round(size*.5)}px" title="${esc(S.n)} ${ym.slice(0,4)}${gold?", gold":""}" aria-label="${esc(S.n)} season badge">${S.ic}</span>`;}
+function wornBadge(size){const w=settings.spBadge;if(!w)return "";try{const U=seasonUnlocks().badges.find(b=>b.ym===w.split(":")[0]);if(!U)return "";return spBadgeHTML(U.ym,U.gold,size);}catch(e){return "";}}
+/* a season sticker stamped on a share image: emblem disc with the season and year */
+function drawSpSticker(c,ym,pos){const S=seasonOf(ym),x=c.getContext("2d"),R=Math.round(c.width*.085),cx=c.width-R-48,cy=(pos==="bottom"?c.height-R-60:R+60);
+  x.save();const g=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);g.addColorStop(0,S.a);g.addColorStop(1,S.b);x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+  x.lineWidth=R*.08;x.strokeStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(cx,cy,R*.86,0,7);x.stroke();
+  x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font=`${Math.round(R*.78)}px system-ui,sans-serif`;x.fillText(S.ic,cx,cy-R*.12);
+  x.font=`800 ${Math.round(R*.2)}px "Barlow",system-ui,sans-serif`;x.fillText(`${S.n.toUpperCase()} ${ym.slice(2,4)}`,cx,cy+R*.5,R*1.6);x.restore();return c;}
 const spVars=S=>`--sa:${S.a};--sb:${S.b}`;
 function seasonCard(){const ym=keyOf(new Date()).slice(0,7),S=seasonOf(ym),xp=seasonXP(ym),tier=Math.min(SP_TIERS,Math.floor(xp/SP_STEP)),into=xp%SP_STEP;
   return `<button class="ins sp-card" data-act="season" style="${spVars(S)}"><span class="sp-ic" aria-hidden="true">${S.ic}</span><small>Season pass · ${fmtDate(ym+"-01",{month:"long"})}</small><div class="row2"><div><h3>${esc(S.n)}</h3><div class="xpinfo">${tier<SP_TIERS?`Tier ${tier} of ${SP_TIERS} · ${SP_STEP-into} XP to the next`:"All 30 tiers cleared"}</div></div><b class="sp-t">${tier}</b></div><div class="sp-bar"><i style="width:${tier>=SP_TIERS?100:(tier+into/SP_STEP)/SP_TIERS*100}%"></i></div></button>`;}
@@ -12673,12 +12852,16 @@ function openSeason(){const ym=keyOf(new Date()).slice(0,7),S=seasonOf(ym),xp=se
   const nx=Object.keys(SP_REW).map(Number).find(t=>t>tier);
   openSheet(`<div class="sp-head" style="${spVars(S)}"><span class="sp-ic" aria-hidden="true">${S.ic}</span><small>Season pass · ${fmtDate(ym+"-01",{month:"long",year:"numeric"})}</small><h3>${esc(S.n)}</h3><p class="sp-tag">${esc(S.tag)}</p>
       <div class="sp-meta"><span><b>${tier}</b>/${SP_TIERS} tiers</span><span><b>${xp.toLocaleString()}</b> XP</span><span><b>${left}</b> day${left===1?"":"s"} left</span></div>
-      <div class="sp-bar"><i style="width:${tier>=SP_TIERS?100:(tier+xp%SP_STEP/SP_STEP)/SP_TIERS*100}%"></i></div>${nx?`<p class="sp-next">Next reward at tier ${nx}: ${esc((r=>r.k==="title"?`the title “${r.v}”`:`the ${r.n} colour`)(seasonReward(ym,nx)))}</p>`:""}</div>
-    <div class="sp-grid" style="${spVars(S)}">${Array.from({length:SP_TIERS},(_,i)=>{const t=i+1,r=seasonReward(ym,t);return `<div class="${t<=tier?"on":""}${r?" rw":""}"${r?` title="${esc(r.k==="color"?r.n+" colour":r.v)}"`:""}><b>${t}</b>${r?`<span>${r.k==="title"?"★":`<i style="background:${r.v}"></i>`}</span>`:""}</div>`;}).join("")}</div>
-    <div class="tlist" style="margin-top:12px">${Object.keys(SP_REW).map(Number).map(t=>{const r=seasonReward(ym,t);return `<div class="trow${t<=tier?" sp-got":""}"><span class="mdot sp-dot" style="${spVars(S)}">${t}</span><div class="tx"><b>${esc(r.k==="color"?`${r.n} colour`:r.v)}</b><span>${r.k==="color"?"A new colour for your climb videos":"A title to wear from Titles & drops"}</span></div>${r.k==="color"?`<i class="sp-sw" style="background:${r.v}"></i>`:""}${t<=tier?"<b>✓</b>":""}</div>`;}).join("")}</div>
+      <div class="sp-bar"><i style="width:${tier>=SP_TIERS?100:(tier+xp%SP_STEP/SP_STEP)/SP_TIERS*100}%"></i></div>${nx?`<p class="sp-next">Next reward at tier ${nx}: ${esc(spRewLabel(seasonReward(ym,nx)))}</p>`:""}</div>
+    <div class="sp-grid" style="${spVars(S)}">${Array.from({length:SP_TIERS},(_,i)=>{const t=i+1,r=seasonReward(ym,t);return `<div class="${t<=tier?"on":""}${r?" rw":""}"${r?` title="${esc(r.k==="title"?r.v:r.n+" ("+SP_RNAME[r.k]+")")}"`:""}><b>${t}</b>${r?`<span>${r.k==="title"?"★":r.k==="color"||r.k==="accent"?`<i style="background:${r.v}"></i>`:r.k==="badge"?(r.v.endsWith(":g")?"◎":"●"):r.k==="sticker"?"◉":"▦"}</span>`:""}</div>`;}).join("")}</div>
+    ${(()=>{const U=seasonUnlocks();if(!U.badges.length&&!U.stickers.length&&!U.bgs.length&&!U.accents.length)return "";return `<h4>Your season rewards</h4>
+      ${U.badges.length?`<p class="hint" style="margin:0 0 6px">Badges: tap one to wear it next to your level.</p><div class="spb-row">${U.badges.map(b=>`<button type="button" class="spb-pick" data-spb="${b.ym}" aria-pressed="${(settings.spBadge||"").split(":")[0]===b.ym}">${spBadgeHTML(b.ym,b.gold,44)}<small>${esc(seasonOf(b.ym).n)}</small></button>`).join("")}<button type="button" class="spb-pick" data-spb="" aria-pressed="${!settings.spBadge}"><span class="spb none">–</span><small>None</small></button></div>`:""}
+      <p class="hint">${[U.accents.length?`${U.accents.length} share accent${U.accents.length>1?"s":""}`:"",U.stickers.length?`${U.stickers.length} share sticker${U.stickers.length>1?"s":""}`:"",U.bgs.length?`${U.bgs.length} season background${U.bgs.length>1?"s":""}`:""].filter(Boolean).join(", ")}${U.accents.length||U.stickers.length||U.bgs.length?" unlocked. Find them in Share as image: Accent, Season sticker, and Background → Season.":""}</p>`;})()}
+    <div class="tlist" style="margin-top:12px">${Object.keys(SP_REW).map(Number).map(t=>{const r=seasonReward(ym,t);return `<div class="trow${t<=tier?" sp-got":""}"><span class="mdot sp-dot" style="${spVars(S)}">${t}</span><div class="tx"><b>${esc(r.k==="title"?r.v:r.k==="color"?`${r.n} colour`:r.n)}</b><span>${({title:"A title to wear from Titles & drops",color:"A new colour for your climb videos",badge:r.v.endsWith(":g")?"A gold ring for this season's badge":"A badge to wear next to your level",accent:"A new accent colour for share images",sticker:"A sticker to stamp on share images",bg:"A season background for share images"})[r.k]}</span></div>${r.k==="color"||r.k==="accent"?`<i class="sp-sw" style="background:${r.v}"></i>`:r.k==="badge"?spBadgeHTML(ym,r.v.endsWith(":g"),26):""}${t<=tier?"<b>✓</b>":""}</div>`;}).join("")}</div>
     <p class="hint">Every ${SP_STEP} XP you earn this month clears a tier. A new season with a new look starts on the 1st, and everything you unlock stays yours.</p>
     ${past.length?`<h4>Past seasons</h4><div class="tlist">${past.map(m=>{const P=seasonOf(m),t=Math.min(SP_TIERS,Math.floor(seasonXP(m)/SP_STEP));return `<div class="trow"><span class="mdot sp-dot" style="${spVars(P)}">${P.ic}</span><div class="tx"><b>${esc(P.n)}</b><span>${fmtDate(m+"-01",{month:"long",year:"numeric"})} · tier ${t}</span></div></div>`;}).join("")}</div>`:""}
-    <div class="row"><button class="btn primary" id="sp-x">Done</button></div>`);$("sp-x").onclick=closeSheet;}
+    <div class="row"><button class="btn primary" id="sp-x">Done</button></div>`);$("sp-x").onclick=closeSheet;
+  document.querySelectorAll("[data-spb]").forEach(b=>b.onclick=()=>{settings.spBadge=b.dataset.spb||null;settings.updatedAt=Date.now();saveLocal();pushSettings();document.querySelectorAll("[data-spb]").forEach(z=>z.setAttribute("aria-pressed",z===b));render();});}
 /* ---- year in review: a story video with your year's highlights ---- */
 function yearStats(y){const ss=live().filter(z=>z.date.slice(0,4)===String(y)).sort(chrono),C=getC();if(!ss.length)return null;
   const S={y,n:ss.length,dur:ss.reduce((a,z)=>a+(z.dur||0),0),run:ss.filter(z=>z.type==="run").reduce((a,z)=>a+(z.dist||0),0),foot:ss.filter(z=>["run","walk","hike"].includes(z.type)).reduce((a,z)=>a+(z.dist||0),0),
