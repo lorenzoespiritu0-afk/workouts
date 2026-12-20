@@ -9447,42 +9447,98 @@ async function hmAiLoad(onProg){const ks=HM_AI.holdKeys,tot=HM_AI.size,done={};
   for(const k of ks){await hmFetch(k,p=>{done[k]=p*HM_AI.files[k][1];onProg&&onProg(ks.reduce((a,q)=>a+(done[q]||0),0)/tot);});done[k]=HM_AI.files[k][1];}
   return HM_AI.sess;}
 const hmImgSize=src=>[src.videoWidth||src.naturalWidth||src.width,src.videoHeight||src.naturalHeight||src.height];
-// yolo-holds: boxes (0–1 of the image) with a score and class (0 hold, 1 volume)
-async function hmAiRun(src){
-  const Y=await hmModel("yolo"),[sw,sh]=hmImgSize(src),S=1024,k=S/Math.max(sw,sh);
-  const cv=document.createElement("canvas");cv.width=cv.height=S;const cx=cv.getContext("2d",{willReadFrequently:true});cx.fillStyle="rgb(114,114,114)";cx.fillRect(0,0,S,S);cx.drawImage(src,0,0,sw*k,sh*k);
-  const px=cx.getImageData(0,0,S,S).data,N=S*S,f=new Float32Array(3*N);for(let i=0,j=0;i<N;i++,j+=4){f[i]=px[j]/255;f[N+i]=px[j+1]/255;f[2*N+i]=px[j+2]/255;}
-  const o=await Y.run({[Y.inputNames[0]]:hmT("float32",f,[1,3,S,S])}),d=o[Y.outputNames[0]].data,n=d.length/6,res=[];
-  for(let i=0;i<n;i++){const s=d[i*6+4];if(s<.25)continue;res.push({x0:d[i*6]/k/sw,y0:d[i*6+1]/k/sh,x1:d[i*6+2]/k/sw,y1:d[i*6+3]/k/sh,s,cls:Math.round(d[i*6+5])});}
-  return res.sort((a,b)=>b.s-a.s);
+// yolo-holds: boxes (0–1 of the image) with a score and class (0 hold, 1 volume).
+// Dim gym photos are lifted first. Then the photo is scanned whole and again in four overlapping zoomed tiles, so small
+// jibs and footholds aren't missed; boxes cut by a tile edge are dropped and duplicates merged.
+async function hmAiRun(src,onProg){
+  const Y=await hmModel("yolo"),[sw,sh]=hmImgSize(src),S=1024,res=[],raw=new Float32Array(256);for(let v=0;v<256;v++)raw[v]=v/255;let lut=raw,dim=1;
+  const cv=document.createElement("canvas");cv.width=cv.height=S;const cx=cv.getContext("2d",{willReadFrequently:true});
+  const pass=async(fx,fy,fw,fh)=>{const W=sw*fw,H=sh*fh,k=S/Math.max(W,H);cx.fillStyle="rgb(114,114,114)";cx.fillRect(0,0,S,S);cx.drawImage(src,sw*fx,sh*fy,W,H,0,0,W*k,H*k);
+    const pw=Math.round(W*k),ph=Math.round(H*k),px=cx.getImageData(0,0,S,S).data,N=S*S,f=new Float32Array(3*N);
+    if(dim===1){let s=0,n=0;for(let y=0;y<ph;y+=4)for(let x=0;x<pw;x+=4){const j=(y*S+x)*4;s+=.299*px[j]+.587*px[j+1]+.114*px[j+2];n++;}dim=s/Math.max(1,n)/255;}
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,j=i*4;if(x<pw&&y<ph){f[i]=lut[px[j]];f[N+i]=lut[px[j+1]];f[2*N+i]=lut[px[j+2]];}else{f[i]=f[N+i]=f[2*N+i]=114/255;}}
+    const o=await Y.run({[Y.inputNames[0]]:hmT("float32",f,[1,3,S,S])}),d=o[Y.outputNames[0]].data,n=d.length/6,e=.012;
+    for(let i=0;i<n;i++){const s=d[i*6+4];if(s<(fw<1?.3:.22))continue;const u0=d[i*6]/pw,v0=d[i*6+1]/ph,u1=d[i*6+2]/pw,v1=d[i*6+3]/ph;
+      // a box touching a tile edge inside the photo is a cut-off hold: the whole scan or another tile has it
+      if((fx>0&&u0<e)||(fy>0&&v0<e)||(fx+fw<.999&&u1>1-e)||(fy+fh<.999&&v1>1-e))continue;
+      res.push({x0:fx+u0*fw,y0:fy+v0*fh,x1:fx+u1*fw,y1:fy+v1*fh,s:s*(fw<1?.97:1),cls:Math.round(d[i*6+5])});}};
+  const tiles=Math.max(sw,sh)>=720?[[0,0],[.4,0],[0,.4],[.4,.4]]:[];
+  await pass(0,0,1,1);const lift=dim<.3,tot=1+tiles.length+(lift?1:0);onProg&&onProg(1,tot);
+  // a dim photo is also scanned brightened (both are kept: lifting helps some holds and hides others)
+  if(lift){const g=Math.max(.5,Math.log(.42)/Math.log(Math.max(.05,dim)));lut=new Float32Array(256);for(let v=0;v<256;v++)lut[v]=Math.pow(v/255,g);await pass(0,0,1,1);lut=raw;onProg&&onProg(2,tot);}
+  for(let i=0;i<tiles.length;i++){await new Promise(r=>setTimeout(r,0));await pass(tiles[i][0],tiles[i][1],.6,.6);onProg&&onProg(i+2+(lift?1:0),tot);}
+  cv.width=cv.height=0;
+  // merge duplicates: same class and mostly the same box
+  const ar=b=>Math.max(0,b.x1-b.x0)*Math.max(0,b.y1-b.y0)*sw*sh,keep=[];
+  for(const b of res.sort((a,b)=>b.s-a.s)){const dup=keep.some(q=>{if(q.cls!==b.cls)return false;const iw=Math.min(q.x1,b.x1)-Math.max(q.x0,b.x0),ih=Math.min(q.y1,b.y1)-Math.max(q.y0,b.y0);if(iw<=0||ih<=0)return false;
+      const I=iw*ih*sw*sh,U=ar(q)+ar(b)-I;return I/U>.45||I/Math.min(ar(q),ar(b))>.8;});if(!dup)keep.push(b);}
+  return keep;
 }
-// a quick outline inside each box from colour: the wall is whatever lines the box edge, the hold is what differs from it.
-// Dark holds on dark walls can fail, so a hold that comes out too small falls back to an ellipse (SlimSAM fixes both on save).
-function hmBoxMask(det,b){
+// a quick outline inside each box from colour. The box's pixels are split into colour clusters; the hold is the
+// cluster that fills the middle of the box and not its edge (the wall, a volume behind, a neighbouring hold).
+// Clusters that sit only inside the hold (chalk, a second colour, bolt holes) are added back. Volumes keep only their
+// own colour; the holds on them are split off afterwards.
+function hmBoxMask(det,b,vol){
   const {w,h,L,A,B}=det,x0=Math.max(0,Math.floor(b.x0*w)),y0=Math.max(0,Math.floor(b.y0*h)),x1=Math.min(w-1,Math.ceil(b.x1*w)),y1=Math.min(h-1,Math.ceil(b.y1*h));
-  const bw=x1-x0+1,bh=y1-y0+1;if(bw<2||bh<2)return null;
-  const ring=[];for(let x=x0;x<=x1;x++){ring.push(y0*w+x,y1*w+x);}for(let y=y0;y<=y1;y++){ring.push(y*w+x0,y*w+x1);}
-  const med=a=>{const s=a.slice().sort((p,q)=>p-q);return s[s.length>>1];};
-  const wl=med(ring.map(q=>L[q])),wa=med(ring.map(q=>A[q])),wb=med(ring.map(q=>B[q]));
-  const dist=q=>Math.hypot((L[q]-wl)*.6,A[q]-wa,B[q]-wb),rd=ring.map(dist).sort((p,q)=>p-q),thr=Math.max(12,rd[Math.floor(rd.length*.9)]+4);
-  const m=new Uint8Array(bw*bh);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)if(dist((y0+y)*w+x0+x)>thr)m[y*bw+x]=1;
-  // keep the blob nearest the centre (weighted by size)
-  const lab=new Int32Array(bw*bh).fill(-1),blobs=[];
-  for(let s=0;s<bw*bh;s++){if(!m[s]||lab[s]>=0)continue;const st=[s],pts=[];lab[s]=blobs.length;while(st.length){const i=st.pop();pts.push(i);const x=i%bw,y=(i-x)/bw;
-      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=bw||Y>=bh)continue;const q=Y*bw+X;if(m[q]&&lab[q]<0){lab[q]=blobs.length;st.push(q);}}}
-    let sx=0,sy=0;for(const i of pts){sx+=i%bw;sy+=(i-i%bw)/bw;}blobs.push({pts,cx:sx/pts.length,cy:sy/pts.length});}
-  let best=null,bs=-1;for(const bl of blobs){const sc=bl.pts.length/(1+Math.hypot(bl.cx-bw/2,bl.cy-bh/2)/5);if(sc>bs){bs=sc;best=bl;}}
-  let pts=best?best.pts.map(i=>(y0+(i-i%bw)/bw)*w+x0+i%bw):[];
-  if(pts.length<bw*bh*.18){pts=[];const rx=bw/2,ry=bh/2,cx=x0+rx-.5,cy=y0+ry-.5;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const u=(x-cx)/rx,v=(y-cy)/ry;if(u*u+v*v<=.9)pts.push(y*w+x);}}
+  const bw=x1-x0+1,bh=y1-y0+1,n=bw*bh;if(bw<2||bh<2)return null;
+  const F=new Float32Array(n*3),isR=new Uint8Array(n),cen=new Uint8Array(n),rr=Math.max(1,Math.round(Math.min(bw,bh)*.08));
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x,q=(y0+y)*w+x0+x;F[i*3]=L[q]*.55;F[i*3+1]=A[q];F[i*3+2]=B[q];
+    if(x<rr||y<rr||bw-1-x<rr||bh-1-y<rr)isR[i]=1;const u=(x+.5-bw/2)/(bw/2),v=(y+.5-bh/2)/(bh/2);if(u*u+v*v<.3)cen[i]=1;}
+  const K=Math.min(vol?4:3,Math.max(2,Math.floor(n/12))),C=new Float32Array(K*3),as=new Uint8Array(n);
+  // seeds: the middle, the edge, then whatever is farthest from both
+  const meanOf=f=>{let s0=0,s1=0,s2=0,c=0;for(let i=0;i<n;i++)if(f(i)){s0+=F[i*3];s1+=F[i*3+1];s2+=F[i*3+2];c++;}return c?[s0/c,s1/c,s2/c]:[F[0],F[1],F[2]];};
+  C.set(meanOf(i=>cen[i]),0);C.set(meanOf(i=>isR[i]),3);
+  for(let k=2;k<K;k++){let bi=0,bd=-1;for(let i=0;i<n;i+=2){let m=1e9;for(let c=0;c<k;c++){const d=(F[i*3]-C[c*3])**2+(F[i*3+1]-C[c*3+1])**2+(F[i*3+2]-C[c*3+2])**2;if(d<m)m=d;}if(m>bd){bd=m;bi=i;}}C.set([F[bi*3],F[bi*3+1],F[bi*3+2]],k*3);}
+  for(let it=0;it<8;it++){const S=new Float64Array(K*4);
+    for(let i=0;i<n;i++){let m=1e9,mk=0;for(let c=0;c<K;c++){const d=(F[i*3]-C[c*3])**2+(F[i*3+1]-C[c*3+1])**2+(F[i*3+2]-C[c*3+2])**2;if(d<m){m=d;mk=c;}}as[i]=mk;S[mk*4]+=F[i*3];S[mk*4+1]+=F[i*3+1];S[mk*4+2]+=F[i*3+2];S[mk*4+3]++;}
+    for(let c=0;c<K;c++)if(S[c*4+3])C.set([S[c*4]/S[c*4+3],S[c*4+1]/S[c*4+3],S[c*4+2]/S[c*4+3]],c*3);}
+  let nR=0,nC=0;const st=[...Array(K)].map(()=>({n:0,r:0,c:0}));for(let i=0;i<n;i++){const s=st[as[i]];s.n++;if(isR[i]){s.r++;nR++;}if(cen[i]){s.c++;nC++;}}
+  st.forEach(s=>{s.rf=nR?s.r/nR:0;s.cf=nC?s.c/nC:0;s.sc=s.cf-1.15*s.rf;});
+  let hk=0;for(let c=1;c<K;c++)if(st[c].sc>st[hk].sc)hk=c;
+  const take=new Uint8Array(K);take[hk]=1;
+  if(st[hk].sc>.12&&st[hk].n>=n*.06){
+    if(!vol)for(let c=0;c<K;c++)if(c!==hk&&st[c].rf<.12&&st[c].n<st[hk].n*1.2&&(st[c].cf>.08||st[c].n<n*.12))take[c]=1;
+    const m=new Uint8Array(n);for(let i=0;i<n;i++)if(take[as[i]])m[i]=1;
+    // close 1 px gaps, then keep the blob nearest the middle (weighted by size) and fill its holes
+    let m2=m.slice();for(let y=1;y<bh-1;y++)for(let x=1;x<bw-1;x++){const i=y*bw+x;if(m[i])continue;let c=0;for(const o of [1,-1,bw,-bw])c+=m[i+o];if(c>=3)m2[i]=1;}
+    if(vol&&Math.min(bw,bh)>24){ // volumes: open by 2 px so wall grain along the edge doesn't stick to them
+      for(let r=0;r<2;r++){const e=new Uint8Array(n);for(let y=1;y<bh-1;y++)for(let x=1;x<bw-1;x++){const i=y*bw+x;e[i]=m2[i]&&m2[i+1]&&m2[i-1]&&m2[i+bw]&&m2[i-bw]?1:0;}m2=e;}
+      for(let r=0;r<2;r++){const d=m2.slice();for(let y=1;y<bh-1;y++)for(let x=1;x<bw-1;x++){const i=y*bw+x;if(!m2[i]&&(m2[i+1]||m2[i-1]||m2[i+bw]||m2[i-bw]))d[i]=1;}m2=d;}}
+    const lab=new Int32Array(n).fill(-1);let best=-1,bs=-1;const blobs=[];
+    for(let s=0;s<n;s++){if(!m2[s]||lab[s]>=0)continue;const id=blobs.length,stk=[s],pts=[];lab[s]=id;let sx=0,sy=0;
+      while(stk.length){const i=stk.pop();pts.push(i);const x=i%bw,y=(i-x)/bw;sx+=x;sy+=y;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=bw||Y>=bh)continue;const q=Y*bw+X;if(m2[q]&&lab[q]<0){lab[q]=id;stk.push(q);}}}
+      const sc=pts.length/(1+Math.hypot(sx/pts.length-bw/2,sy/pts.length-bh/2)/Math.max(3,Math.min(bw,bh)*.15));blobs.push(pts);if(sc>bs){bs=sc;best=id;}}
+    if(best>=0&&blobs[best].length>=Math.max(3,n*(vol?.12:.08))){
+      const keepB=new Uint8Array(n);for(const i of blobs[best])keepB[i]=1;
+      // fill holes: anything not reachable from the box edge through non-hold pixels
+      const out=new Uint8Array(n),stk=[];for(let i=0;i<n;i++){const x=i%bw,y=(i-x)/bw;if((x===0||y===0||x===bw-1||y===bh-1)&&!keepB[i]){out[i]=1;stk.push(i);}}
+      while(stk.length){const i=stk.pop(),x=i%bw,y=(i-x)/bw;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=bw||Y>=bh)continue;const q=Y*bw+X;if(!keepB[q]&&!out[q]){out[q]=1;stk.push(q);}}}
+      const pts=[];for(let i=0;i<n;i++)if(!out[i])pts.push((y0+(i-i%bw)/bw)*w+x0+i%bw);return pts;}}
+  // nothing stood out: an ellipse inside the box (the outline tracer fixes it on save)
+  const pts=[],rx=bw/2,ry=bh/2,cx=x0+rx-.5,cy=y0+ry-.5;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const u=(x-cx)/rx,v=(y-cy)/ry;if(u*u+v*v<=.8)pts.push(y*w+x);}
   return pts;
+}
+/* holds on a volume: inside the volume's outline, blobs that aren't the volume's colour become holds of their own */
+function hmCarveVol(det,c,id,comps){
+  const {w,L,A,B,lab}=det,mine=c.pts.filter(q=>lab[q]===id);if(mine.length<40)return;
+  const md=a=>{const s=a.slice().sort((p,q)=>p-q);return s[s.length>>1];},vl=md(mine.map(q=>L[q])),va=md(mine.map(q=>A[q])),vb=md(mine.map(q=>B[q]));
+  const far=new Set(mine.filter(q=>Math.hypot((L[q]-vl)*.5,A[q]-va,B[q]-vb)>22));if(!far.size)return;
+  const seen=new Set(),bw=c.x1-c.x0+1,bh=c.y1-c.y0+1,minA=Math.max(8,mine.length*.004),maxA=mine.length*.35;
+  for(const s of far){if(seen.has(s))continue;const stk=[s],pts=[];seen.add(s);while(stk.length){const q=stk.pop();pts.push(q);for(const o of [1,-1,w,-w]){const r=q+o;if(far.has(r)&&!seen.has(r)){seen.add(r);stk.push(r);}}}
+    if(pts.length<minA||pts.length>maxA)continue;
+    const h=hmComp(pts,w,L,A,B,det.C,det.px),hw=h.x1-h.x0+1,hh=h.y1-h.y0+1;if(Math.max(hw,hh)/Math.max(1,Math.min(hw,hh))>5||h.n/(hw*hh)<.25)continue;
+    const nid=comps.length;for(const q of pts)lab[q]=nid;h.carved=true;hmHoldCol(det,h,nid);comps.push(h);}
+  const rest=c.pts.filter(q=>lab[q]===id);if(rest.length>=3){Object.assign(c,hmComp(rest,w,L,A,B,det.C,det.px),{ai:c.ai,box:c.box,vol:true});hmHoldCol(det,c,id);}
 }
 function hmAiComps(det,ai){
   const {w,h,L,A,B,C,px,lab}=det;lab.fill(-1);const comps=[];
-  for(const d of ai){let pts=hmBoxMask(det,d);if(!pts)continue;pts=pts.filter(q=>lab[q]===-1);if(pts.length<3)continue;
+  const area=d=>(d.x1-d.x0)*(d.y1-d.y0),order=ai.slice().sort((p,q)=>(p.cls-q.cls)||(area(p)-area(q)));
+  for(const d of order){if(d.cls===1&&(area(d)>.3||area(d)>.1&&d.s<.33))continue; // a "volume" that big is the mats, the floor or the whole wall
+    let pts=hmBoxMask(det,d,d.cls===1);if(!pts)continue;pts=pts.filter(q=>lab[q]===-1);if(pts.length<3)continue;
     const id=comps.length;for(const q of pts)lab[q]=id;
     const core=pts.filter(q=>L[q]<90&&L[q]>8),c=hmComp(core.length>=3?core:pts,w,L,A,B,C,px);
     if(core.length>=3&&core.length<pts.length){c.pts=pts;c.n=pts.length;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of pts){const X=q%w,Y=(q-X)/w;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;}Object.assign(c,{x0,y0,x1,y1});}
-    c.ai=d.s;c.box=[d.x0*w,d.y0*h,d.x1*w,d.y1*h];if(d.cls===1)c.vol=true;hmHoldCol(det,c,id);comps.push(c);}
+    c.ai=d.s;c.box=[d.x0*w,d.y0*h,d.x1*w,d.y1*h];if(d.cls===1)c.vol=true;hmHoldCol(det,c,id);comps.push(c);if(c.vol)hmCarveVol(det,c,id,comps);}
   det.comps=comps;det.groups=hmGroups(comps);det.ai=true;return det;
 }
 /* NanoSAM: trace exact outlines for the given holds. One quick image pass, then one pass per hold prompted with
@@ -9503,8 +9559,13 @@ async function hmSamOpen(src,det){
 async function hmSamOne(ctx,det,id){
   const {D,emb0,gx,gy}=ctx,{w,h,lab}=det,R=256,sc=R/1024,c=det.comps[id];if(!c||c.gone)return false;
     const b=c.box||(()=>{const bw=c.x1-c.x0+1,bh=c.y1-c.y0+1;return [c.x0-bw*.15,c.y0-bh*.15,c.x1+1+bw*.15,c.y1+1+bh*.15];})();
-    const o=await D.run({image_embeddings:hmT("float32",emb0.data.slice(),emb0.dims),point_coords:hmT("float32",new Float32Array([b[0]*gx,b[1]*gy,b[2]*gx,b[3]*gy]),[1,2,2]),point_labels:hmT("float32",new Float32Array([2,3]),[1,2]),mask_input:hmT("float32",new Float32Array(R*R),[1,1,R,R]),has_mask_input:hmT("float32",new Float32Array(1),[1])});
+    // a point on the hold's own colour as well as its box, so a hold on a volume isn't traced as the whole volume
+    let pp=null;if(c.pts&&c.pts.length>=8&&!c.vol){let bd=1e18;for(const q of c.pts){if(lab[q]!==id)continue;const X=q%w,Y=(q-X)/w,d=(X-c.cx)**2+(Y-c.cy)**2;if(d<bd){bd=d;pp=[X+.5,Y+.5];}}}
+    const pc=[b[0]*gx,b[1]*gy,b[2]*gx,b[3]*gy],pl=[2,3];if(pp&&ctx.pt!==false){pc.push(pp[0]*gx,pp[1]*gy);pl.push(1);}
+    let o;try{o=await D.run({image_embeddings:hmT("float32",emb0.data.slice(),emb0.dims),point_coords:hmT("float32",new Float32Array(pc),[1,pl.length,2]),point_labels:hmT("float32",new Float32Array(pl),[1,pl.length]),mask_input:hmT("float32",new Float32Array(R*R),[1,1,R,R]),has_mask_input:hmT("float32",new Float32Array(1),[1])});}
+    catch(e){if(pl.length>2&&ctx.pt!==false){ctx.pt=false;return hmSamOne(ctx,det,id);}throw e;}
     if(c.sam||c.gone)return false; // done meanwhile
+    const own=new Set(c.pts?c.pts.filter(q=>lab[q]===id):[]);
     const M=o.low_res_masks.data,IoU=o.iou_predictions.data,nm=o.low_res_masks.dims[1]||1;
     const bw=b[2]-b[0],bh=b[3]-b[1],e=.12,X0=Math.max(0,Math.floor(b[0]-bw*e)),Y0=Math.max(0,Math.floor(b[1]-bh*e)),X1=Math.min(w-1,Math.ceil(b[2]+bw*e)),Y1=Math.min(h-1,Math.ceil(b[3]+bh*e));
     let best=null,bs=.25;
@@ -9517,7 +9578,8 @@ async function hmSamOne(ctx,det,id){
       let rg=0,rn=0;const bx0=Math.round(b[0]),by0=Math.round(b[1]),bx1=Math.round(b[2]),by1=Math.round(b[3]);
       for(let X=bx0;X<=bx1;X+=2){for(const Y of [by0,by1]){rn++;if(at(X+.5,Y+.5)>0)rg++;}}for(let Y=by0;Y<=by1;Y+=2){for(const X of [bx0,bx1]){rn++;if(at(X+.5,Y+.5)>0)rg++;}}
       if(rn&&rg/rn>.55)continue; // the wall around the hold, not the hold
-      const frac=Math.min(1,inPts.length/Math.max(1,tot)),cov=Math.min(1,inPts.length/Math.max(1,bw*bh*.5)),s=frac*cov*(1+.15*IoU[m3])*(m3===0?1.1:1);
+      let I=0;if(own.size)for(const q of inPts)if(own.has(q))I++;const agree=own.size?I/(inPts.length+own.size-I):.5;
+      const frac=Math.min(1,inPts.length/Math.max(1,tot)),cov=Math.min(1,inPts.length/Math.max(1,bw*bh*.5)),s=frac*cov*(1+.15*IoU[m3])*(m3===0?1.1:1)*(.45+agree);
       if(s>bs){bs=s;best=inPts;}}
     if(!best){c.sam=true;return false;}
     for(const q2 of c.pts)if(lab[q2]===id)lab[q2]=-1;const mine=best.filter(q2=>lab[q2]===-1||lab[q2]===id);
@@ -9525,8 +9587,28 @@ async function hmSamOne(ctx,det,id){
     for(const q2 of mine)lab[q2]=id;let x0=1e9,y0=1e9,x1=-1,y1=-1,sx=0,sy=0;for(const q2 of mine){const X=q2%w,Y=(q2-X)/w;sx+=X;sy+=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;}
     Object.assign(c,{pts:mine,n:mine.length,x0,y0,x1,y1,cx:sx/mine.length,cy:sy/mine.length,sam:true});hmHoldCol(det,c,id);det._v=(det._v||0)+1;return true;
 }
-async function hmSamRefine(src,det,ids,onProg,stop){
-  const ctx=await hmSamOpen(src,det);let done=0,fixed=0;onProg&&onProg(0,ids.length);
+/* Add: trace the hold under a tap with a point prompt. Of the decoder's guesses, keep the one that contains the tap and is
+   hold-sized (a big guess is the wall or a volume). Returns the new hold's id, or null. */
+async function hmSamPoint(ctx,det,gx0,gy0,maxFrac){
+  const {D,emb0,gx,gy}=ctx,{w,h,lab,comps}=det,R=256,sc=R/1024;
+  const o=await D.run({image_embeddings:hmT("float32",emb0.data.slice(),emb0.dims),point_coords:hmT("float32",new Float32Array([gx0*gx,gy0*gy,0,0]),[1,2,2]),point_labels:hmT("float32",new Float32Array([1,-1]),[1,2]),mask_input:hmT("float32",new Float32Array(R*R),[1,1,R,R]),has_mask_input:hmT("float32",new Float32Array(1),[1])});
+  const M=o.low_res_masks.data,IoU=o.iou_predictions.data,nm=o.low_res_masks.dims[1]||1,cap=w*h*(maxFrac||.04);let best=null,bs=-1;
+  for(let m3=0;m3<nm;m3++){const base=m3*R*R,at=(X,Y)=>{const u=Math.min(R-1,Math.max(0,Math.floor(X*gx*sc))),v=Math.min(R-1,Math.max(0,Math.floor(Y*gy*sc)));return M[base+v*R+u];};
+    if(at(gx0,gy0)<=0)continue;
+    // flood from the tap through the guess, so only the connected piece under the finger is kept
+    const s0=Math.round(gy0)*w+Math.round(gx0),seen=new Uint8Array(w*h),st=[s0],pts=[];seen[s0]=1;let over=false;
+    while(st.length){const q=st.pop();pts.push(q);if(pts.length>cap){over=true;break;}const X=q%w,Y=(q-X)/w;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X2=X+dx,Y2=Y+dy;if(X2<0||Y2<0||X2>=w||Y2>=h)continue;const r=Y2*w+X2;if(!seen[r]&&at(X2+.5,Y2+.5)>0){seen[r]=1;st.push(r);}}}
+    if(over||pts.length<6)continue;const s=IoU[m3]*(1+Math.min(1,pts.length/400)*.2);if(s>bs){bs=s;best=pts;}}
+  if(!best)return null;
+  const mine=best.filter(q=>lab[q]<0||(comps[lab[q]]&&comps[lab[q]].vol));if(mine.length<6)return null;
+  const id=comps.length,c=hmComp(mine,w,det.L,det.A,det.B,det.C,det.px);
+  const touched=new Set();for(const q of mine){if(lab[q]>=0)touched.add(lab[q]);lab[q]=id;}
+  for(const v of touched){const V=comps[v];V.pts=V.pts.filter(z=>lab[z]===v);V.n=V.pts.length;}
+  c.sam=true;comps.push(c);hmHoldCol(det,c,id);det._v=(det._v||0)+1;return id;
+}
+async function hmSamRefine(src,det,ids,onProg,stop,ctx0){
+  const ctx=ctx0||await hmSamOpen(src,det);let done=0,fixed=0;onProg&&onProg(0,ids.length);
   for(const id of ids){if(stop&&stop())break;if(await hmSamOne(ctx,det,id))fixed++;
     done++;if(done%2===0||done===ids.length){onProg&&onProg(done,ids.length);await new Promise(r=>setTimeout(r,0));}}
   await hmRelease("nenc","bdec");
@@ -9744,22 +9826,37 @@ function openHoldPicker(src,opt={}){
   document.body.appendChild(lay);document.body.classList.add("hm-open");
   const cv=lay.querySelector("#hm-cv"),x=cv.getContext("2d");let det=null,sel=new Set(),roles={start:[],top:[],high:null},tool="holds",grp=null,Z={s:1,tx:0,ty:0},moved=false;
   const applyZ=()=>{cv.style.transform=Z.s===1&&!Z.tx&&!Z.ty?"":`translate(${Z.tx}px,${Z.ty}px) scale(${Z.s})`;const b=lay.querySelector("#hm-z");if(b)b.hidden=Z.s===1;};
-  const close=()=>{bg.stop=true;lay.remove();document.body.classList.remove("hm-open");};
+  const close=()=>{bg.stop=true;lay.remove();document.body.classList.remove("hm-open");clearTimeout(samT);if(samC||samP)setTimeout(()=>{samC=null;samP=null;hmRelease("nenc","bdec").catch(()=>{});},1500);};
   let lastTap=null,aiFail=false,outlineCrash=false,picked=null;
   // start = the lowest hold, top = the highest, until you set them yourself
   const autoRoles=()=>{if(roles.start.length||roles.top.length||sel.size<3)return;const ids=[...sel].filter(i=>det.comps[i]);if(ids.length<3)return;
     const lo=ids.reduce((p,q)=>det.comps[q].y1>det.comps[p].y1?q:p),hi=ids.reduce((p,q)=>det.comps[q].y0<det.comps[p].y0?q:p);roles.start=[lo];roles.top=[hi];};
   // tracing exact outlines in the background, the problem you picked first
   const bg={on:false,stop:false,done:0,tot:0};
+  // the outline tracer is shared by the background pass and Add, and let go of when idle
+  let samC=null,samP=null,samT=0,samOK=false;
+  const getSam=async()=>{clearTimeout(samT);if(samC)return samC;if(!samP)samP=hmSamOpen(src,det).then(c=>(samC=c)).catch(e=>{samP=null;throw e;});return samP;};
+  const dropSam=ms=>{clearTimeout(samT);samT=setTimeout(async()=>{if(bg.on||adding)return;samC=null;samP=null;await hmRelease("nenc","bdec").catch(()=>{});},ms);};
+  let adding=false;
+  // Add (or a tap on empty wall in Holds): trace the hold under the finger with the outline AI when it's on the phone, else grow it by colour
+  const addAt=async(gx,gy,fromHolds)=>{const q=Math.round(gy)*det.w+Math.round(gx),under=det.lab[q],onVol=under>=0&&det.comps[under]&&det.comps[under].vol;
+    if(under>=0&&!onVol){sel.add(under);lastTap=under;draw();return;}
+    let id=null;
+    if(det.ai&&samOK&&!outlineCrash&&!adding){adding=true;const D=det;toast("Tracing that hold…");
+      try{hmGuard.set("outline");const ctx=await getSam();id=await hmSamPoint(ctx,D,gx,gy,onVol?.08:.04);}catch(e){console.warn("add AI",e);}
+      hmGuard.clear();adding=false;dropSam(20000);if(det!==D||!lay.isConnected)return;}
+    if(id==null&&!fromHolds)id=hmWand(det,gx,gy);
+    if(id==null){if(!fromHolds)toast("Couldn't find a hold there. Tap closer to its centre.");return;}
+    sel.add(id);lastTap=id;if(fromHolds)toast("Added a hold the finder missed");if(!grp&&!sel.size)det.groups=hmGroups(det.comps);draw();aiBar();};
   const bgRefine=async()=>{if(bg.on||!det||!det.ai)return;bg.on=true;bg.stop=false;const D=det;hmGuard.set("outline");let last=0;
-    try{const ctx=await hmSamOpen(src,D);
+    try{const ctx=await getSam();
       while(!bg.stop&&lay.isConnected&&det===D){const todo=D.comps.map((c,i)=>i).filter(i=>!D.comps[i].sam&&!D.comps[i].gone);bg.tot=bg.done+todo.length;if(!todo.length)break;
         const nx=todo.find(i=>sel.has(i))??todo[0];await hmSamOne(ctx,D,nx);D.comps[nx].sam=true;bg.done++;
         if(Date.now()-last>400){last=Date.now();if(lay.isConnected){draw();aiBar();}await new Promise(r=>setTimeout(r,0));}}}
     catch(e){console.warn("outline AI",e);}
-    hmGuard.clear();bg.on=false;await hmRelease("nenc","bdec").catch(()=>{});
+    hmGuard.clear();bg.on=false;dropSam(20000);
     if(lay.isConnected&&det===D){if(!sel.size){D.groups=hmGroups(D.comps);cols();}draw();aiBar();}};
-  const HINT={holds:"Tap any hold of your problem and every hold that colour is picked. Then tap holds to add or remove them. Pinch to zoom in on small jibs.",add:"Tap a hold the app missed and it grows the hold out from there.",start:"Tap the start hold or holds (up to two).",top:"Tap the top hold.",high:"Tap the furthest hold you've reached."};
+  const HINT={holds:"Tap any hold of your problem and every hold that colour is picked. Then tap holds to add or remove them. Pinch to zoom in on small jibs.",add:"Tap a hold the app missed, or a hold on a volume, and it traces that hold.",start:"Tap the start hold or holds (up to two).",top:"Tap the top hold.",high:"Tap the furthest hold you've reached."};
   const fit=(D=det)=>{const st=lay.querySelector(".hm-stage"),mw=st.clientWidth,mh=st.clientHeight,k=Math.min(mw/D.w,mh/D.h),sw0=D.src.videoWidth||D.src.naturalWidth||D.src.width,dpr=Math.max(Math.min(2,devicePixelRatio||1),Math.min(3,sw0/(D.w*k))); // extra resolution so pinch-zoom stays sharp
     cv.style.width=Math.round(D.w*k)+"px";cv.style.height=Math.round(D.h*k)+"px";cv.width=Math.round(D.w*k*dpr);cv.height=Math.round(D.h*k*dpr);Z={s:1,tx:0,ty:0};applyZ();};
   const route=()=>{const ids=[...sel],holds=ids.map(i=>hmPack(det.comps[i],det.w)),ix=i=>ids.indexOf(i);
@@ -9779,8 +9876,8 @@ function openHoldPicker(src,opt={}){
   const hitAt=(gx,gy)=>{const {w,h,lab,comps}=det;const xi=Math.round(gx),yi=Math.round(gy);if(xi>=0&&yi>=0&&xi<w&&yi<h&&lab[yi*w+xi]>=0)return lab[yi*w+xi];
     let best=-1,bd=(Math.max(w,h)*.025)**2;comps.forEach((c,i)=>{const d=(c.cx-gx)**2+(c.cy-gy)**2;if(d<bd&&(tool==="holds"||tool==="add"||sel.has(i))){bd=d;best=i;}});return best;};
   cv.addEventListener("click",ev=>{if(!det)return;if(moved){moved=false;return;}const R=cv.getBoundingClientRect(),gx=(ev.clientX-R.left)/R.width*det.w,gy=(ev.clientY-R.top)/R.height*det.h;
-    if(tool==="add"){let id=hitAt(gx,gy);if(id<0||!(det.lab[Math.round(gy)*det.w+Math.round(gx)]>=0))id=hmWand(det,gx,gy);if(id==null){toast("Couldn't find a hold there. Tap closer to its centre.");return;}sel.add(id);}
-    else{const id=hitAt(gx,gy);if(id<0)return;
+    if(tool==="add"){addAt(gx,gy,false);return;}
+    else{const id=hitAt(gx,gy);if(id<0){if(tool==="holds"&&det.ai&&samOK)addAt(gx,gy,true);return;}
       if(tool==="holds"&&!sel.size){const ids=hmSameColour(det,id);sel=new Set(ids.includes(id)?ids:[id,...ids]);grp=det.comps[id].name;picked=id;lastTap=null;roles={start:[],top:[],high:roles.high};autoRoles();cols();
         if(sel.size>1)toast(`${grp}: ${sel.size} holds, start and top marked. Tap any that aren't part of it.`);}
       else if(tool==="holds"){picked=null;if(sel.has(id)){sel.delete(id);roles.start=roles.start.filter(q=>q!==id);roles.top=roles.top.filter(q=>q!==id);if(roles.high===id)roles.high=null;if(lastTap===id)lastTap=null;}else{sel.add(id);lastTap=id;}}
@@ -9799,7 +9896,7 @@ function openHoldPicker(src,opt={}){
     if(det.ai&&todo.length&&!outlineCrash&&await hmCached(["nenc","bdec"])){let skip=false;
       const show=(d,n)=>{busy(`${SPIN}Tracing exact outlines… ${d} of ${n}<small>So the holds look right on your project</small><button class="btn" id="hm-skip" style="margin-top:14px">Skip</button>`);const sb=lay.querySelector("#hm-skip");if(sb)sb.onclick=()=>{skip=true;sb.textContent="Finishing…";};};
       show(0,todo.length);await new Promise(r=>setTimeout(r,60));
-      hmGuard.set("outline");try{await hmSamRefine(src,det,todo,(d,n)=>show(d,n),()=>skip);}catch(e){console.warn("outline AI",e);hmRelease("nenc","bdec");}hmGuard.clear();
+      hmGuard.set("outline");clearTimeout(samT);try{await hmSamRefine(src,det,todo,(d,n)=>show(d,n),()=>skip,samC||undefined);}catch(e){console.warn("outline AI",e);hmRelease("nenc","bdec");}hmGuard.clear();samC=null;samP=null;
       unbusy();}
     const r=route();close();opt.onSave&&opt.onSave(r);};
   const busy=(t,scan)=>{let b=lay.querySelector("#hm-busy");if(!b){b=document.createElement("div");b.className="hm-busy";b.id="hm-busy";lay.querySelector(".hm-stage").appendChild(b);}b.classList.toggle("hm-scan",!!scan);b.innerHTML=t;};
@@ -9814,7 +9911,7 @@ function openHoldPicker(src,opt={}){
       roles={start:(R.start||[]).map(i=>map[i]),top:(R.top||[]).map(i=>map[i]),high:R.high!=null?map[R.high]:null};grp=R.color||null;
       if(opt.tool){tool=opt.tool;lay.querySelectorAll("[data-t]").forEach(z=>z.setAttribute("aria-pressed",z.dataset.t===tool));}}
     fit();cols();draw();aiBar();
-    if(det.ai&&!outlineCrash)hmCached(["nenc","bdec"]).then(ok=>{if(ok&&lay.isConnected)bgRefine();});};
+    if(det.ai&&!outlineCrash)hmCached(["nenc","bdec"]).then(ok=>{samOK=ok;if(ok&&lay.isConnected)bgRefine();});};
   const SPIN='<span class="hm-spin"></span>';
   const runAI=async()=>{
     try{const have=HM_AI.sess.yolo||await hmAiCached();
@@ -9822,7 +9919,7 @@ function openHoldPicker(src,opt={}){
       await hmAiLoad(p=>busy(`${SPIN}Downloading the hold finder… ${Math.round(p*100)}%<small>One time only, then it works offline</small>`));
       busy(`<b class="hm-scanlbl">Scanning your boulder…</b><small>Finding every hold</small>`,true);
       await new Promise(r=>setTimeout(r,80)); // let that paint before the heavy work
-      hmGuard.set("holds");const ai=await hmAiRun(src);hmGuard.clear();hmRelease("yolo");if(!lay.isConnected)return;
+      hmGuard.set("holds");const ai=await hmAiRun(src,(i,n)=>{if(n>1&&i<n)busy(`<b class="hm-scanlbl">Looking closer…</b><small>Checking for small holds, ${i} of ${n-1}</small>`,true);});hmGuard.clear();hmRelease("yolo");if(!lay.isConnected)return;
       const d=hmAiComps(pre||hmDetect(src,{skip:true}),ai);unbusy();setup(d);
       if(!d.comps.length)toast("No holds found. Try a straighter, closer photo, or tap holds in with Add.");}
     catch(e){console.warn("hold AI",e);hmGuard.clear();hmRelease("yolo");aiFail=true;if(!lay.isConnected)return;unbusy();if(!det){try{setup(hmDetect(src));}catch(_){busy("Couldn't read that image.");return;}}else aiBar();
