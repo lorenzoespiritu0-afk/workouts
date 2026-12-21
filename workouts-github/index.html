@@ -2324,6 +2324,10 @@ const ACC=[
   {id:"pplastic",icon:"💗",name:"Life in plastic",desc:"Send 5 pink problems in one session",xp:150,test:s=>s.type==="climb"&&s.gs==="color"&&sends(s).filter(p=>/pink/i.test(((gradeList("color",s.placeId)[p.g])||{}).label||"")).length>=5},
   {id:"pbayani",icon:"🦸",name:"Bayani ng bundok",desc:"Hike 1,000 m of climbing in one go",xp:300,test:s=>s.type==="hike"&&(s.elev||0)>=1000},
   {id:"psnap",icon:"🫰",name:"Snap back to reality",desc:"Come back from a 14-day break with a workout",xp:150,test:(s,c)=>(c.fun.gap||0)>=14},
+  {id:"bparty",icon:"📦",name:"Block party",desc:"Finish a training block with at least 70% of sessions done",xp:300,prog:c=>[blockStats().done,1]},
+  {id:"btrilogy",icon:"🎞️",name:"The trilogy",desc:"Finish three training blocks",xp:500,prog:c=>[blockStats().done,3]},
+  {id:"bhybrid",icon:"⚡",name:"Jack of all trades",desc:"Finish a hybrid block. Master of some.",xp:350,prog:c=>[blockStats().hyb,1]},
+  {id:"bgrip",icon:"🗜️",name:"Grip of Thanos",desc:"Add 5 kg to your max hang between a block's baseline and retest",xp:400,prog:c=>[Math.min(5,blockStats().gain),5]},
   {id:"pkonami",icon:"🎮",name:"Up, up, down, down",desc:"Complete 30 daily quests",xp:200,prog:c=>[c.questsDone||0,30]},
   {id:"pplusultra",icon:"💥",name:"Plus Ultra!",desc:"Finish all three daily quests on 10 days",xp:300,prog:c=>[c.q3All||0,10]},
   {id:"pjedi",icon:"🗡️",name:"Do or do not",desc:"Complete 20 hard quests. There is no try.",xp:300,prog:c=>[c.hardQ||0,20]},
@@ -2608,7 +2612,7 @@ function compute(){
   const ltDone=longGoals().filter(g=>g.done);
   {const RL=ctx.RL||Object.entries(restLog()),SD=ctx.SD||new Set(list.map(z=>z.date));for(let i=ctx.ri||0;i<RL.length;i++){const [d,v]=RL[i];if(v.rest&&!SD.has(d))ctx.restN=(ctx.restN||0)+1;if(v.mob)ctx.mobN=(ctx.mobN||0)+1;}ctx.ri=RL.length;}
   const checkinXP=Object.keys(settings.checkins||{}).length*10+restXP(ctx);
-  let planXP=0;try{for(const ev of events().filter(e=>e.plan))planXP+=planView(ev).filter(x=>x.status==="done").length*25;}catch(e){}
+  let planXP=0;try{for(const ev of events().filter(e=>e.plan)){planXP+=planView(ev).filter(x=>x.status==="done").length*25;const bd=blockDone(ev);if(bd&&bd.ok)planXP+=ev.type==="hblock"?350:300;}}catch(e){}
   const rankXP=Object.values(settings.rankBest||{}).reduce((a,t)=>a+(RANK_XP[t]||0),0);
   const ltXP=ltDone.reduce((a,g)=>a+(g.xp||500),0);
   const lg=leagueRun(by,list),leagueXP=lg?lg.xp:0;
@@ -11254,7 +11258,7 @@ function openRaceDay(ev){
 }
 
 /* ---------- planned versus actual load per week ---------- */
-const PH_C={Base:"#4F8DFF",Build:"#C9772A",Peak:"#E0457A",Recovery:"#8E8E93",Taper:"#279A6B"};
+const PH_C={Base:"#4F8DFF",Build:"#C9772A",Peak:"#E0457A",Recovery:"#8E8E93",Taper:"#279A6B",Strength:"#C9772A",Power:"#E0457A","Power endurance":"#9B59D0",Test:"#F4B63F"};
 function planWeeks(P){
   const today=keyOf(new Date()),wk=weekKey(today),W={};
   for(const x of P){if(x.race)continue;const k=weekKey(x.date);const w=W[k]=W[k]||{k,p:0,ph:null,n:0};if(!x.userMoved&&!w.ph)w.ph=x.phase;if(x.status!=="skipped"&&x.status!=="moved")w.p+=(x.est||0)*(x.rpe||0);}
@@ -11277,7 +11281,82 @@ function planLoadChart(PW){
 }
 
 /* ================= events & training plans ================= */
-const EVENT_TYPES={run:["Running race","🏁","run"],ride:["Cycling event","🚴","ride"],climb:["Climbing comp or trip","🧗","climb"],hike:["Hike or trek","🏔️","hike"],lift:["Lifting meet or test","🏋️","lift"],other:["Other event","⭐",null]};
+const EVENT_TYPES={run:["Running race","🏁","run"],ride:["Cycling event","🚴","ride"],climb:["Climbing comp or trip","🧗","climb"],hike:["Hike or trek","🏔️","hike"],lift:["Lifting meet or test","🏋️","lift"],other:["Other event","⭐",null],cblock:["Climbing strength block","💪","climb"],hblock:["Hybrid block","⚡",null]};
+/* ================= Training blocks: climbing strength and hybrid. They ride on the event-plan engine: a block is an event whose
+   "event day" is the retest, so moving, skipping, missed-session catch-up, load charts and calendar export all work the same ================= */
+const BLOCK_TYPES=["cblock","hblock"];
+const isBlock=ev=>!!ev&&BLOCK_TYPES.includes(ev.type);
+function cbPhases(N){const nB=Math.max(1,Math.round(N*.25)),nS=Math.max(1,Math.round(N*.3)),nP=Math.max(1,Math.round(N*.25)),out=[];
+  for(let i=0;i<N;i++){let ph=i<nB?"Base":i<nB+nS?"Strength":i<nB+nS+nP?"Power":"Power endurance";if(i%4===3&&i<N-1)ph="Recovery";out.push(ph);}return out;}
+function blockTests(ev){const T=(ev.blk&&ev.blk.tests)||{},ks=Object.keys(T).sort();return {pre:ks.length?T[ks[0]]:null,post:ks.length>1?T[ks[ks.length-1]]:null,all:T};}
+// max hang load: added weight on a 20 mm edge, 10 s, both hands. A % of (body + added); below body weight means taking weight off with a pulley
+function hangLoad(ev,pct){const t=blockTests(ev),T=t.post||t.pre,bw=+bio().weight||0;if(!T||T.hang==null||!bw)return null;const tot=(bw+ +T.hang)*pct-bw,r=Math.round(tot*2)/2;return r>=0?`+${r} kg`:`${-r} kg off (pulley or feet on a chair)`;}
+function cbSession(kind,ph,ev,o={}){
+  const L=p=>hangLoad(ev,p),wu={n:"Warm-up",items:[{text:"10 minutes easy climbing, getting gradually harder"},{text:"Finger warm-up on the board: 3 × 10 s at an easy load, then 2 × 7 s at about 80%"}]};
+  const hang={
+    Base:{t:"Repeaters",sets:4,reps:6,rest:180,note:`7 s on, 3 s off × 6 per set, 20 mm edge, ${L(.6)||"a load you could hang for about 13 s"}`},
+    Strength:{t:"Max hangs",sets:6,reps:1,rest:180,note:`10 s per hang, 20 mm edge, ${L(.88)||"a load you could just hold for 13 s"}. Stop if your form breaks`},
+    Power:{t:"Short max hangs",sets:6,reps:1,rest:180,note:`5–7 s per hang, ${L(.95)||"near your max"}. Fast, hard, full rest`},
+    "Power endurance":{t:"Density repeaters",sets:3,reps:8,rest:120,note:`7 s on, 3 s off × 8, ${L(.65)||"a load you could hang for about 15 s"}`},
+    Recovery:{t:"Easy hangs",sets:3,reps:3,rest:90,note:`10 s at about half your max, ${L(.5)||"comfortable"}. Just keeping the fingers awake`}}[ph]||{t:"Hangs",sets:4,reps:3,rest:120,note:"10 s at a moderate load"};
+  const climb={
+    Base:{n:"Volume bouldering",items:[{text:"30–40 problems three or four grades below your max, little rest"},{text:"Focus on quiet feet and smooth movement"}]},
+    Strength:{n:"Limit bouldering",items:[{text:"4–6 problems at or just above your max grade, 3–5 goes each"},{text:"Rest 3–4 minutes between goes. Quality over quantity"}]},
+    Power:{n:"Limit moves and dynos",items:[{text:"Pick 4 hard single moves or dynos and work them, 4–6 goes each"},{text:"Optional: campus ladders 1-3-5, 4–6 sets, full rest, only if you're used to campusing"}]},
+    "Power endurance":{n:"4 × 4s",items:[{text:"Pick 4 problems two grades below your max"},{text:"Climb all 4 back to back, rest 4 minutes, repeat 4 times"},{text:"Last round should be a fight to finish"}]},
+    Recovery:{n:"Easy mileage",items:[{text:"45 minutes of easy problems and technique drills. Nothing at your limit"}]}}[ph]||{n:"Bouldering",items:[{text:"60 minutes of mixed problems"}]};
+  const pull={
+    Base:[{ex:"Pull-ups",sets:4,reps:8,rest:90,mus:["Back","Biceps"],note:"Controlled down, 3 s."},{ex:"Push-ups",sets:3,reps:15,rest:60,mus:["Chest","Triceps"],note:"Antagonist work."},{ex:"Hanging knee raises",sets:3,reps:12,rest:60,mus:["Core"],note:"No swinging."}],
+    Strength:[{ex:"Weighted pull-ups",sets:5,reps:3,rest:180,mus:["Back","Biceps"],note:"A load you could do 5 with."},{ex:"Dumbbell shoulder press",sets:3,reps:8,rest:90,mus:["Shoulders","Triceps"],note:"Antagonist."},{ex:"Front lever tuck holds",sets:4,reps:1,rest:90,mus:["Core","Back"],note:"10 s holds."}],
+    Power:[{ex:"Explosive pull-ups",sets:5,reps:3,rest:150,mus:["Back","Biceps"],note:"Pull as fast as you can, chest to bar."},{ex:"Lock-offs",sets:3,reps:3,rest:120,mus:["Back","Biceps"],note:"5 s at 90°, 5 s at 120°, each arm."},{ex:"Push-ups",sets:3,reps:12,rest:60,mus:["Chest","Triceps"],note:"Antagonist."}],
+    "Power endurance":[{ex:"Pull-ups",sets:4,reps:10,rest:60,mus:["Back","Biceps"],note:"Short rest."},{ex:"Dips",sets:3,reps:10,rest:60,mus:["Chest","Triceps"],note:"Antagonist."},{ex:"Plank",sets:3,reps:1,rest:45,mus:["Core"],note:"45 s."}],
+    Recovery:[{ex:"Band pull-aparts",sets:3,reps:15,rest:45,mus:["Shoulders","Back"],note:"Shoulder health."},{ex:"Push-ups",sets:2,reps:12,rest:60,mus:["Chest","Triceps"],note:"Easy."}]}[ph]||[];
+  const mob={n:"Mobility",items:[{text:"10 minutes: wrist and finger extensor stretches, hips, shoulders"}]};
+  switch(kind){
+    case "key":return {title:`${hang.t} + ${climb.n.toLowerCase()}`,rpe:ph==="Recovery"?5:8,est:o.short?75:100,key:true,type:"climb",blocks:[wu,{n:"Hangboard",items:[{ex:hang.t+" (20 mm)",sets:hang.sets,reps:hang.reps,rest:hang.rest,mus:["Forearms"],note:hang.note}]},climb,mob]};
+    case "climb":return {title:climb.n,rpe:ph==="Recovery"?4:7,est:75,key:ph!=="Recovery",type:"climb",blocks:[{n:"Warm-up",items:[{text:"10–15 minutes of easy climbing"}]},climb,mob]};
+    case "volume":return {title:"Technique and mileage",rpe:4,est:60,key:false,type:"climb",blocks:[{n:"Warm-up",items:[{text:"10 minutes easy"}]},{n:"Mileage",items:[{text:"25–30 problems well below your max: silent feet, straight arms, flagging"},{text:"Repeat anything that felt clumsy until it's smooth"}]},mob]};
+    case "strength":return {title:`Pull strength, ${ph.toLowerCase()}`,rpe:ph==="Recovery"?4:7,est:50,key:false,type:"lift",blocks:[{n:"Warm-up",items:[{text:"5 minutes easy cardio, band shoulder work, 2 easy sets of pull-ups"}]},{n:"Strength",items:pull},mob]};
+    case "test":return {title:o.post?"Retest: fingers, pull and grade":"Baseline test: fingers, pull and grade",rpe:8,est:75,key:true,btest:true,type:"climb",blocks:[wu,{n:"Max hang",items:[{text:"20 mm edge, half-crimp, both hands, 10 s"},{text:"Add weight (or take weight off with a pulley) until 10 s is just possible. 3 min rest between tries"}]},{n:"Max pull-up",items:[{text:"One clean pull-up with as much added weight as you can, 3 min rest between tries"}]},{n:"Climbing",items:[{text:"Try your hardest boulder of the week. Note the grade you sent"}]},{n:"Afterwards",items:[{text:"Enter your numbers on this plan day. Hangboard loads for the rest of the block are set from them"}]}]};
+  }
+}
+function hbLift(ph){const sc={Base:[3,8,"a weight you could lift 11–12 times"],Build:[4,5,"a weight you could lift 7 times"],Peak:[3,3,"a weight you could lift 5 times"],Recovery:[2,6,"light, about half effort"],Taper:[2,3,"moderate, crisp reps"]}[ph]||[3,6,"moderate"];
+  return {title:`Strength, ${ph.toLowerCase()}`,rpe:ph==="Recovery"?4:7,est:50,key:false,type:"lift",blocks:[{n:"Warm-up",items:[{text:"5 minutes easy cardio and leg swings, then warm-up sets"}]},{n:"Strength",items:[
+    {ex:"Barbell back squat",sets:sc[0],reps:sc[1],rest:150,mus:["Legs","Glutes"],note:sc[2]+"."},{ex:"Romanian deadlift",sets:sc[0],reps:sc[1],rest:120,mus:["Glutes","Legs"],note:"Hinge, flat back."},
+    {ex:"Weighted pull-ups",sets:sc[0],reps:Math.max(3,sc[1]-2),rest:120,mus:["Back","Biceps"],note:"Climbing pull strength."},{ex:"Dumbbell shoulder press",sets:3,reps:8,rest:90,mus:["Shoulders","Triceps"],note:"Antagonist."},
+    {ex:"Single-leg calf raise",sets:3,reps:12,rest:45,mus:["Calves"],note:"Running durability."}]}]};}
+const HB_SLOTS={balanced:["climbK","run","lift","climb","long","run2"],climb:["climbK","run","climb","lift","long","climb2"],run:["run","climbK","long","lift","run2","climb"]};
+function blockWeek(ev,ph,wi,N,prog,pat,wkDates){
+  const out=[];
+  if(ev.type==="cblock"){
+    const kinds={2:["key","strength"],3:["key","strength","climb"],4:["key","strength","climb","volume"],5:["key","strength","climb","key","volume"],6:["key","strength","climb","volume","key","volume"]}[Math.min(6,Math.max(2,pat.length))];
+    pat.forEach((dw,pi)=>{let k=kinds[pi]||"volume";if(wi===0&&pi===0)k="test";out.push([pi,cbSession(k,ph,ev,{})]);});
+    return out;}
+  const b=runBase(),slots=HB_SLOTS[ev.focus]||HB_SLOTS.balanced,use=slots.slice(0,pat.length),longI=use.indexOf("long");
+  if(longI>=0&&longI!==use.length-1){use.splice(longI,1);use.push("long");}
+  const cph=ph==="Build"?"Strength":ph==="Peak"?"Power":ph==="Taper"?"Recovery":ph;
+  const Lk=Math.round(Math.min(18,8+prog*8)*(ph==="Recovery"||ph==="Taper"?.7:1));
+  use.forEach((sl,pi)=>{let se;
+    if(sl==="climbK")se=wi===0?cbSession("test",cph,ev,{}):cbSession("key",cph,ev,{short:true});
+    else if(sl==="climb"||sl==="climb2")se=cbSession(sl==="climb2"?"volume":"climb",cph,ev,{});
+    else if(sl==="lift")se=hbLift(ph);
+    else if(sl==="long")se={...runPlanSession("long",{b,km:Lk}),type:"run"};
+    else if(sl==="run2")se={...runPlanSession("easy",{b,mins:ph==="Recovery"?30:40}),type:"run"};
+    else se={...(ph==="Base"?runPlanSession(wi%2?"fartlek":"strides",{b,mins:40}):ph==="Build"?runPlanSession(wi%2?"cruise":"tempo",{b,n:3+Math.round(prog*2),t:Math.round(18+prog*10)}):ph==="Peak"?runPlanSession(wi%2?"km":"intervals",{b,n:wi%2?5:6}):runPlanSession("strides",{b,mins:30})),type:"run"};
+    out.push([pi,se]);});
+  return out;
+}
+function blockDone(ev){const today=keyOf(new Date());if(!isBlock(ev)||ev.date>=today)return null;const P=planView(ev).filter(x=>!x.race),d=P.filter(x=>x.status==="done").length;return {n:P.length,d,ok:P.length&&d/P.length>=.7};}
+function blockStats(){const B=events().filter(isBlock).map(e=>({e,r:blockDone(e)})).filter(z=>z.r);const T=events().filter(isBlock).map(blockTests);
+  const gain=Math.max(0,...T.filter(t=>t.pre&&t.post&&t.pre.hang!=null&&t.post.hang!=null).map(t=>t.post.hang-t.pre.hang));
+  return {done:B.filter(z=>z.r.ok).length,hyb:B.filter(z=>z.r.ok&&z.e.type==="hblock").length,cb:B.filter(z=>z.r.ok&&z.e.type==="cblock").length,gain};}
+function blockTestForm(ev,x){const T=(ev.blk&&ev.blk.tests||{})[x.orig||x.date]||{};
+  return `<h4>Your test results</h4><div class="grid2"><div><label for="bt-h">Max hang, added kg (10 s, 20 mm)</label><input id="bt-h" type="number" inputmode="decimal" value="${T.hang!=null?T.hang:""}" placeholder="e.g. 15 or -10"></div><div><label for="bt-p">Max pull-up, added kg</label><input id="bt-p" type="number" inputmode="decimal" value="${T.pull!=null?T.pull:""}" placeholder="e.g. 20"></div></div>
+    <label for="bt-g">Hardest boulder sent this week</label><input id="bt-g" type="text" maxlength="12" value="${esc(T.grade||"")}" placeholder="e.g. V5">${bio().weight?"":`<p class="hint">Add your body weight in Settings so hangboard loads can be worked out.</p>`}
+    <button class="btn primary" id="bt-s" style="width:100%;margin-top:8px">Save results</button>`;}
+function blockSummaryHTML(ev){const t=blockTests(ev);if(!t.pre)return "";const row=(l,a,b,u)=>`<div class="n"><b>${a==null?"–":a+(u||"")}${b!=null&&a!=null?` → ${b}${u||""}`:""}</b><span>${l}</span></div>`;
+  return `<h4 style="margin:12px 0 4px">${t.post?"Before and after":"Your baseline"}</h4><div class="dstats">${row("Max hang",t.pre.hang,t.post&&t.post.hang," kg")}${row("Pull-up",t.pre.pull,t.post&&t.post.pull," kg")}${row("Grade",t.pre.grade||null,t.post&&t.post.grade||null,"")}</div>`;}
+
 const events=()=>settings.events||[];
 const eventById=id=>events().find(e=>e.id===id);
 const DAY_PATTERNS={2:[2,5],3:[1,3,5],4:[1,3,5,6],5:[0,1,3,5,6],6:[0,1,2,3,5,6],7:[0,1,2,3,4,5,6]};
@@ -11288,7 +11367,8 @@ function phaseList(N,taper){
   for(let i=0;i<N;i++){const wo=N-1-i;let ph=wo<taper?"Taper":wo<taper+peak?"Peak":i<base?"Base":"Build";if((ph==="Base"||ph==="Build")&&i%4===3&&wo>taper+peak)ph="Recovery";out.push(ph);}
   return out;
 }
-const PHASE_NOTE={Base:"Base: building the aerobic engine with mostly easy work",Build:"Build: adding race-specific quality",Peak:"Peak: the hardest, most specific weeks",Recovery:"Recovery week: lighter so your body absorbs the training",Taper:"Taper: cutting volume so you arrive fresh"};
+const PHASE_NOTE={Base:"Base: building the aerobic engine with mostly easy work",Build:"Build: adding race-specific quality",Peak:"Peak: the hardest, most specific weeks",Recovery:"Recovery week: lighter so your body absorbs the training",Taper:"Taper: cutting volume so you arrive fresh",Strength:"Strength: heavy hangs and limit boulders, long rests",Power:"Power: fast, maximal efforts on short moves and hangs",
+  "Power endurance":"Power endurance: linking hard moves while tired, 4 × 4s and density hangs",Test:"Test day: measure what the block built"};
 function runPlanSession(kind,o){
   const b=o.b,P=f=>b?fmtPace(b*f):null,rp=o.rp;
   const z2=hrIn(.81,.89),z4=hrIn(.94,1);
@@ -11312,12 +11392,12 @@ function runPlanSession(kind,o){
 }
 function planFor(ev){
   const lt=LT(),days=ev.days||lt.days||4;
-  const ck=[ev.id,ev.date,ev.created,days,ev.dist,ev.time,ev.type,ev.elev,bio().lthr,bio().tpace,maxHR(),dU()].join("|");if(planCache.has(ck))return planCache.get(ck);
+  const ck=[ev.id,ev.date,ev.created,days,ev.dist,ev.time,ev.type,ev.elev,bio().lthr,bio().tpace,maxHR(),dU(),ev.focus,bio().weight,JSON.stringify(ev.blk||{})].join("|");if(planCache.has(ck))return planCache.get(ck);
   const act=EVENT_TYPES[ev.type][2];
   const w0=weekKey(ev.created),wN=weekKey(ev.date);const weeks=[];for(let d=parseDate(w0);keyOf(d)<=wN;d=addDays(d,7))weeks.push(keyOf(d));
   const N=weeks.length,dist=+ev.dist||0;
   const taper=ev.type==="run"?(dist>=40?3:dist>=20?2:1):1;
-  const phases=phaseList(N,taper),pat=DAY_PATTERNS[Math.min(7,Math.max(2,days))];
+  const phases=ev.type==="cblock"?cbPhases(N):phaseList(N,taper),pat=DAY_PATTERNS[Math.min(7,Math.max(2,days))];
   const out=[];
   // run setup
   const gp=ev.type==="run"&&ev.time&&dist?ev.time/dist:null;
@@ -11331,6 +11411,7 @@ function planFor(ev){
   weeks.forEach((wk,wi)=>{
     const ph=phases[wi],prog=buildIdx.length>1?Math.min(1,buildIdx.indexOf(wi)/Math.max(1,buildIdx.length-1)):1;
     const raceWeek=wk===wN,taperIdx=ph==="Taper"?(N-1-wi):-1;
+    if(isBlock(ev)){for(const [pi,se] of blockWeek(ev,ph,wi,N,prog,pat)){const date=keyOf(addDays(parseDate(wk),pat[pi]));if(date<ev.created||date>=ev.date||!se)continue;out.push({...se,date,type:se.type||"other",phase:ph,week:wi+1,weeks:N});}return;}
     pat.forEach((dw,pi)=>{
       const date=keyOf(addDays(parseDate(wk),dw));
       if(date<ev.created||date>=ev.date)return;
@@ -11389,7 +11470,8 @@ function planFor(ev){
     });
   });
   if(ev.type==="run"&&peakLong&&peakLong<Lp*0.85)out.warn=`Only ${N} weeks to build, so your longest run will reach about ${fmtDist(Math.round(peakLong))} instead of the ideal ${fmtDist(Lp)}. Consider a more conservative goal time, or a later race.`;
-  out.push({date:ev.date,type:act||"other",title:ev.name,race:true,phase:"Event",week:N,weeks:N,rpe:10,est:0,key:true,blocks:[{n:"Event day",items:[{text:"Trust your training. Start conservatively and finish strong."}]}]});
+  if(isBlock(ev))out.push({...cbSession("test","Test",ev,{post:true}),date:ev.date,type:"climb",phase:"Test",week:N,weeks:N});
+  else out.push({date:ev.date,type:act||"other",title:ev.name,race:true,phase:"Event",week:N,weeks:N,rpe:10,est:0,key:true,blocks:[{n:"Event day",items:[{text:"Trust your training. Start conservatively and finish strong."}]}]});
   planCache.set(ck,out);return out;
 }
 function planView(ev){
@@ -11425,6 +11507,7 @@ function openPlannedDay(date,evId){
   const Z=zones();
   openSheet(`<p class="sub" style="margin:0">${fmtDate(x.date,{weekday:"long",month:"long",day:"numeric"})}, week ${x.week} of ${x.weeks}</p>
     ${planHTML({...planToActive(x),why})}
+    ${x.btest?blockTestForm(ev,x):""}
     ${x.test?`<h4>Your test results</h4><div class="grid2"><div><label for="pt-h">Average heart rate, last 20 min</label><input id="pt-h" type="number" inputmode="numeric" value="${bio().lthr||""}" placeholder="bpm"></div><div><label for="pt-p">Average pace per ${dU()}</label><input id="pt-p" type="text" inputmode="numeric" value="${bio().tpace?fmtPace(bio().tpace).replace(/ \/.*/,""):""}" placeholder="m:ss"></div></div><button class="btn primary" id="pt-s" style="width:100%;margin-top:8px">Save as my threshold</button><p class="hint">${Z.lthr?`Right now your plan uses ${Z.lthr} bpm${Z.tp?" and "+fmtPace(Z.tp):""}.`:""} Every heart rate and pace target updates when you save.</p>`:""}
     ${x.race?`<button class="btn primary" id="pd-rd" style="width:100%">🏁 Race-day plan</button>`:`<div class="row">${x.status==="todo"||x.status==="missed"?`<button class="btn go" id="pd-go">Start this workout</button>`:""}${x.status!=="done"||x.mark?`<button class="btn" id="pd-done">${x.mark?"Not done":"Mark done"}</button>`:""}<button class="btn" id="pd-skip">${x.skip?"Unskip":"Skip"}</button></div>
     ${opts.length?`<label>Move to another day</label><div class="tchips" id="pd-mv" style="--c:#F5F5F7;--ct:#000">${opts.map(k=>{const o=busy(k);return `<button class="tchip" data-v="${k}" title="${o?"Swaps with "+esc(o.title):"Free day"}">${fmtDate(k,{weekday:"short",day:"numeric"})}${o?" ⇄":""}</button>`;}).join("")}</div><p class="hint">⇄ means that day already has a session, and the two will swap.</p>`:""}`}
@@ -11439,6 +11522,11 @@ function openPlannedDay(date,evId){
   if($("pd-r"))$("pd-r").onclick=()=>save(EE=>{delete EE[x.orig];for(const k in EE)if(EE[k]&&EE[k].to===x.orig)setE(EE,k,{to:null});},"Back to the original plan",x.orig);
   if($("pd-mv"))$("pd-mv").querySelectorAll("button").forEach(bt=>bt.onclick=()=>{const k=bt.dataset.v,o=busy(k);
     save(EE=>{setE(EE,x.orig,{to:k===x.orig?null:k});if(o)setE(EE,o.orig,{to:x.date===o.orig?null:x.date});},o?`Swapped with ${o.title}`:`Moved to ${dn(k)}`,k);});
+  if($("bt-s"))$("bt-s").onclick=()=>{const hv=$("bt-h").value.trim(),pv=$("bt-p").value.trim(),g=$("bt-g").value.trim();
+    if(!hv&&!pv&&!g){toast("Enter at least one result");return;}
+    const B=ev.blk=ev.blk||{};B.tests={...(B.tests||{}),[x.orig||x.date]:{hang:hv!==""?+hv:null,pull:pv!==""?+pv:null,grade:g||null}};
+    if(!(ev.edits&&ev.edits[x.orig]&&ev.edits[x.orig].done)){ev.edits={...(ev.edits||{}),[x.orig]:{...((ev.edits||{})[x.orig]||{}),done:true}};}
+    settings.events=events().map(z=>z.id===ev.id?ev:z);settings.updatedAt=Date.now();planCache.clear();invalidate();saveLocal();pushSettings();render();toast("Results saved. Hangboard loads updated");openPlannedDay(x.date,evId);};
   if($("pt-s"))$("pt-s").onclick=()=>{const h=num($("pt-h").value),pv=$("pt-p").value.trim(),pc=pv?parseClock(pv):null;
     if(!h&&!pc){toast("Enter your heart rate or pace");return;}
     if(h&&(h<100||h>215)){toast("That heart rate looks off");return;}
@@ -11455,9 +11543,9 @@ function openEvent(ev){
     const raw=planFor(ev);if(raw.warn)html+=`<div class="banner" style="border:2px solid var(--gold)">${esc(raw.warn)}</div>`;
     const PW=planWeeks(P),PWk=Object.fromEntries(PW.map(w=>[w.k,w]));
     html+=`<div class="dstats"><div class="n"><b>${done}/${past}</b><span>Done so far</span></div><div class="n"><b>${miss}</b><span>Missed</span></div><div class="n"><b>${Object.keys(byW).length}</b><span>Weeks</span></div></div>`;
-    html+=planLoadChart(PW);
+    html+=planLoadChart(PW);if(isBlock(ev))html+=blockSummaryHTML(ev);
     if(raceMinutes(ev)&&ev.date>=today)html+=`<button class="ins calx" id="ev-rd"><span class="chico">🏁</span><span><b>Race-day plan</b><span>Pacing${ev.type==="run"?" splits":""}, heart rate${ev.type==="ride"?" and power":""} targets, fuel, caffeine and race-week checklist.</span></span></button>`;
-    html+=`<button class="ins calx" data-act="zones"><span class="chico">❤️</span><span><b>Training zones</b><span>The heart rate, pace and power behind every target. Set your own numbers or see how they're estimated.</span></span></button>`;
+    if(ev.type!=="cblock")html+=`<button class="ins calx" data-act="zones"><span class="chico">❤️</span><span><b>Training zones</b><span>The heart rate, pace and power behind every target. Set your own numbers or see how they're estimated.</span></span></button>`;
     for(const w of Object.keys(byW).map(Number).sort((a,b)=>a-b)){
       const L=byW[w],wkStart=weekKey(L[0].date),isPast=keyOf(addDays(parseDate(wkStart),7))<=today,wl=PWk[wkStart],ph=(L.find(x=>!x.userMoved)||L[0]).phase;
       if(isPast&&!L.some(x=>x.status==="missed"))continue;
@@ -11477,39 +11565,45 @@ function openEvent(ev){
 function openEventEditor(ev){
   const isNew=!ev,d=ev?{...ev}:{id:uid(),name:"",type:"run",date:keyOf(addDays(new Date(),84)),dist:42.195,time:null,elev:"",days:LT().days||4,plan:true,created:keyOf(new Date())};
   const draw=()=>{
-    openSheet(`<h3>${isNew?"Add an event":"Edit event"}</h3><p class="sub">A race, comp, trip, or test day. I'll build a plan that counts down to it.</p>
+    const BL=isBlock(d);
+    openSheet(`<h3>${isNew?"Add an event or block":BL?"Edit block":"Edit event"}</h3><p class="sub">${BL?"A training block of a set number of weeks, ending with a retest. Tested at the start, too, so you can see what it built.":"A race, comp, trip, or test day. I'll build a plan that counts down to it."}</p>
       <label for="ev-n">Name</label><input id="ev-n" type="text" maxlength="50" value="${esc(d.name)}" placeholder="e.g. Manila Marathon">
       <label>Type</label><div class="tchips" id="ev-t" style="--c:#F5F5F7;--ct:#000">${Object.entries(EVENT_TYPES).map(([k,v])=>`<button class="tchip" data-v="${k}" aria-pressed="${d.type===k}">${v[1]} ${v[0]}</button>`).join("")}</div>
-      <label for="ev-dt">Date</label><input id="ev-dt" type="date" value="${d.date}">
+      ${BL?`<label>Length</label><div class="seg" id="ev-wk">${[6,8,10,12].map(v=>`<button data-v="${v}" aria-pressed="${(d.weeks||8)==v}">${v} weeks</button>`).join("")}</div>
+        ${d.type==="hblock"?`<label>Focus</label><div class="seg" id="ev-fc">${[["balanced","Balanced"],["climb","More climbing"],["run","More running"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${(d.focus||"balanced")===v}">${n}</button>`).join("")}</div><p class="hint">A mix of climbing, running and strength each week. The focus decides which gets the extra days.</p>`:`<p class="hint">Base, strength, power and power endurance phases with a lighter week every fourth week. Hangboard loads come from your baseline test.</p>`}`
+        :`<label for="ev-dt">Date</label><input id="ev-dt" type="date" value="${d.date}">`}
       ${d.type==="run"?`<label>Distance</label><div class="seg" id="ev-rd">${[[5,"5K"],[10,"10K"],[21.0975,"Half"],[42.195,"Marathon"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${+d.dist===v}">${n}</button>`).join("")}</div>
         <label for="ev-tm">Goal time (optional)</label><input id="ev-tm" type="text" inputmode="numeric" placeholder="e.g. 3:59:00" value="${d.time?fmtClock(d.time):""}">${(()=>{const pt=d.dist?predictTime(+d.dist*1000):null;return pt?`<p class="hint">Your current fitness predicts about ${fmtClock(pt)}.</p>`:"";})()}`:""}
       ${d.type==="ride"||d.type==="hike"?`<label for="ev-ds">Distance (${dU()})</label><input id="ev-ds" type="number" inputmode="decimal" value="${d.dist?round(toDispDist(+d.dist),1):""}">`:""}
       ${d.type==="hike"?`<label for="ev-el">Total climbing (${elevU()})</label><input id="ev-el" type="number" inputmode="numeric" value="${d.elev?Math.round(toDispElev(+d.elev)):""}">`:""}
       <label>Training days per week</label><div class="seg" id="ev-days">${[2,3,4,5,6].map(v=>`<button data-v="${v}" aria-pressed="${d.days==v}">${v}</button>`).join("")}</div>
-      <div class="tchips" style="margin-top:12px;--c:var(--ride)"><button class="tchip" id="ev-p" aria-pressed="${!!d.plan}">Build a training plan for this</button></div>
-      <p class="hint">The plan runs from today until the event, with base, build, peak, and taper phases. Only your nearest event with a plan drives the calendar.</p>
+      ${BL?"":`<div class="tchips" style="margin-top:12px;--c:var(--ride)"><button class="tchip" id="ev-p" aria-pressed="${!!d.plan}">Build a training plan for this</button></div>
+      <p class="hint">The plan runs from today until the event, with base, build, peak, and taper phases. Only your nearest event with a plan drives the calendar.</p>`}
       <div class="err" id="ev-err"></div>
-      <div class="row"><button class="btn" id="ev-cx">Cancel</button><button class="btn primary" id="ev-s">${isNew?"Add event":"Save"}</button></div>`);
-    const rd=()=>{d.name=$("ev-n").value.trim();d.date=$("ev-dt").value;if($("ev-tm"))d.time=$("ev-tm").value.trim()?parseClock($("ev-tm").value):null;if($("ev-ds")){const v=num($("ev-ds").value);d.dist=v?fromDispDist(v):"";}if($("ev-el")){const v=num($("ev-el").value);d.elev=v?fromDispElev(v):"";}};
-    document.querySelectorAll("#ev-t [data-v]").forEach(b=>b.onclick=()=>{rd();d.type=b.dataset.v;if(d.type==="run"&&!d.dist)d.dist=42.195;draw();});
+      <div class="row"><button class="btn" id="ev-cx">Cancel</button><button class="btn primary" id="ev-s">${isNew?(BL?"Start block":"Add event"):"Save"}</button></div>`);
+    const rd=()=>{d.name=$("ev-n").value.trim();if($("ev-dt"))d.date=$("ev-dt").value;if($("ev-tm"))d.time=$("ev-tm").value.trim()?parseClock($("ev-tm").value):null;if($("ev-ds")){const v=num($("ev-ds").value);d.dist=v?fromDispDist(v):"";}if($("ev-el")){const v=num($("ev-el").value);d.elev=v?fromDispElev(v):"";}};
+    document.querySelectorAll("#ev-t [data-v]").forEach(b=>b.onclick=()=>{rd();const was=isBlock(d);d.type=b.dataset.v;if(d.type==="run"&&!d.dist)d.dist=42.195;if(isBlock(d)){d.weeks=d.weeks||8;d.plan=true;if(!d.name||was===false&&!d.name)d.name=d.type==="cblock"?"Finger strength block":"Hybrid block";}else if(was)d.date=keyOf(addDays(new Date(),84));draw();});
+    document.querySelectorAll("#ev-wk [data-v]").forEach(b=>b.onclick=()=>{d.weeks=+b.dataset.v;document.querySelectorAll("#ev-wk [data-v]").forEach(z=>z.setAttribute("aria-pressed",z===b));});
+    document.querySelectorAll("#ev-fc [data-v]").forEach(b=>b.onclick=()=>{d.focus=b.dataset.v;document.querySelectorAll("#ev-fc [data-v]").forEach(z=>z.setAttribute("aria-pressed",z===b));});
     document.querySelectorAll("#ev-rd [data-v]").forEach(b=>b.onclick=()=>{rd();d.dist=+b.dataset.v;draw();});
     document.querySelectorAll("#ev-days [data-v]").forEach(b=>b.onclick=()=>{d.days=+b.dataset.v;document.querySelectorAll("#ev-days [data-v]").forEach(z=>z.setAttribute("aria-pressed",z===b));});
-    $("ev-p").onclick=()=>{d.plan=!d.plan;$("ev-p").setAttribute("aria-pressed",d.plan);};
+    if($("ev-p"))$("ev-p").onclick=()=>{d.plan=!d.plan;$("ev-p").setAttribute("aria-pressed",d.plan);};
     $("ev-cx").onclick=()=>{if(isNew)closeSheet();else openEvent(ev);};
     $("ev-s").onclick=()=>{rd();
+      if(isBlock(d)){d.plan=true;d.weeks=d.weeks||8;if(isNew||!ev||ev.weeks!==d.weeks||ev.type!==d.type)d.created=isNew||!ev||ev.type!==d.type?keyOf(new Date()):d.created;d.date=keyOf(addDays(parseDate(weekKey(d.created)),d.weeks*7-1));if(d.date<=keyOf(new Date()))d.date=keyOf(addDays(new Date(),d.weeks*7));}
       if(!d.name){$("ev-err").textContent="Give the event a name.";return;}
       if(!d.date||d.date<=keyOf(new Date())){$("ev-err").textContent="Pick a date in the future.";return;}
       if($("ev-tm")&&$("ev-tm").value.trim()&&!d.time){$("ev-err").textContent="Use a time like 52:00 or 3:59:00.";return;}
       if(d.type!=="run"&&d.type!=="ride"&&d.type!=="hike")d.dist="";
-      if(!isNew&&(ev.date!==d.date||ev.type!==d.type||ev.days!==d.days))d.created=keyOf(new Date());
-      settings.events=isNew?[...events(),d]:events().map(x=>x.id===d.id?d:x);settings.updatedAt=Date.now();planCache.clear();saveLocal();pushSettings();closeSheet();render();toast(d.plan?"Event saved. Your plan is ready.":"Event saved");setTimeout(()=>openEvent(eventById(d.id)),200);};
+      if(!isNew&&!isBlock(d)&&(ev.date!==d.date||ev.type!==d.type||ev.days!==d.days))d.created=keyOf(new Date());
+      settings.events=isNew?[...events(),d]:events().map(x=>x.id===d.id?d:x);settings.updatedAt=Date.now();planCache.clear();saveLocal();pushSettings();closeSheet();render();toast(isBlock(d)?"Block ready. Start with the baseline test.":d.plan?"Event saved. Your plan is ready.":"Event saved");setTimeout(()=>openEvent(eventById(d.id)),200);};
   };
   draw();
 }
 function eventsSection(){
   const today=keyOf(new Date()),E=events().slice().sort((a,b)=>a.date.localeCompare(b.date)),up=E.filter(e=>e.date>=today),past=E.filter(e=>e.date<today);
-  let h=`<div class="row2" style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px"><h2 class="sec" style="margin:0">Events</h2><button class="chip" data-act="addevent">+ Add event</button></div>`;
-  if(!E.length)return h+`<div class="empty" style="margin-bottom:14px">Got a race, comp, or big trip coming up? Add it and get a day-by-day plan until the day.</div>`;
+  let h=`<div class="row2" style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px"><h2 class="sec" style="margin:0">Events</h2><button class="chip" data-act="addevent">+ Event or block</button></div>`;
+  if(!E.length)return h+`<div class="empty" style="margin-bottom:14px">Got a race, comp, or big trip coming up? Add it and get a day-by-day plan until the day. Or start a training block: climbing strength, a running race build, or a hybrid mix.</div>`;
   h+=up.map(e=>{const dl=Math.ceil((parseDate(e.date)-parseDate(today))/864e5);const P=e.plan?planView(e):[],dn=P.filter(x=>x.status==="done").length,pastN=P.filter(x=>x.date<today&&!x.race).length;
     return `<button class="plc" data-ev="${e.id}"><div class="pic">${EVENT_TYPES[e.type][1]}</div><div style="min-width:0"><b>${esc(e.name)}</b><span>${fmtDate(e.date)}${e.plan?`, plan ${dn}/${pastN} done`:""}</span></div><div class="cn">${dl}<small>day${dl===1?"":"s"}</small></div></button>`;}).join("");
   if(past.length)h+=`<p class="hint">${past.length} past event${past.length===1?"":"s"}: ${past.slice(-3).map(e=>esc(e.name)).join(", ")}.</p>`;
