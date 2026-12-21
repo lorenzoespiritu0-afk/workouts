@@ -12921,11 +12921,16 @@ function gm(label,color,cls){
 /* the same marks on canvas, for share images */
 const B24_NAMES=["white","yellow","orange","green","blue","purple","black"];
 /* Boulder24 marks its grades with tape, like its start tapes: two parallel strips, cut a little rough at the ends */
-function drawTape(x,c,cx,cy,r){const s=r/12;x.save();x.translate(cx,cy);x.scale(s,s);x.rotate(-.5);const lc=String(c).toLowerCase(),light=lum2(lc)>.78,dark=lum2(lc)<.12;
-  const strip=dx=>{const w=4.6,h=17,x0=dx-w/2,y0=-h/2;x.beginPath();x.moveTo(x0,y0+.6);x.lineTo(x0+w*.3,y0);x.lineTo(x0+w*.62,y0+.7);x.lineTo(x0+w,y0+.15);x.lineTo(x0+w,y0+h-.4);x.lineTo(x0+w*.7,y0+h+.3);x.lineTo(x0+w*.35,y0+h-.5);x.lineTo(x0,y0+h);x.closePath();
-    x.fillStyle=c;x.fill();const g=x.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,"rgba(255,255,255,.28)");g.addColorStop(.45,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.18)");x.fillStyle=g;x.fill();
-    if(light||dark){x.strokeStyle=light?"rgba(0,0,0,.35)":"rgba(255,255,255,.4)";x.lineWidth=.5;x.stroke();}};
-  x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=1.2;x.shadowOffsetY=.4;strip(-3.1);strip(3.1);x.restore();}
+function drawTape(x,c,cx,cy,r){const s=r/12,lc=String(c).toLowerCase(),L=lum2(lc);let sd=7;for(const ch of lc)sd=(sd*31+ch.charCodeAt(0))%2147483647;const R=()=>((sd=(sd*16807)%2147483647)/2147483647);
+  x.save();x.translate(cx,cy);x.scale(s,s);x.rotate(-.42);
+  const strip=(dx,dy,len)=>{const w=5.4,h=len,x0=dx-w/2,y0=dy-h/2,P=new Path2D(),T=9;P.moveTo(x0,y0);
+    for(let k=1;k<=T;k++)P.lineTo(x0+w*k/T,y0+(k%2?.5:0)+R()*.22);for(let k=T;k>=0;k--)P.lineTo(x0+w*k/T,y0+h-(k%2?.5:0)-R()*.22);P.closePath();
+    x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=.9;x.shadowOffsetX=.25;x.shadowOffsetY=.45;x.fillStyle=c;x.fill(P);x.restore();
+    // cloth weave and a soft sheen down one edge
+    x.save();x.clip(P);x.globalAlpha=.07;x.strokeStyle="#000";x.lineWidth=.1;for(let k=-24;k<24;k++){x.beginPath();x.moveTo(x0-1,dy+k*.62);x.lineTo(x0+w+1,dy+k*.62+.18);x.stroke();}
+    x.globalAlpha=.16;x.fillStyle="#fff";x.fillRect(x0,y0,w*.32,h);x.restore();
+    if(L>.85||L<.15){x.strokeStyle=L>.85?"rgba(0,0,0,.28)":"rgba(255,255,255,.35)";x.lineWidth=.35;x.stroke(P);}};
+  strip(-2.95,-.5,16.4);strip(2.95,.6,15.8);x.restore();}
 const lum2=h=>{const n=parseInt(String(h).replace("#","").slice(0,6),16);return isNaN(n)?.5:((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
 function drawGM(x,label,color,cx,cy,r){
   if(GM_TAPE&&color&&B24_NAMES.includes(String(label||"").trim().toLowerCase())){drawTape(x,color,cx,cy,r);return;}
