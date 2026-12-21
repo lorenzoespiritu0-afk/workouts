@@ -1229,7 +1229,7 @@ button.trow:not(.sendrow)::after{content:"";flex:none;width:7px;height:7px;borde
 .lscount{margin:-4px 2px 10px;font-size:.8rem;color:var(--muted)}
 
 /* v36 share styles */
-#sopts .op,#sopts:not([data-style="giant"]) .gonly{display:none}
+#sopts .op,#sopts:not([data-style="giant"]) .gonly,#sopts:not([data-style="giant"]):not([data-style="signal"]) .glw{display:none}
 #sopts[data-style="classic"] [data-v="poster"],#sopts[data-style="week"] .sonly,#sopts[data-style="tick"] .sonly,#sopts[data-style="bib"] .sonly,#sopts[data-style="bill"] .sonly,#sopts[data-style="tick"] .hdonly,#sopts[data-style="bib"] .hdonly,#sopts[data-style="bill"] .hdonly{display:none}
 #o-style2,#o-style3,#o-style5{margin-top:8px}
 #sopts:not([data-style="classic"]) .op{display:block}
@@ -6231,7 +6231,7 @@ function pmStats(s,o){const all=allStats(s),by=Object.fromEntries(all.map(z=>[z.
 async function drawPubmat(s,o){
   try{await Promise.all(['100px "WkWide"','100px "WkAnton"','600 40px "Barlow"','400 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
   const W=1080,H=o.size==="square"?1080:o.size==="post"?1350:o.size==="poster"?1620:1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
-  const acc=o.accent&&o.accent!=="grade"?o.accent:"#E8140F",img=await pmImg(s,o),clear=o.bg==="none",hero=heroOf(s,o),ttl=titleOf(s),place=(typeof placeName==="function"&&placeName(s))||"",ST=pmStats(s,o).filter(z=>!hero.v||String(z.v).indexOf(hero.v)!==0);
+  const acc=o.accent&&o.accent!=="grade"?o.accent:"#E8140F",img=await pmImg(s,o),clear=o.bg==="none",hero=heroOf(s,o),ttl=titleOf(s),place=o.place===false?"":(typeof placeName==="function"&&placeName(s))||"",ST=pmStats(s,o).filter(z=>!hero.v||String(z.v).indexOf(hero.v)!==0);
   const route=o.route!==false&&s.track&&s.track.length>1,lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
   const BAR=(sz,w)=>`${w||600} ${sz}px "Barlow",system-ui,sans-serif`;
   if(o.style==="endure"){
@@ -6287,9 +6287,12 @@ async function drawPubmat(s,o){
     const word=(hero.v?hero.v+(hero.u?" "+hero.u.toLowerCase():""):ttl);let hs=Math.min(H*.2,420);x.font=`800 ${hs}px "Barlow",system-ui,sans-serif`;if("letterSpacing" in x)x.letterSpacing=Math.round(-hs*.05)+"px";
     while(x.measureText(word).width>W-M*1.4&&hs>100){hs-=8;x.font=`800 ${hs}px "Barlow",system-ui,sans-serif`;if("letterSpacing" in x)x.letterSpacing=Math.round(-hs*.05)+"px";}
     x.fillStyle=lite;x.textAlign="left";x.fillText(word,M-hs*.05,H*.08+hs*.78);if("letterSpacing" in x)x.letterSpacing="0px";
-    x.font=`600 34px "Barlow",system-ui,sans-serif`;x.fillText(ttl,M,H*.08+hs*.78+64,W-2*M);
-    const wk=Math.ceil(((parseDate(s.date)-new Date(parseDate(s.date).getFullYear(),0,1))/864e5+1)/7);
-    const cols=[["NO.",String(wk).padStart(3,"0")],["DATE",pmDD(s.date)],[place?"PLACE":"TYPE",(place||TYPES[s.type]||"").toUpperCase()],...ST.slice(0,2).map(z=>[z.l.toUpperCase(),String(z.v).toUpperCase()])].slice(0,4);
+    let ly=H*.08+hs*.78;
+    // optional: what the big number is, small and tracked, right under it
+    if(o.glab==="on"){const hz=(()=>{const by=Object.fromEntries(allStats(s).map(z=>[z.k,z]));return (o.stats||[]).map(k=>by[k]).filter(Boolean)[0]||allStats(s)[0];})();
+      if(hz&&hz.l){ly+=58;capsT(x,hz.l.toUpperCase(),M,ly,BAR(30,700),30*.14,"left");ly-=6;}}
+    x.font=`600 34px "Barlow",system-ui,sans-serif`;x.textAlign="left";x.fillText(ttl,M,ly+64,W-2*M);
+    const cols=[["DATE",pmDD(s.date)],...(place?[["PLACE",place.toUpperCase()]]:[]),...ST.slice(0,3).map(z=>[z.l.toUpperCase(),String(z.v).toUpperCase()])].slice(0,4);
     const cw=(W-2*M)/cols.length,fy=H-(H>1500?260:M+10);x.fillStyle=lite;cols.forEach(([a,b],i)=>{capsT(x,a,M+i*cw,fy,BAR(17,600),17*.12,"left");x.globalAlpha=.95;const bs=fit2(x,b,f=>BAR(f,700),24,cw-16,14);capsT(x,b,M+i*cw,fy+32,BAR(bs,700),bs*.06,"left");x.globalAlpha=1;});
     return c;}
   if(o.style==="earth"){
@@ -6809,7 +6812,7 @@ function openShare(s){
       <div class="oc"><div class="plabel">Layout</div>${segH("o-layout","layout",[["stack","Stacked"],["list","List"],["row","Row"],["grid","Grid"],["hero","Big"]])}</div>
       <div class="op"><div class="hdonly"><div class="plabel">Headline</div>${segH("o-head","head",[["day","Weekday"],["title","Title"],["type","Activity"]])}</div>
         <div class="plabel">Poster</div><div class="tchips" id="o-ptog">${[...(sameDay?[["day","Whole day"]]:[]),...(canSplit?[["splits","Lap table"]]:[]),["depth","Subject in front"],["bw","Black and white photo"],["motion","Motion blur"],["grain","Film grain"]].map(([k,t])=>`<button class="tchip${k==="day"||k==="splits"?" sonly":""}" data-t="${k}" aria-pressed="${o[k]}">${t}</button>`).join("")}</div>
-        <div class="gonly"><div class="plabel">Number size</div>${segH("o-gsz","gsz",[["giant","Giant"],["large","Large"],["medium","Medium"]])}<div class="plabel">Label under the number</div>${segH("o-glab","glab",[["off","Off"],["on","On"]])}<div class="plabel">Number height <span id="o-gyv" style="opacity:.6">${o.gy}%</span></div><input type="range" id="o-gy" min="30" max="85" step="1" value="${o.gy}" aria-label="How far down the giant number sits" style="width:100%;accent-color:#F5F5F7"><p class="hint" style="margin-top:4px">Slide left to move the number up, right to move it down.</p></div>
+        <div class="gonly"><div class="plabel">Number size</div>${segH("o-gsz","gsz",[["giant","Giant"],["large","Large"],["medium","Medium"]])}</div><div class="glw"><div class="plabel">Label under the number</div>${segH("o-glab","glab",[["off","Off"],["on","On"]])}</div><div class="gonly"><div class="plabel">Number height <span id="o-gyv" style="opacity:.6">${o.gy}%</span></div><input type="range" id="o-gy" min="30" max="85" step="1" value="${o.gy}" aria-label="How far down the giant number sits" style="width:100%;accent-color:#F5F5F7"><p class="hint" style="margin-top:4px">Slide left to move the number up, right to move it down.</p></div>
         <div id="o-dlw"${o.depth?"":" hidden"}><div class="plabel">Behind you</div>${segH("o-dlayer","dlayer",[["all","Everything"],["head","Just the headline"]])}<p class="hint" style="margin-top:6px">Just the headline keeps your stats readable on top. Ticked, Bib, Billboard and Trace always go fully behind.</p></div>
         </div><div class="plabel">Accent color</div><div class="swrow" id="o-accent">${accents.map(([h,n])=>`<button class="sw" style="--sw:${h}" data-v="${h}" aria-label="${n}" title="${n}" aria-pressed="${o.accent===h}"></button>`).join("")}</div>
       <div class="oc"><div class="plabel">Accent on</div>${segH("o-acc","accOn",[["none","Nothing"],["title","Title"],["hero","First stat"],["values","All stats"]])}</div>
