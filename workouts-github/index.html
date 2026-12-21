@@ -1229,7 +1229,7 @@ button.trow:not(.sendrow)::after{content:"";flex:none;width:7px;height:7px;borde
 .lscount{margin:-4px 2px 10px;font-size:.8rem;color:var(--muted)}
 
 /* v36 share styles */
-#sopts .op,#sopts:not([data-style="giant"]) .gonly,#sopts:not([data-style="giant"]):not([data-style="signal"]):not([data-style="flow"]):not([data-style="ridge"]):not([data-style="riso"]):not([data-style="inline"]):not([data-style="fill"]):not([data-style="contour"]):not([data-style="bloom"]):not([data-style="barcode"]):not([data-style="strata"]):not([data-style="cairn"]):not([data-style="stars"]):not([data-style="weave"]):not([data-style="tally"]):not([data-style="clock"]) .glw{display:none}
+#sopts .op,#sopts:not([data-style="giant"]) .gonly,#sopts:not([data-style="giant"]):not([data-style="signal"]):not([data-style="flow"]):not([data-style="ridge"]):not([data-style="riso"]):not([data-style="inline"]):not([data-style="fill"]):not([data-style="contour"]):not([data-style="bloom"]):not([data-style="barcode"]):not([data-style="strata"]):not([data-style="chroma"]):not([data-style="stars"]):not([data-style="weave"]):not([data-style="burst"]):not([data-style="year"]) .glw{display:none}
 #sopts[data-style="classic"] [data-v="poster"],#sopts[data-style="week"] .sonly,#sopts[data-style="tick"] .sonly,#sopts[data-style="bib"] .sonly,#sopts[data-style="bill"] .sonly,#sopts[data-style="tick"] .hdonly,#sopts[data-style="bib"] .hdonly,#sopts[data-style="bill"] .hdonly{display:none}
 #o-style2,#o-style3,#o-style5,[id^="o-style8_"]{margin-top:8px}
 #sopts:not([data-style="classic"]) .op{display:block}
@@ -6034,7 +6034,7 @@ async function drawPoster(s,o){
   if(PM_STYLES.includes(o.style))return drawPubmat(s,o);
   if(D3_STYLES.includes(o.style))return draw3D(s,o);
   if(EDI_STYLES.includes(o.style))return drawEdi(s,o);
-  if(ART_STYLES.includes(o.style)){const r=await drawArt(s,o);if(r)return r;o={...o,style:"giant"};}
+  if(ART_STYLES.includes(o.style)){o={...o,style:({cairn:"chroma",tally:"burst",clock:"year"})[o.style]||o.style};const r=await drawArt(s,o);if(r)return r;o={...o,style:"giant"};}
   if(o.style==="trace")return drawTrace(s,o);
   if(ED_STYLES.includes(o.style))return drawEditorial(s,o);
   if(P3_STYLES.includes(o.style))return drawPoster3(s,o);
@@ -6520,9 +6520,9 @@ async function drawEdi(s,o){
 }
 /* ================= More data art (generative-data-art skill). Every mark is a number from the session:
    Contour (elevation as a topographic map), Bloom (speed as a polar flower), Barcode (the run as bars, one per 100 m),
-   Strata (one layer per km, thicker when slower), Cairn (each send a stone), Stars (each circuit a constellation),
-   Weave (sets woven as threads), Tally (every rep a hand mark), Clock (your week on a 24-hour dial) ================= */
-const ART_STYLES=["contour","bloom","barcode","strata","cairn","stars","weave","tally","clock"];
+   Strata (one layer per km, thicker when slower), Chroma (each problem a colour band), Stars (each circuit a constellation),
+   Weave (sets woven as threads), Burst (each set a spoke), Year (every day of the year as a square) ================= */
+const ART_STYLES=["contour","bloom","barcode","strata","chroma","stars","weave","burst","year","cairn","tally","clock"];
 function artFrame(x,W,H,o,story,clear,dark){const bg=dark?"#0D0D10":"#EFEBE2";if(!clear){x.fillStyle=bg;x.fillRect(0,0,W,H);}return {bg,ink:dark?"#F2EFE8":"#141414"};}
 function routePts(s,X,Y,Wd,Hd,max){const N=s.track.length,step=Math.max(1,Math.floor(N/(max||800))),Pj=projector(s.track,Wd,Hd,16),pts=[],idx=[];for(let i=0;i<N;i+=step){const [a,b]=Pj(i);pts.push([X+a,Y+b]);idx.push(i);}return {pts,idx};}
 function kmSplitsRaw(s){const t=s.track,cum=[0];for(let i=1;i<t.length;i++)cum.push(cum[i-1]+hav(t[i-1][0],t[i-1][1],t[i][0],t[i][1]));const unit=dU()==="mi"?1609.344:1000,out=[];let k=1,i0=0;
@@ -6592,17 +6592,6 @@ async function drawArt(s,o){
         if(z.pace){const m=Math.floor(z.pace/60),ss=Math.round(z.pace%60);x.textAlign="right";x.fillText(`${m}:${String(ss).padStart(2,"0")}${z.up>=1?`  +${Math.round(z.up)} m`:""}`,W-M-14,y+h/2+7);}x.globalAlpha=1;}
       y+=h;});
     legend(`ONE LAYER PER ${dU().toUpperCase()} · THICKER = SLOWER · WARMER = MORE CLIMBING`,y0-20);footer(botY);return done(dark?12:18);}
-  // ---------- Cairn: every send a stone, bigger for harder; flashes catch the light; attempts are pebbles at the base ----------
-  if(o.style==="cairn"){head(story?240:180);const P=(s.probs||[]),sent=P.filter(p=>p.res!=="attempt").sort((a,b)=>b.g-a.g),att=P.filter(p=>p.res==="attempt");if(!sent.length)return null;
-    const per=Math.min(12,Math.max(6,Math.ceil(sent.length/Math.max(1,Math.ceil(sent.length/10))))),stacks=[];for(let i=0;i<sent.length;i+=per)stacks.push(sent.slice(i,i+per));
-    const gmax=Math.max(...sent.map(p=>p.g)),base=aBot-20,colW=(W-2*M)/stacks.length;
-    const stone=(cx,cy,w,h,col,fl)=>{x.beginPath();const n=28;for(let k=0;k<=n;k++){const a=k/n*Math.PI*2,j=1+(rnd()-.5)*.12;const px=cx+Math.cos(a)*w/2*j,py=cy+Math.sin(a)*h/2*j*(Math.sin(a)>0?.92:1.05);k?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();
-      x.fillStyle=col;x.fill();const g=x.createLinearGradient(cx-w/2,cy-h/2,cx+w/2,cy+h/2);g.addColorStop(0,"rgba(255,255,255,.28)");g.addColorStop(.5,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.28)");x.fillStyle=g;x.fill();
-      if(fl){x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.ellipse(cx-w*.18,cy-h*.18,w*.08,h*.06,-.4,0,7);x.fill();}};
-    const gmin=Math.min(...sent.map(p=>p.g)),wOf=p=>Math.min(colW*.9,W*.42)*(.55+.45*(p.g-gmin)/Math.max(1,gmax-gmin)),tallest=Math.max(...stacks.map(st=>st.reduce((a,p)=>a+wOf(p)*.42*.82,0))),kf=Math.min(1,(aH*.86)/tallest);
-    stacks.forEach((st,si)=>{let y=base;const cx0=M+colW*(si+.5);st.forEach((p,k)=>{const w=wOf(p)*kf,h=w*.42;y-=h*.82;stone(cx0+(rnd()-.5)*w*.14,y+h*.41,w,h,p.gc||pal(p.g/Math.max(1,gmax)),p.res==="flash");});});
-    att.slice(0,40).forEach((p,i)=>{const px=M+(rnd())*(W-2*M),py=base+14+rnd()*16;x.globalAlpha=.55;stone(px,py,14+rnd()*10,9+rnd()*5,p.gc||ink,false);x.globalAlpha=1;});
-    legend("ONE STONE PER SEND · BIGGER = HARDER · SHINE = FLASH · PEBBLES = ATTEMPTS",aBot+40);footer(botY);return done(dark?12:18);}
   // ---------- Stars: problems placed in the order you climbed them; each circuit colour joined into its own constellation ----------
   if(o.style==="stars"){const P=(s.probs||[]);if(!P.length)return null;const sky=dark?"#06070C":"#ECE8DF";if(!clear){x.fillStyle=sky;x.fillRect(0,0,W,H);}
     for(let i=0;i<260;i++){x.fillStyle=dark?`rgba(255,255,255,${.1+rnd()*.25})`:`rgba(0,0,0,${.05+rnd()*.1})`;x.fillRect(rnd()*W,rnd()*H,1.6,1.6);}
@@ -6625,26 +6614,42 @@ async function drawArt(s,o){
         if(over&&inSet){x.fillStyle="rgba(255,255,255,.22)";x.fillRect(M+k*cw,yc-th/2,cw+1,th*.3);}}
       x.globalAlpha=1;x.fillStyle=ink;x.font=BAR(story?22:19,700);x.textAlign="left";x.fillText(`${e.name.toUpperCase()}`,M,yc-th/2-10,W*.6);x.textAlign="right";x.font=MONO(story?20:17);x.fillText(`${e.sets||1}×${e.reps||"?"}${e.w&&!e.bw?` @ ${e.w} kg`:e.bw?" BW":""}`,W-M,yc-th/2-10);});
     legend("ONE THREAD PER EXERCISE · THICKER = MORE LOAD · CROSSINGS = SETS",y0-34);footer(botY);return done(dark?12:18);}
-  // ---------- Tally: every rep a hand-drawn mark, in fives, one row per set ----------
-  if(o.style==="tally"){const yA=head(story?240:180);const E=(s.ex||[]).filter(e=>e&&e.name&&e.reps);if(!E.length)return null;
-    const rows=[];E.forEach(e=>{for(let k=0;k<(e.sets||1);k++)rows.push({e,k});});const y0=Math.max(aTop,yA+60),avail=aBot-y0,rh=Math.min(70,avail/(rows.length+E.length*.8));let y=y0;
-    x.strokeStyle=ink;x.lineCap="round";E.forEach((e,ei)=>{x.fillStyle=ink;x.font=BAR(Math.min(24,rh*.42),700);x.textAlign="left";x.fillText(e.name.toUpperCase(),M,y+rh*.5);x.textAlign="right";x.font=MONO(Math.min(20,rh*.36));x.fillText(e.w&&!e.bw?`${e.w} KG`:e.bw?"BODYWEIGHT":"",W-M,y+rh*.5);y+=rh*.75;
-      for(let k=0;k<(e.sets||1);k++){let px=M;const mh=rh*.62,gap=rh*.2;for(let r=0;r<e.reps;r++){const inG=r%5;x.lineWidth=Math.max(2.5,rh*.07);x.strokeStyle=r===e.reps-1&&k===(e.sets||1)-1?acc:ink;
-          if(inG<4){const j=(rnd()-.5)*4;x.beginPath();x.moveTo(px+j,y+2);x.quadraticCurveTo(px+(rnd()-.5)*5,y+mh/2,px-j+ (rnd()-.5)*3,y+mh);x.stroke();px+=gap;}
-          else{x.beginPath();x.moveTo(px-gap*4.3,y+mh*.75);x.lineTo(px+gap*.2,y+mh*.2);x.stroke();px+=gap*1.9;}
-          if(px>W-M-20)break;}y+=rh;}y+=rh*.15;});
-    legend("ONE MARK PER REP · ONE ROW PER SET · COLOURED = LAST REP",y0-24);footer(botY);return done(dark?12:20);}
-  // ---------- Clock: a 24-hour dial; this session in colour on the outside ring, the past six days inside ----------
-  if(o.style==="clock"){head(story?240:180);const cx=W/2,cy=aTop+aH*.5,Rr=Math.min(W*.4,aH*.46),days=7,band=Rr*.66/days;
-    const toA=min=>-Math.PI/2+min/1440*Math.PI*2,tm=z=>{const [h,m]=(z.time||"12:00").split(":").map(Number);return h*60+(m||0);};
-    x.strokeStyle=ink;for(let h=0;h<24;h++){const a=toA(h*60),r1=Rr+10,r2=Rr+(h%6===0?34:20);x.globalAlpha=h%6===0?.8:.35;x.lineWidth=h%6===0?3:1.5;x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.stroke();
-      if(h%6===0){x.fillStyle=ink;x.font=MONO(20);x.textAlign="center";x.fillText(String(h).padStart(2,"0"),cx+Math.cos(a)*(Rr+60),cy+Math.sin(a)*(Rr+60)+7);}}x.globalAlpha=1;
-    for(let d=0;d<days;d++){const day=keyOf(addDays(parseDate(s.date),-d)),r=Rr-d*band-band/2,L=live().filter(z=>z.date===day);x.strokeStyle=ink;x.globalAlpha=.1;x.lineWidth=band*.7;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
-      L.forEach(z=>{const a0=toA(tm(z)),a1=toA(tm(z)+Math.max(15,(z.dur||1800)/60));const me=z.id===s.id;x.strokeStyle=me?acc:(TYPE_HEX[z.type]||ink);x.globalAlpha=me?1:.6;x.lineWidth=band*(me?.95:.7);x.lineCap="butt";x.beginPath();x.arc(cx,cy,r,a0,a1);x.stroke();});
-      x.globalAlpha=.6;x.fillStyle=ink;x.font=MONO(14);x.textAlign="left";if(d<days)x.fillText(fmtDate(day,{weekday:"short"}).toUpperCase().slice(0,2),cx+4,cy-r+5);}
-    x.globalAlpha=1;const ws=live().filter(z=>z.date<=s.date&&z.date>keyOf(addDays(parseDate(s.date),-7))),mins=Math.round(ws.reduce((a,z)=>a+(z.dur||0),0)/60);
-    x.fillStyle=ink;x.textAlign="center";x.font=SXF.wide(44);x.fillText(`${Math.floor(mins/60)}h ${mins%60}m`,cx,cy+8);capsT(x,"THIS WEEK",cx,cy+44,BAR(16,700),2,"center");
-    legend("24-HOUR DIAL · OUTER RING = THIS DAY · INNER RINGS = THE SIX DAYS BEFORE",aBot+40);footer(botY);return done(dark?12:18);}
+  // ---------- Chroma: every problem a vertical band of its circuit colour, wider for harder, in the order you climbed; attempts hatched, flashes split by a white line ----------
+  if(o.style==="chroma"){const yA=head(story?240:180);const P=(s.probs||[]);if(!P.length)return null;
+    const y0=Math.max(aTop,yA+70),y1=aBot,wOf=p=>(p.res==="attempt"?.35:1)*(1+(p.g||0)*.55),tot=P.reduce((a,p)=>a+wOf(p),0),u=(W-2*M)/tot;let px=M;
+    P.forEach((p,i)=>{const w=wOf(p)*u,col=p.gc||pal((p.g||0)/8);
+      if(p.res==="attempt"){x.save();x.beginPath();x.rect(px,y0,w,y1-y0);x.clip();x.strokeStyle=col;x.lineWidth=2;x.globalAlpha=.7;for(let k=-40;k<(y1-y0)/6;k++){x.beginPath();x.moveTo(px,y0+k*6);x.lineTo(px+w,y0+k*6+w);x.stroke();}x.restore();}
+      else{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,col);g.addColorStop(1,okToRgb(.3,.06,hexHue(col.length===7?col:"#888888")));x.fillStyle=col;x.fillRect(px,y0,w+.6,y1-y0);x.globalAlpha=.35;x.fillStyle=g;x.fillRect(px,y0,w+.6,y1-y0);x.globalAlpha=1;
+        if(p.res==="flash"){x.fillStyle="#FFFFFF";x.fillRect(px+w/2-1.5,y0,3,y1-y0);}
+        if(w>30){x.fillStyle=(p.gc||"").toLowerCase()==="#222222"||(p.gc||"")==="#000000"?"#FFF":"#111";x.globalAlpha=.75;x.font=MONO(Math.min(20,w*.5));x.textAlign="center";x.fillText(p.gl?String(p.gl).slice(0,1).toUpperCase()+(p.g!=null?p.g:""):(p.g!=null?"V"+p.g:""),px+w/2,y1-14);x.globalAlpha=1;}}
+      px+=w;});
+    legend("ONE BAND PER PROBLEM, IN ORDER · WIDER = HARDER · LINE = FLASH · HATCHED = ATTEMPT",y0-22);footer(botY);return done(dark?12:18);}
+  // ---------- Burst: every set a spoke, as long as its load, grouped by exercise and coloured by the muscle it trains ----------
+  if(o.style==="burst"){head(story?240:180);const E=(s.ex||[]).filter(e=>e&&e.name);if(!E.length)return null;
+    const MUSC={Chest:0,Shoulders:40,Triceps:70,Back:200,Biceps:230,Forearms:250,Legs:120,Glutes:150,Calves:100,Core:300};
+    const sets=[];E.forEach((e,ei)=>{for(let k=0;k<(e.sets||1);k++)sets.push({e,ei,ld:(e.w&&!e.bw?e.w:(bio().weight||60)*.6)*(e.reps||8)});});
+    const n=sets.length,gaps=E.length,cx=W/2,cy=aTop+aH*.5,R0=Math.min(W,aH)*.12,Rm=Math.min(W/2-M,aH*.5)-30,mx=Math.max(...sets.map(z=>z.ld)),slot=(Math.PI*2)/(n+gaps*1.2);
+    let a=-Math.PI/2,lastE=-1;const mid={};
+    sets.forEach((z,i)=>{if(z.ei!==lastE){if(lastE>=0)a+=slot*1.2;lastE=z.ei;mid[z.ei]=[a,a];}const L=R0+(Rm-R0)*Math.sqrt(z.ld/mx),hu=((MUSC[(z.e.mus||[])[0]]??hue)+360)%360;
+      x.strokeStyle=okToRgb(dark?.72:.55,.15,hu);x.lineCap="round";x.lineWidth=Math.max(4,slot*R0*.9);x.beginPath();x.moveTo(cx+Math.cos(a)*R0,cy+Math.sin(a)*R0);x.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);x.stroke();
+      x.fillStyle=ink;x.beginPath();x.arc(cx+Math.cos(a)*L,cy+Math.sin(a)*L,3,0,7);x.fill();mid[z.ei][1]=a;a+=slot;});
+    x.strokeStyle=ink;x.globalAlpha=.2;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R0-10,0,7);x.stroke();x.globalAlpha=1;
+    E.forEach((e,ei)=>{const m=mid[ei];if(!m)return;const am=(m[0]+m[1])/2,r=Rm+26,tx=cx+Math.cos(am)*r,ty=cy+Math.sin(am)*r;x.fillStyle=ink;x.font=BAR(story?19:16,700);x.textAlign=Math.cos(am)>.2?"left":Math.cos(am)<-.2?"right":"center";
+      const lab0=e.name.toUpperCase(),lab=lab0.length>18?lab0.slice(0,17)+"…":lab0,lw=x.measureText(lab).width,al=x.textAlign;let X=tx;if(al==="left")X=Math.min(tx,W-M-lw);else if(al==="right")X=Math.max(tx,M+lw);else X=Math.max(M+lw/2,Math.min(W-M-lw/2,tx));x.fillText(lab,X,ty+6);});
+    x.fillStyle=ink;x.textAlign="center";x.font=SXF.wide(Math.round(R0*.55));x.fillText(String(n),cx,cy+R0*.18);capsT(x,"SETS",cx,cy+R0*.5,BAR(16,700),2,"center");
+    legend("ONE SPOKE PER SET · LONGER = WEIGHT × REPS · COLOUR = MUSCLE",aBot+40);footer(botY);return done(dark?12:18);}
+  // ---------- Year: every day of the year as a square, coloured by what you did and how long; this session outlined ----------
+  if(o.style==="year"){const yA=head(story?240:180);const yr=+s.date.slice(0,4),d0=new Date(yr,0,1),off=(d0.getDay()+6)%7,days=(new Date(yr+1,0,1)-d0)/864e5,wk=Math.ceil((days+off)/7);
+    const by={};live().forEach(z=>{if(z.date.slice(0,4)!==String(yr))return;const b=by[z.date]||(by[z.date]={m:0,t:z.type,big:0});b.m+=(z.dur||0)/60;if((z.dur||0)>b.big){b.big=z.dur||0;b.t=z.type;}});
+    // twelve small month calendars, Monday first
+    const y0=Math.max(aTop,yA+90),gc=story?3:4,gr=12/gc,avW=W-2*M,avH=aBot-y0-10,mw=avW/gc,mh=avH/gr,cs=Math.min((mw-24)/7,(mh-40)/6.2),gap=Math.max(1.5,cs*.14);
+    let n=0,mins=0;for(let mo=0;mo<12;mo++){const bx=M+(mo%gc)*mw,byy=y0+Math.floor(mo/gc)*mh,first=new Date(yr,mo,1),o0=(first.getDay()+6)%7,nd=new Date(yr,mo+1,0).getDate();
+      x.fillStyle=ink;x.globalAlpha=.75;x.font=BAR(Math.max(14,Math.min(22,cs*.6)),700);x.textAlign="left";x.fillText(fmtDate(keyOf(first),{month:"short"}).toUpperCase(),bx,byy+cs*.75);x.globalAlpha=1;
+      for(let d=1;d<=nd;d++){const pos=o0+d-1,cx0=bx+(pos%7)*cs,cy0=byy+cs*1.2+Math.floor(pos/7)*cs,k=keyOf(new Date(yr,mo,d)),b=by[k];if(b){n++;mins+=b.m;}
+        x.fillStyle=b?(TYPE_HEX[b.t]||acc):ink;x.globalAlpha=b?Math.min(1,.35+b.m/90):.08;x.beginPath();x.roundRect(cx0+gap/2,cy0+gap/2,cs-gap,cs-gap,Math.min(5,cs*.22));x.fill();x.globalAlpha=1;
+        if(k===s.date){x.strokeStyle=acc;x.lineWidth=3;x.beginPath();x.roundRect(cx0-1.5,cy0-1.5,cs+3,cs+3,Math.min(6,cs*.25));x.stroke();}}}
+    const types=[...new Set(Object.values(by).map(b=>b.t))].slice(0,5);let lx=M;x.font=BAR(16,700);types.forEach(tp=>{x.fillStyle=TYPE_HEX[tp]||acc;x.fillRect(lx,aBot+26,14,14);x.fillStyle=ink;x.textAlign="left";x.fillText((TYPES[tp]||tp).toUpperCase(),lx+20,aBot+39);lx+=x.measureText((TYPES[tp]||tp).toUpperCase()).width+44;});
+    legend(`${yr} · ${n} DAYS TRAINED · ${Math.round(mins/60)} HOURS · BRIGHTER = LONGER · OUTLINED = THIS SESSION`,y0-24);footer(botY);return done(dark?12:18);}
   return null;
 }
 /* ================= 3D share designs: Terrain (the route as a lit ribbon on a tilted ground, height from the elevation) and Block (the number as an extruded solid) ================= */
@@ -7051,7 +7056,7 @@ function openShare(s){
     <button class="btn anim-entry" id="sanim" type="button">▶ Animate it · save as a video</button>
     <p class="hint" id="shint">You can also press and hold the image above and choose "Save to Photos".</p>
     <div class="opts" style="--c:#F5F5F7;--ct:#000" id="sopts" data-style="${o.style}" data-logo="${o.logo}" data-bg="${o.bg}">
-      <div class="plabel">Style</div>${segH("o-style","style",[["classic","Classic"],["week","Weekday"],["splits","Splits"]])}${segH("o-style2","style",[["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[])])}${segH("o-style3","style",[["giant","Giant"],["cover","Cover"],["frame","Frame"]])}<div class="plabel">Pub mat</div>${segH("o-style4","style",[["endure","Endurance"],["pposter","Poster"],["zine","Zine"]])}${segH("o-style5","style",[["signal","Signal"],["earth","Earth"],["graphic","Graphic"]])}<div class="plabel">3D</div>${segH("o-style6","style",[...(hasRoute?[["d3route","Terrain"]]:[]),["d3block","Block"]])}<div class="plabel">Editorial</div>${segH("o-style7","style",[["riso","Riso"],["inline","Inline"],["fill","Fill"]])}${(()=>{const R=[...(hasRoute?[["flow","Flow"],["ridge","Ridge"],["contour","Contour"],["bloom","Bloom"],["barcode","Barcode"],["strata","Strata"]]:[]),...(s.type==="climb"&&(s.probs||[]).some(p=>p.res!=="attempt")?[["cairn","Cairn"],["stars","Stars"]]:[]),...(s.type==="lift"&&(s.ex||[]).length?[["weave","Weave"],["tally","Tally"]]:[]),["clock","Clock"]];
+      <div class="plabel">Style</div>${segH("o-style","style",[["classic","Classic"],["week","Weekday"],["splits","Splits"]])}${segH("o-style2","style",[["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[])])}${segH("o-style3","style",[["giant","Giant"],["cover","Cover"],["frame","Frame"]])}<div class="plabel">Pub mat</div>${segH("o-style4","style",[["endure","Endurance"],["pposter","Poster"],["zine","Zine"]])}${segH("o-style5","style",[["signal","Signal"],["earth","Earth"],["graphic","Graphic"]])}<div class="plabel">3D</div>${segH("o-style6","style",[...(hasRoute?[["d3route","Terrain"]]:[]),["d3block","Block"]])}<div class="plabel">Editorial</div>${segH("o-style7","style",[["riso","Riso"],["inline","Inline"],["fill","Fill"]])}${(()=>{const R=[...(hasRoute?[["flow","Flow"],["ridge","Ridge"],["contour","Contour"],["bloom","Bloom"],["barcode","Barcode"],["strata","Strata"]]:[]),...(s.type==="climb"&&(s.probs||[]).some(p=>p.res!=="attempt")?[["chroma","Chroma"],["stars","Stars"]]:[]),...(s.type==="lift"&&(s.ex||[]).length?[["weave","Weave"],["burst","Burst"]]:[]),["year","Year"]];
         const rows=[];for(let i=0;i<R.length;i+=3)rows.push(R.slice(i,i+3));return `<div class="plabel">Data art</div>`+rows.map((r,i)=>segH("o-style"+(8+i*0)+(i?"_"+i:""),"style",r)).join("");})()}
       ${multiPeers(s).length||multiOther(s).length?`<div class="plabel">Add more ${s.type==="run"?"runs":"sessions"}</div><div class="tchips" id="o-multi">${multiPeers(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z))} · ${esc(z.dist>0?shortDist(z.dist):fmtClock(z.dur||0))}${hasMedals(z)?" 🏅":""}</button>`).join("")}${multiOther(s).length?`<button class="tchip" id="o-moreday" aria-expanded="false">Other days…</button>`:""}</div><div class="tchips" id="o-multi2" hidden style="margin-top:8px;max-height:220px;overflow:auto">${multiOther(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z,s))} · ${esc(z.dist>0?shortDist(z.dist):fmtClock(z.dur||0))}${hasMedals(z)?" 🏅":""}</button>`).join("")}</div><p class="hint" style="margin-top:6px">Same day or other days, shown together as a table with a total (Classic style). Turn on PR card to put all their PRs in one card. 🏅 = has PRs.</p>`:""}
       <div class="oc"><div class="plabel">Layout</div>${segH("o-layout","layout",[["stack","Stacked"],["list","List"],["row","Row"],["grid","Grid"],["hero","Big"]])}</div>
