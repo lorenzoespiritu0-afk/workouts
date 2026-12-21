@@ -10066,8 +10066,8 @@ const HD_TRAIN=`# Train a better hold finder from your exported photos.
 # 1. Upload the zip to Roboflow or CVAT (format: YOLO segmentation), check every outline:
 #    fix merged holds, add the ones it missed, delete wall and tape. Export again as YOLO.
 # 2. Run this in Google Colab (GPU runtime):  !pip install ultralytics   then   !python train_holds.py
-# 3. Replace workouts-github/models/holds-yolo.onnx in your repo with the new file, and bump the model
-#    version in the app (HM_AI) so phones download it again.
+# 3. Replace workouts-github/models/holds-yolo.onnx in your repo with the new file, then bump the model
+#    cache name in the app ("models-v3" to "models-v4") so phones download it again.
 from ultralytics import YOLO
 m = YOLO("yolo26n.pt")                       # same family and size the app uses now
 m.train(data="data.yaml", imgsz=1024, epochs=120, batch=8, patience=30,
