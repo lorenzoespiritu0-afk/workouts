@@ -6963,6 +6963,7 @@ function openSettings(){
   openSheet(`<h3>Settings</h3><p class="sub">Saved on this device and synced to your Claude account.</p>
     <button class="btn lab-entry" id="s-lab" type="button">🎛 Design lab · intros, share cards, home layouts</button>
     <button class="btn lab-entry" id="s-nudge" type="button">${nudgeBtnHTML()}</button>
+    <button class="btn lab-entry" id="s-holds" type="button">🧗 Hold finder training data${settings.holdData?" · on":""}</button>
     <button class="btn lab-entry" id="s-widget" type="button">📱 Home screen widget${wgCfg().token?" · connected":""}</button>
     <h4>Your profile</h4>
     <label for="b-name">Name</label><input id="b-name" type="text" maxlength="40" value="${esc(b.name||"")}" placeholder="Shown to friends if you share">
@@ -10030,6 +10031,71 @@ function hmLayers(route){
 /* smooth vector outlines: trace each hold's mask (Moore neighbour tracing), then even out the pixel steps
    so the line reads like a drawn contour, not a staircase. Cached per hold; never stored with the route. */
 const HM_PATH=new WeakMap();
+/* ================= Hold finder training data: each saved problem's photo and every hold and volume outline as it stood when you saved
+   (AI outlines plus your additions and removals), kept on this phone and exported in YOLO format to review in Roboflow or CVAT and train a better model ================= */
+const HD_DB="workouts-holdset";
+function hdOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(HD_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore("s",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function hdTx(mode,f){const db=await hdOpen();return new Promise((res,rej)=>{const tx=db.transaction("s",mode),st=tx.objectStore("s");let out;Promise.resolve(f(st)).then(v=>out=v);tx.oncomplete=()=>{db.close();res(out);};tx.onerror=()=>{db.close();rej(tx.error);};});}
+const hdReq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+function hdPolys(det){const {w,h,lab,comps}=det,out=[];
+  comps.forEach((c,id)=>{if(!c||c.gone)return;const bm=new Uint8Array(w*h);let n=0;for(const q of c.pts||[])if(lab[q]===id){bm[q]=1;n++;}if(n<6)return;
+    const tr=hmTrace(bm,w,h);if(!tr||tr.length<4)return;
+    // keep every few points along the edge: enough for an outline, light enough for the label file
+    const st=Math.max(1,Math.floor(tr.length/60)),P=[];for(let i=0;i<tr.length;i+=st)P.push([(tr[i][0]+.5)/w,(tr[i][1]+.5)/h]);if(P.length<3)return;
+    out.push((c.vol?1:0)+" "+P.map(([a,b])=>a.toFixed(4)+" "+b.toFixed(4)).join(" "));});
+  return out;}
+async function hdCollect(src,det){
+  const labels=hdPolys(det);if(labels.length<3)return;
+  const [sw,sh]=hmImgSize(src),k=Math.min(1,1280/Math.max(sw,sh)),cv=document.createElement("canvas");cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+  const jpg=await new Promise(r=>cv.toBlob(r,"image/jpeg",.88));cv.width=cv.height=0;if(!jpg)return;
+  const id=keyOf(new Date()).replace(/-/g,"")+"_"+uid().slice(0,6);
+  await hdTx("readwrite",st=>st.put({id,at:Date.now(),jpg,w:cv.width||Math.round(sw*k),h:Math.round(sh*k),labels:labels.join("\n")}));
+}
+const hdCount=()=>hdTx("readonly",st=>hdReq(st.count())).catch(()=>0);
+// a plain stored zip, no compression (the photos are JPEGs already)
+function zipStore(files){const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}
+  const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;},enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  for(const f of files){const nm=enc.encode(f.name),data=f.data,c=crc(data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,c,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,data);const ce=new DataView(new ArrayBuffer(46));ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(12,dt,true);ce.setUint16(14,dd,true);ce.setUint32(16,c,true);ce.setUint32(20,data.length,true);ce.setUint32(24,data.length,true);ce.setUint16(28,nm.length,true);ce.setUint32(42,off,true);
+    cen.push(new Uint8Array(ce.buffer),nm);off+=30+nm.length+data.length;}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/zip"});}
+const HD_TRAIN=`# Train a better hold finder from your exported photos.
+# 1. Upload the zip to Roboflow or CVAT (format: YOLO segmentation), check every outline:
+#    fix merged holds, add the ones it missed, delete wall and tape. Export again as YOLO.
+# 2. Run this in Google Colab (GPU runtime):  !pip install ultralytics   then   !python train_holds.py
+# 3. Replace workouts-github/models/holds-yolo.onnx in your repo with the new file, and bump the model
+#    version in the app (HM_AI) so phones download it again.
+from ultralytics import YOLO
+m = YOLO("yolo26n.pt")                       # same family and size the app uses now
+m.train(data="data.yaml", imgsz=1024, epochs=120, batch=8, patience=30,
+        degrees=10, fliplr=0.5, hsv_v=0.5, hsv_s=0.6, mosaic=1.0, close_mosaic=15)
+m.export(format="onnx", imgsz=1024, opset=17, simplify=True)   # end-to-end boxes, the format the app reads
+`;
+async function hdExport(){
+  const all=await hdTx("readonly",st=>hdReq(st.getAll()));if(!all||!all.length){toast("No photos collected yet");return;}
+  const enc=new TextEncoder(),files=[],ids=all.map(r=>r.id).sort(),val=new Set(ids.filter((_,i)=>i%6===5));
+  for(const r of all){const sp=val.has(r.id)?"val":"train";files.push({name:`images/${sp}/${r.id}.jpg`,data:new Uint8Array(await r.jpg.arrayBuffer())},{name:`labels/${sp}/${r.id}.txt`,data:enc.encode(r.labels+"\n")});}
+  files.push({name:"data.yaml",data:enc.encode(`path: .\ntrain: images/train\nval: images/${val.size?"val":"train"}\nnames:\n  0: hold\n  1: volume\n`)},{name:"train_holds.py",data:enc.encode(HD_TRAIN)},
+    {name:"README.txt",data:enc.encode(`Workouts hold finder data, ${all.length} photos, exported ${new Date().toISOString().slice(0,10)}.\nLabels are YOLO segmentation polygons (class 0 hold, class 1 volume), as outlined in the app when you saved each problem.\nThey are a head start, not ground truth: review them before training. See train_holds.py.\n`)});
+  const zip=zipStore(files),name=`holds-dataset-${keyOf(new Date())}.zip`,f=new File([zip],name,{type:"application/zip"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return;}catch(e){if(e&&e.name==="AbortError")return;}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6000);}
+async function openHoldData(){
+  const n=await hdCount(),on=!!settings.holdData;
+  openSheet(`<h3>Hold finder training data</h3><p class="sub">The hold finder only gets much better with photos from your own gyms. Turn this on and every problem you save keeps its photo and all the hold and volume outlines, on this phone only.</p>
+    <div class="tchips" style="--c:var(--ride)"><button class="tchip" id="hd-on" aria-pressed="${on}">Collect photos and outlines</button></div>
+    <p class="hint">${n} photo${n===1?"":"s"} collected. About 150–300 photos, with the outlines checked, is enough to train a noticeably better model. Chalky holds, holds on volumes and dim corners help the most.</p>
+    <div class="row"><button class="btn primary" id="hd-x"${n?"":" disabled"}>Export for training</button><button class="btn danger" id="hd-c"${n?"":" disabled"}>Clear</button></div>
+    <h4>What to do with the export</h4><ol class="hint" style="padding-left:18px;margin:0"><li>Upload the zip to Roboflow or CVAT as YOLO segmentation.</li><li>Check every outline: split merged holds, add missed ones, delete tape and wall.</li><li>Export again and run the included <b>train_holds.py</b> in Google Colab.</li><li>Put the new <b>holds-yolo.onnx</b> in your repo's models folder.</li></ol>
+    <div class="row"><button class="btn" id="hd-d">Done</button></div>`);
+  $("hd-d").onclick=closeSheet;
+  $("hd-on").onclick=()=>{settings.holdData=!settings.holdData;settings.updatedAt=Date.now();saveLocal();pushSettings();$("hd-on").setAttribute("aria-pressed",!!settings.holdData);toast(settings.holdData?"Collecting from your next saved problem":"Stopped collecting");};
+  $("hd-x").onclick=async()=>{$("hd-x").disabled=true;try{await hdExport();}catch(e){console.warn(e);toast("Export failed");}$("hd-x").disabled=false;};
+  $("hd-c").onclick=async()=>{const b=$("hd-c");if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Tap to delete all";return;}await hdTx("readwrite",st=>st.clear()).catch(()=>{});toast("Cleared");openHoldData();};
+}
 function hmTrace(bm,W,H){let s=-1;for(let i=0;i<bm.length;i++)if(bm[i]){s=i;break;}if(s<0)return null;
   const DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1],out=[];let x=s%W,y=(s-x)/W,st=4,first=-1,n=0;const sx=x,sy=y;
   while(n++<4*W*H+8){out.push([x,y]);let d=-1;for(let k=0;k<8;k++){const q=(st+k)%8,X=x+DX[q],Y=y+DY[q];if(X>=0&&Y>=0&&X<W&&Y<H&&bm[Y*W+X]){d=q;break;}}
@@ -10168,6 +10234,7 @@ function openHoldPicker(src,opt={}){
       show(0,todo.length);await new Promise(r=>setTimeout(r,60));
       hmGuard.set("outline");clearTimeout(samT);try{await hmSamRefine(src,det,todo,(d,n)=>show(d,n),()=>skip,samC||undefined);}catch(e){console.warn("outline AI",e);hmRelease("nenc","bdec");}hmGuard.clear();samC=null;samP=null;
       unbusy();}
+    if(det&&det.ai&&settings.holdData){try{hdCollect(src,det).catch(e=>console.warn("hold data",e));}catch(e){}}
     const r=route();close();opt.onSave&&opt.onSave(r);};
   const busy=(t,scan)=>{let b=lay.querySelector("#hm-busy");if(!b){b=document.createElement("div");b.className="hm-busy";b.id="hm-busy";lay.querySelector(".hm-stage").appendChild(b);}b.classList.toggle("hm-scan",!!scan);b.innerHTML=t;};
   const unbusy=()=>{const b=lay.querySelector("#hm-busy");if(b)b.remove();};
@@ -13192,6 +13259,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   else if(b.dataset.act==="nextclimb")openNextClimb();
   else if(b.id==="s-nudge")toggleRestNudge();
   else if(b.id==="s-widget")openWidgetSetup();
+  else if(b.id==="s-holds")openHoldData();
   else if(b.id==="ocrlog"){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{if(i.files[0])ocrIntoForm(i.files[0],b);};i.click();}},true);
 /* ================= Round 3: lift progression, training plans, season pass, year in review ================= */
 /* ---- lift progression (double progression): add reps inside the range until every set hits the top, then add weight ---- */
