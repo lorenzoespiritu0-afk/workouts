@@ -76,6 +76,8 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 .sg-card[aria-pressed=true] .sg-th{box-shadow:0 0 0 2.5px var(--ink),0 0 0 5px var(--bg)}
 .sg-n{display:block;font-size:12px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sg-star{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.38);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.sg-star.on{color:#F4B63F}
+.pj-chart{width:100%;height:auto;display:block;background:var(--surface);border-radius:14px;padding:6px 4px}
+.pj-log{display:grid;gap:6px}.pj-le{display:flex;gap:10px;padding:8px 12px;border-radius:10px;background:var(--chip);font-size:14px;line-height:1.35}.pj-le b{flex:0 0 52px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px}
 /* v68 stairmaster estimate */
 .stest:not(:empty){color:var(--stair);font-weight:600;margin-top:10px}
 /* v59 motion tracking */
@@ -2333,6 +2335,9 @@ const ACC=[
   {id:"pplastic",icon:"💗",name:"Life in plastic",desc:"Send 5 pink problems in one session",xp:150,test:s=>s.type==="climb"&&s.gs==="color"&&sends(s).filter(p=>/pink/i.test(((gradeList("color",s.placeId)[p.g])||{}).label||"")).length>=5},
   {id:"pbayani",icon:"🦸",name:"Bayani ng bundok",desc:"Hike 1,000 m of climbing in one go",xp:300,test:s=>s.type==="hike"&&(s.elev||0)>=1000},
   {id:"psnap",icon:"🫰",name:"Snap back to reality",desc:"Come back from a 14-day break with a workout",xp:150,test:(s,c)=>(c.fun.gap||0)>=14},
+  {id:"projsiege",icon:"🏰",name:"Siege engine",desc:"Send a project you worked on over 5 or more sessions",xp:400,prog:c=>[Math.min(5,Math.max(0,...projects().map(p=>{const s=projStats(p);return s.sent?s.sent.sessions:0;}))),5]},
+  {id:"projpersist",icon:"🪨",name:"Water on stone",desc:"Put 100 attempts into your projects",xp:300,prog:c=>[projects().reduce((a,p)=>a+projStats(p).attempts,0),100]},
+  {id:"projcloser",icon:"🔐",name:"The closer",desc:"Send 3 projects",xp:350,prog:c=>[projects().filter(p=>projStats(p).sent).length,3]},
   {id:"bparty",icon:"📦",name:"Block party",desc:"Finish a training block with at least 70% of sessions done",xp:300,prog:c=>[blockStats().done,1]},
   {id:"btrilogy",icon:"🎞️",name:"The trilogy",desc:"Finish three training blocks",xp:500,prog:c=>[blockStats().done,3]},
   {id:"bhybrid",icon:"⚡",name:"Jack of all trades",desc:"Finish a hybrid block. Master of some.",xp:350,prog:c=>[blockStats().hyb,1]},
@@ -10642,12 +10647,47 @@ function renderProjects(){
   if(arch)html+=`<p class="hint">${arch} archived project${arch===1?"":"s"} hidden.</p>`;
   return html;
 }
+/* ---------- project timeline, beta log and the "siege" share card ---------- */
+function projTimeline(p){const st=projStats(p),by=new Map();for(const h of st.hist){const k=h.s.date;const e=by.get(k)||{d:k,att:0,sent:false,flash:false};e.att+=h.q.att||1;if(h.q.res!=="attempt"){e.sent=true;if(h.q.res==="flash")e.flash=true;}by.set(k,e);}
+  const hp=((p.route&&p.route.hist)||[]);const days=[...by.values()].sort((a,b)=>a.d<b.d?-1:1);
+  days.forEach(d=>{const h=hp.filter(z=>z.d<=d.d).pop();d.hp=d.sent?1:h?h.pct:null;});return days;}
+function projChartSVG(p){const D=projTimeline(p);if(!D.length)return "";const W=320,H=120,n=D.length,bw=Math.min(28,(W-20)/n*.62),mx=Math.max(3,...D.map(d=>d.att)),X=i=>14+(i+.5)*(W-28)/n;
+  const hpPts=D.map((d,i)=>d.hp!=null?[X(i),H-18-(d.hp)*(H-34)]:null).filter(Boolean);
+  return `<svg class="pj-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Attempts per session and your high point">
+    ${D.map((d,i)=>`<rect x="${X(i)-bw/2}" y="${H-18-(d.att/mx)*(H-40)}" width="${bw}" height="${(d.att/mx)*(H-40)}" rx="3" fill="${d.sent?"var(--gold)":"var(--climb)"}" opacity="${d.sent?1:.55}"/>`).join("")}
+    ${hpPts.length>1?`<polyline points="${hpPts.map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`:""}${hpPts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="var(--ink)"/>`).join("")}
+    ${D.map((d,i)=>(n<=8||i===0||i===n-1)?`<text x="${X(i)}" y="${H-4}" font-size="9" fill="var(--muted)" text-anchor="middle">${fmtDate(d.d,{month:"short",day:"numeric"})}</text>`:"").join("")}
+  </svg><p class="hint" style="margin:2px 0 10px">Bars: attempts each session${D.some(d=>d.sent)?", gold where you sent it":""}. Line: your high point.</p>`;}
+async function drawSiege(p,o){
+  try{await Promise.all(['100px "WkAnton"','italic 100px "WkSerif"','700 40px "Barlow"','24px "WkMono"'].map(f=>document.fonts.load(f)));}catch(e){}
+  const D=projTimeline(p),st=projStats(p),W=1080,H=o.size==="post"?1350:1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),story=H===1920,M=story?84:68,dark=o.bg!=="light";
+  const bg=dark?"#0D0D10":"#EFEBE2",ink=dark?"#F2EFE8":"#141414",acc=p.gc||"#E8323C",gold="#F4B63F";x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const top=story?230:110;x.fillStyle=ink;x.textAlign="left";
+  if(p.gc){drawGM(x,p.gl,p.gc,M+40,top+10,40);}else{x.font=SXF.wide(56);x.fillText(p.gl,M,top+30);}
+  capsT(x,(placeById(p.placeId)||{}).name?placeById(p.placeId).name.toUpperCase():"PROJECT",W-M,top+20,`700 22px "Barlow",system-ui,sans-serif`,3,"right");
+  const nm=p.name,ns=fit2(x,nm,SXF.anton,story?170:140,W-2*M,60);x.font=SXF.anton(ns);x.fillStyle=ink;x.fillText(nm.toUpperCase(),M-3,top+90+ns*.8);
+  const line=st.sent?`Sent after ${st.sent.attempts} attempt${st.sent.attempts===1?"":"s"} over ${st.sent.sessions} session${st.sent.sessions===1?"":"s"}.`:`${st.attempts} attempts over ${st.sessions} session${st.sessions===1?"":"s"}. Still going.`;
+  x.font=`italic ${story?52:44}px "WkSerif",Georgia,serif`;x.fillText(line,M,top+90+ns*.8+(story?90:72),W-2*M);
+  // the siege: one column per session, one tick per attempt, the high point as a rising line, the send in gold
+  const cy0=top+90+ns*.8+(story?170:130),cy1=H-(story?300:170),n=Math.max(1,D.length),cw=(W-2*M)/n,tk=Math.min(90,(cy1-cy0)/(Math.max(...D.map(d=>d.att))+1));
+  D.forEach((d,i)=>{const cx=M+cw*(i+.5);for(let a=0;a<d.att;a++){const yy=cy1-a*tk;const last=d.sent&&a===d.att-1;const hw=Math.min(cw*.36,64),lw=Math.max(5,Math.min(14,tk*.28));x.strokeStyle=last?gold:ink;x.globalAlpha=last?1:.5;x.lineWidth=last?lw*1.4:lw;x.lineCap="round";x.beginPath();x.moveTo(cx-hw,yy);x.lineTo(cx+hw,yy-tk*.3);x.stroke();}x.globalAlpha=1;
+    if(n<=10||i%Math.ceil(n/8)===0||i===n-1){x.fillStyle=ink;x.globalAlpha=.6;x.font=`18px "WkMono",monospace`;x.textAlign="center";x.fillText(fmtDate(d.d,{month:"short",day:"numeric"}).toUpperCase(),cx,cy1+40);x.globalAlpha=1;}});
+  const hp=D.map((d,i)=>d.hp!=null?[M+cw*(i+.5),cy1-(d.hp)*(cy1-cy0)]:null).filter(Boolean);
+  if(hp.length){x.strokeStyle=acc;x.lineWidth=4;x.lineJoin="round";x.setLineDash([2,10]);x.lineCap="round";x.beginPath();hp.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.setLineDash([]);hp.forEach(q=>{x.fillStyle=acc;x.beginPath();x.arc(q[0],q[1],7,0,7);x.fill();});}
+  x.fillStyle=ink;x.globalAlpha=.6;capsT(x,"ONE MARK PER ATTEMPT · ONE COLUMN PER SESSION · DOTS = HIGH POINT"+(st.sent?" · GOLD = SEND":""),W-M,cy0-24,`15px "WkMono",monospace`,1,"right");x.globalAlpha=1;
+  pmGrain(x,W,H,dark?12:18);return c;}
+function openProjectShare(p){const o={bg:"dark",size:"story"};
+  imageSheet(p.name,"Every attempt and session on this project, as one picture.",()=>drawSiege(p,o),(p.name||"project").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png",[
+    {label:"Background",key:"bg",opts:[["dark","Dark"],["light","Light"]]},{label:"Size",key:"size",opts:[["story","Story 9:16"],["post","Post 4:5"]]}],[],o,()=>openProject(projects().find(z=>z.id===p.id)));}
 function openProject(p){
   if(!p)return;
   const st=projStats(p);
   openSheet(`<h3>${esc(p.name)}</h3><p class="sub">${esc(p.gl)} on the ${esc(GSYS[p.gs]||"")}${placeById(p.placeId)?" at "+esc(placeById(p.placeId).name):""}</p>
     <div class="dstats"><div class="n"><b>${st.attempts}</b><span>Attempts</span></div><div class="n"><b>${st.sessions}</b><span>Sessions</span></div><div class="n"><b>${st.sent?"Sent":"Working"}</b><span>${st.sent?fmtDate(st.sent.s.date,{month:"short",day:"numeric"}):"Status"}</span></div></div>
     ${st.sent?`<p class="hint" style="margin-top:-6px">Sent after ${st.sent.attempts} attempt${st.sent.attempts===1?"":"s"} over ${st.sent.sessions} session${st.sent.sessions===1?"":"s"}.</p><div class="row" style="margin-top:4px"><button class="btn go" id="pj-share">Share the send</button></div>`:""}
+    ${st.hist.length?`<h4>Sessions</h4>${projChartSVG(p)}<div class="row" style="margin:0 0 6px"><button class="btn" id="pj-siege">Share the siege</button></div>`:""}
+    <h4>Beta log</h4><div class="pj-log">${(p.log||[]).slice().reverse().map((l,i)=>`<div class="pj-le"><b>${fmtDate(l.d,{month:"short",day:"numeric"})}</b><span>${esc(l.t)}</span></div>`).join("")||`<p class="hint" style="margin:0">Dated notes: what worked, what didn't, what to try next time.</p>`}</div>
+    <div class="row" style="margin-top:6px"><input id="pj-lnew" type="text" maxlength="200" placeholder="Today: left heel hook on the volume works"><button class="btn" id="pj-ladd" style="flex:0 0 auto">Add</button></div>
     ${st.hist.length?`<h4>History</h4><div class="tlist">${st.hist.slice().reverse().map(h=>`<button class="trow" data-o="${h.s.id}"><span class="mdot" style="background:${h.q.res==="attempt"?"var(--chip)":"var(--climb)"};color:${h.q.res==="attempt"?"var(--muted)":"#fff"};font-size:.75rem">${h.q.att||1}</span><div class="tx"><b>${fmtDate(h.s.date)}</b><span>${RESULTS[h.q.res]}, ${h.q.att||1} attempt${(h.q.att||1)===1?"":"s"}</span></div></button>`).join("")}</div>`:`<div class="empty" style="background:var(--bg)">No attempts logged yet. Link a problem to this project when you log a session.</div>`}
     <h4>On the wall</h4><div id="pj-wall" class="pj-wall">${p.route&&p.photo?`<div class="hint">Loading photo…</div>`:`<p class="hint" style="margin:0 0 10px">Take a photo of the wall. The app finds the holds and groups them by colour, then you pick this problem, its start holds, the top and how far you've got.</p>`}</div>
     <div class="row" style="margin-top:8px">${p.route&&p.photo?`<button class="btn go" id="pj-high">Update high point</button><button class="btn" id="pj-edit">Edit holds</button>`:`<button class="btn go" id="pj-map">Map it from a photo</button>`}</div>${p.route&&p.photo?`<div class="row"><button class="btn" id="pj-map">New photo</button></div>`:""}
@@ -10670,6 +10710,8 @@ function openProject(p){
     const im=new Image();im.src=URL.createObjectURL(blob);await im.decode().catch(()=>{});openHoldPicker(im,{title:p.name,onSave:r=>{if(p.photo&&p.photo!==id)photoDel(p.photo);saveRoute({...r,hist:[]},id);},onCancel:()=>photoDel(id)});};
   if($("pj-high"))$("pj-high").onclick=()=>withPhoto(im=>openHoldPicker(im,{title:"Your high point",route:p.route,tool:"high",onSave:r=>saveRoute(r)}));
   if($("pj-edit"))$("pj-edit").onclick=()=>withPhoto(im=>openHoldPicker(im,{title:p.name,route:p.route,onSave:r=>saveRoute(r)}));
+  if($("pj-siege"))$("pj-siege").onclick=()=>openProjectShare(projects().find(z=>z.id===p.id)||p);
+  $("pj-ladd").onclick=()=>{const v=$("pj-lnew").value.trim();if(!v)return;const cur=projects().find(z=>z.id===p.id)||p;save({log:[...(cur.log||[]),{d:keyOf(new Date()),t:v}]});haptic("light");reopen();};
   if($("pj-share"))$("pj-share").onclick=()=>{const S=st.sent.s;openSendShare(S,(S.probs||[]).indexOf(st.sent.q),()=>openProject(p));};
   $("pj-save").onclick=()=>{save({name:$("pj-name").value.trim()||p.name,notes:$("pj-notes").value.trim()});closeSheet();toast("Project saved");};
   $("pj-arch").onclick=()=>{save({archived:!p.archived});closeSheet();toast(p.archived?"Project restored":"Project archived");};
