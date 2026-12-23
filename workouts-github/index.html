@@ -78,6 +78,13 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 .sg-star{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.38);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.sg-star.on{color:#F4B63F}
 .pj-chart{width:100%;height:auto;display:block;background:var(--surface);border-radius:14px;padding:6px 4px}
 .pj-log{display:grid;gap:6px}.pj-le{display:flex;gap:10px;padding:8px 12px;border-radius:10px;background:var(--chip);font-size:14px;line-height:1.35}.pj-le b{flex:0 0 52px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px}
+.tstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.ts-t{border:0;border-radius:14px;background:var(--surface);color:var(--ink);padding:10px 6px 9px;text-align:center;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .12s ease}.ts-t:active{transform:scale(.96)}
+.ts-t b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--tc,var(--ink));letter-spacing:-.02em}.ts-t span{font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}.ts-t small{font-size:10px;color:var(--muted);opacity:.8}
+.trtabs{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;margin-bottom:12px;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.tf{position:relative;width:64px;height:66px;margin:0 auto 8px}.tf svg{width:100%;height:100%;display:block;overflow:visible}.tfi{position:absolute;left:0;right:0;top:0;height:58px;display:grid;place-items:center;font-size:1.45rem}
+.badge.locked .tfi{opacity:.45;filter:grayscale(1)}.tf.got .tfi{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.badge .tf.got{animation:tfpop .5s cubic-bezier(.16,1,.3,1) both}@keyframes tfpop{from{transform:scale(.85)}to{transform:none}}@media (prefers-reduced-motion:reduce){.badge .tf.got{animation:none}}
 /* v68 stairmaster estimate */
 .stest:not(:empty){color:var(--stair);font-weight:600;margin-top:10px}
 /* v59 motion tracking */
@@ -1312,7 +1319,29 @@ function symText(n){const p=n.parentNode;if(!p||SKIP_TAGS[p.nodeName]||p.nodeNam
   const frag=document.createDocumentFragment();while(span.firstChild)frag.appendChild(span.firstChild);p.replaceChild(frag,n);}
 const symObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")symText(m.target);else m.addedNodes.forEach(symbolize);}});
 /* haptics: Vibration API on Android; on iOS 18+ a hidden switch toggled inside the tap gives a system tick */
-const haptic=(()=>{let lbl=null;return (kind)=>{try{
+/* ---------- UI sounds (ui-sound-haptics skill): one soft marimba-like palette in C major pentatonic, synthesized, no files.
+   Hierarchy: tick < confirm < success < achievement < level-up. Off in Settings turns every one off. ---------- */
+const UIS=(()=>{let ctx=null,out=null;const on=()=>localStorage.getItem("workouts-ui-sound")!=="off";
+  const ac=()=>{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;const g=ctx.createGain();g.gain.value=.9;comp.connect(g);g.connect(ctx.destination);out=comp;
+      try{if(navigator.audioSession)navigator.audioSession.type="ambient";}catch(e){}}if(ctx.state==="suspended")ctx.resume();return ctx;};
+  const note=(f,t0,dur,vol,type,glide)=>{const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=Math.min(9000,f*5);
+    o.type=type||"sine";o.frequency.setValueAtTime(f,c.currentTime+t0);if(glide)o.frequency.exponentialRampToValueAtTime(glide,c.currentTime+t0+Math.min(.08,dur*.5));
+    g.gain.setValueAtTime(.0001,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,c.currentTime+t0+.004);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);
+    o.connect(lp);lp.connect(g);g.connect(out);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+.02);
+    // a quiet octave partial gives the marimba-ish body
+    if(type!=="triangle"&&dur>.08){const o2=c.createOscillator(),g2=c.createGain();o2.type="sine";o2.frequency.value=f*4;g2.gain.setValueAtTime(.0001,c.currentTime+t0);g2.gain.exponentialRampToValueAtTime(vol*.18,c.currentTime+t0+.003);g2.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur*.35);o2.connect(g2);g2.connect(out);o2.start(c.currentTime+t0);o2.stop(c.currentTime+t0+dur);}};
+  const sparkle=(t0)=>{const c=ac();if(!c)return;const n=c.sampleRate*.12,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();hp.type="highpass";hp.frequency.value=6000;g.gain.value=.05;s.buffer=b;s.connect(hp);hp.connect(g);g.connect(out);s.start(c.currentTime+t0);};
+  const N={C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,C6:1046.5,E6:1318.5};
+  const play=k=>{if(!on())return;try{
+    if(k==="tick")note(1760,0,.035,.05,"triangle");
+    else if(k==="confirm")note(N.E5,0,.16,.12,"sine",N.A5);
+    else if(k==="success"){note(N.E5,0,.18,.12);note(N.A5,.07,.28,.12);}
+    else if(k==="achieve"){[N.C5,N.E5,N.G5,N.C6].forEach((f,i)=>note(f,i*.06,i===3?.5:.2,.11));sparkle(.2);}
+    else if(k==="levelup"){[N.C5,N.E5,N.G5].forEach(f=>note(f,0,.7,.06));[N.G5,N.C6,N.E6].forEach((f,i)=>note(f,.18+i*.08,i===2?.7:.25,.1));sparkle(.4);}
+    else if(k==="error"){note(220,0,.14,.1,"sine");note(233,0,.14,.08,"sine");}
+  }catch(e){}};
+  return {play,on,set:v=>{try{localStorage.setItem("workouts-ui-sound",v?"on":"off");}catch(e){}}};})();
+const haptic=(()=>{let lbl=null;return (kind)=>{try{UIS.play(kind==="success"?"success":kind==="heavy"?"confirm":kind==="warn"?"error":"tick");}catch(e){}try{
   if(matchMedia("(prefers-reduced-motion: reduce)").matches&&kind==="success")kind="light";
   if(navigator.vibrate){navigator.vibrate(kind==="success"?[10,50,16]:kind==="warn"?[24,40,24]:kind==="heavy"?18:7);return;}
   if(!lbl){const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.id="hpsw";i.tabIndex=-1;i.setAttribute("aria-hidden","true");i.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";lbl=document.createElement("label");lbl.htmlFor="hpsw";lbl.setAttribute("aria-hidden","true");lbl.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";document.body.append(i,lbl);}
@@ -3685,6 +3714,16 @@ function levelBlock(xp){
       ${sv.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${serviceShelf(54)}</div>`:""}
       <p class="hint">At level ${SVC_LV} or above, you can trade your level for a service medal stamped with the year. Your level resets to 1, and each extra medal in the same year changes color: silver, sky, blue, purple, pink, red, then black.</p></div>`:""}`;
 }
+/* trophy frames (app-illustration skill): one shape per tier, so rarity reads before the colour does.
+   Common a disc, Uncommon a hexagon, Rare a shield, Epic an eight-point star, Legendary a scalloped medallion with ribbon tails */
+const TIER_SHAPES={Common:"M29 6a23 23 0 1 1 0 46a23 23 0 1 1 0-46Z",Uncommon:"M29 5l20.8 12v24L29 53L8.2 41V17Z",Rare:"M29 5l20 7v15c0 13-8.6 21.4-20 26C17.6 48.4 9 40 9 27V12Z",
+  Epic:"M29 4l6.1 10.3l11.6-2.9l-2.9 11.6L54 29l-10.2 6.1l2.9 11.6l-11.6-2.9L29 54l-6.1-10.2l-11.6 2.9l2.9-11.6L4 29l10.2-6.1l-2.9-11.6l11.6 2.9Z",
+  Legendary:(()=>{let d="";for(let i=0;i<16;i++){const a0=i/16*Math.PI*2-Math.PI/2,a1=(i+.5)/16*Math.PI*2-Math.PI/2,a2=(i+1)/16*Math.PI*2-Math.PI/2,r=22,R=25.5;const p=(a,rr)=>`${(29+Math.cos(a)*rr).toFixed(2)} ${(29+Math.sin(a)*rr).toFixed(2)}`;d+=(i?"":`M${p(a0,r)}`)+`Q${p(a1,R+2.5)} ${p(a2,r)}`;}return d+"Z";})()};
+function tierFrame(A,e,pr){const T=tierOf(A.xp),name=T[1],id="tf"+A.id.replace(/[^a-z0-9]/gi,""),path=TIER_SHAPES[name]||TIER_SHAPES.Common;
+  const ring=pr!=null?`<circle cx="29" cy="29" r="27.5" fill="none" stroke="rgba(127,127,127,.22)" stroke-width="2.4"/><circle cx="29" cy="29" r="27.5" fill="none" stroke="${T[2]}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${(pr*172.8).toFixed(1)} 200" transform="rotate(-90 29 29)"/>`:"";
+  const tails=name==="Legendary"?`<path d="M20 44l-4 12l6-3l4 5l3-11Z M38 44l4 12l-6-3l-4 5l-3-11Z" fill="${e?T[2]:"rgba(127,127,127,.25)"}"/>`:"";
+  return `<div class="tf${e?" got":""}"><svg viewBox="0 0 58 60" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T[3]}"/><stop offset="1" stop-color="${T[2]}"/></linearGradient></defs>${tails}
+    <path d="${path}" fill="${e?`url(#${id})`:"rgba(127,127,127,.12)"}" stroke="${e?"rgba(255,255,255,.55)":"rgba(127,127,127,.35)"}" stroke-width="${e?1.2:1.4}" ${e?"":'stroke-dasharray="3 3"'}/>${e?`<path d="${path}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3" transform="translate(29 29) scale(.84) translate(-29 -29)"/>`:""}${ring}</svg><span class="tfi">${A.icon}</span></div>`;}
 function badgeHTML(A,e,c){
   let sub;
   if(e)sub=fmtDate(e.date);
@@ -3693,26 +3732,46 @@ function badgeHTML(A,e,c){
   let bar="";
   if(!e&&A.prog){const [a,b]=A.prog(c.ctx);bar=`<div class="mini"><i style="width:${Math.min(100,a/b*100)}%"></i></div><span class="pct">${Math.min(100,Math.floor(a/b*100))}%</span>`;}
   else if(!e)bar=`<span class="pct">One session</span>`;
-  return `<button class="badge${e?"":" locked"}" data-acc="${A.id}"><div class="ic" style="${e?`background:${tierBg(A.xp)}`:""}">${A.icon}</div><b>${esc(A.name)}</b><span>${esc(sub)}</span>${bar}<span style="color:${tierOf(A.xp)[2]};font-weight:700;font-size:.66rem;margin-top:4px">${tierOf(A.xp)[1]}, ${A.xp||100} XP</span></button>`;
+  let pr=null;if(!e&&A.prog){const [a,b]=A.prog(c.ctx);pr=Math.max(0,Math.min(1,a/b));}
+  return `<button class="badge${e?"":" locked"}" data-acc="${A.id}">${tierFrame(A,e,pr)}<b>${esc(A.name)}</b><span>${esc(sub)}</span>${bar}<span style="color:${tierOf(A.xp)[2]};font-weight:700;font-size:.66rem;margin-top:4px">${tierOf(A.xp)[1]}, ${A.xp||100} XP</span></button>`;
 }
+function trophyStatus(c){if(viewer)return "";const ym=keyOf(new Date()).slice(0,7);let tier=0;try{tier=Math.min(SP_TIERS,Math.floor(seasonXP(ym)/SP_STEP));}catch(e){}
+  const wk=weekKey(keyOf(new Date())),wx=live().filter(s=>weekKey(s.date)===wk).reduce((a,s)=>a+((c.by[s.id]||{}).xp||0),0),WG=+(settings.wkGoalXP||0);let lg=null;try{lg=lgStanding();}catch(e){}
+  const tile=(act,big,lab,sub,col)=>`<button class="ts-t" data-act="${act}"${col?` style="--tc:${col}"`:""}><b>${big}</b><span>${lab}</span>${sub?`<small>${sub}</small>`:""}</button>`;
+  return `<div class="tstat">${tile("trtab-today",c.curStreak||0,c.curStreak===1?"week streak":"week streak","",c.curStreak?"#FF7A1A":"")}${tile("wkgoal",wx.toLocaleString(),"XP this week",WG?`goal ${WG.toLocaleString()}`:"set a goal",WG&&wx>=WG?"#34C759":"")}${lg?tile("trtab-league",ordN(lg.rank),LG_DIVS[lg.div][0]+" league","",LG_DIVS[lg.div][1]):""}${tile("season","T"+tier,"season pass",`of ${SP_TIERS}`,"")}</div>`;}
+let TROPHY_TAB="today";
 function renderTrophies(){
   const c=getC();
-  let html=`<div class="top"><h1>Trophies</h1>${viewer?`<button class="chip" data-go="log">Back to workouts</button>`:""}</div>${levelBlock(c.xp)}${!viewer?leagueCard():""}
-  <div class="medals">
-    <div class="medal"><span class="mdot m1">1</span><b>${c.ctx.gold}</b><span>Gold</span></div>
-    <div class="medal"><span class="mdot m2">2</span><b>${c.ctx.silver}</b><span>Silver</span></div>
-    <div class="medal"><span class="mdot m3">3</span><b>${c.ctx.bronze}</b><span>Bronze</span></div>
-  </div>
-  <p class="hint">Gold is a new best, silver your 2nd best, bronze your 3rd best, judged against everything you'd logged up to that day. Medals start once there's something to beat, so your first workout of each kind sets the bar. ${c.curStreak?`You're on a ${c.curStreak}-week streak.`:""}</p>`;
-  if(!viewer){const mo=new Date().getMonth();if(mo===11||mo===0)html+=`<button class="ins yir-card" data-act="yir"><h3>🎬 ${mo===11?new Date().getFullYear():new Date().getFullYear()-1} in review</h3><div class="xpinfo">Your year as a story video. Tap to watch and save.</div></button>`;html+=seasonCard();}
+  const tabs=viewer?[["trophies","Trophies"],["about","How XP works"]]:[["today","Today"],["trophies","Trophies"],["league","League"],["about","XP guide"]];if(!tabs.some(z=>z[0]===TROPHY_TAB))TROPHY_TAB=tabs[0][0];
+  const LBparts=levelBlock(c.xp).split('<div class="ins" style="margin-top:10px">'),LBgoal=LBparts.slice(1).filter(z=>z.includes("Weekly XP goal")).map(z=>'<div class="ins" style="margin-top:0;margin-bottom:12px">'+z).join(""),LBsvc=LBparts.slice(1).filter(z=>z.includes("Service medals")).map(z=>'<div class="ins" style="margin-top:14px">'+z).join("");
+  let html=`<div class="top"><h1>Trophies</h1>${viewer?`<button class="chip" data-go="log">Back to workouts</button>`:""}</div>${LBparts[0]}${trophyStatus(c)}
+  <div class="seg trtabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-act="trtab-${k}" aria-pressed="${TROPHY_TAB===k}">${n}</button>`).join("")}</div>`;
+  if(TROPHY_TAB==="today"&&!viewer){html+=LBgoal;
   if(!viewer){const nx=ACC.filter(A=>!c.earned[A.id]&&A.prog).map(A=>{const [a,b]=A.prog(c.ctx);return {A,a,b,r:b?a/b:0};}).filter(x=>x.r>0&&x.r<1).sort((x,y)=>y.r-x.r).slice(0,6);
     if(nx.length)html+=`<h2 class="sec">Next up</h2><div class="nxrow">${nx.map(({A,a,b,r})=>`<button class="nxc" data-acc="${A.id}"><span class="nxi">${A.icon}</span><b>${esc(A.name)}</b><small>${esc(A.pf?A.pf(c)(a)+" of "+A.pf(c)(b):Math.floor(a).toLocaleString()+" of "+b.toLocaleString())}</small><div class="mini"><i style="width:${Math.round(r*100)}%"></i></div><em>${Math.round(r*100)}% · +${A.xp||100} XP</em></button>`).join("")}</div>`;}
   if(!viewer)html+=questCard();
   if(!viewer)html+=challengesHTML(c);
   if(!viewer){const f=freezeInfo(c);html+=`<div class="ins"><div class="row2"><div><h3>🧊 Streak freezes</h3><div class="xpinfo">${f.avail} available. Earn one for every perfect week.</div></div>${f.canUse?`<button class="chip" data-act="freeze" style="background:#2F9BD6;color:#fff">Use on last week</button>`:""}</div><p class="hint">A freeze covers a week with no workouts so your weekly streak doesn't break, for sick weeks or travel.${f.canUse?" Last week was empty, so your streak is at risk. Use a freeze to save it.":""}</p></div>`;}
+  if(!viewer){const mo=new Date().getMonth();if(mo===11||mo===0)html+=`<button class="ins yir-card" data-act="yir"><h3>🎬 ${mo===11?new Date().getFullYear():new Date().getFullYear()-1} in review</h3><div class="xpinfo">Your year as a story video. Tap to watch and save.</div></button>`;}
+  }
+  if(TROPHY_TAB==="league"&&!viewer){html+=leagueCard()+seasonCard();}
+  if(TROPHY_TAB==="trophies"){
+  html+=LBsvc+`<div class="medals">
+    <div class="medal"><span class="mdot m1">1</span><b>${c.ctx.gold}</b><span>Gold</span></div>
+    <div class="medal"><span class="mdot m2">2</span><b>${c.ctx.silver}</b><span>Silver</span></div>
+    <div class="medal"><span class="mdot m3">3</span><b>${c.ctx.bronze}</b><span>Bronze</span></div>
+  </div>
+  <p class="hint">Gold is a new best, silver your 2nd best, bronze your 3rd best, judged against everything you'd logged up to that day. Medals start once there's something to beat, so your first workout of each kind sets the bar. ${c.curStreak?`You're on a ${c.curStreak}-week streak.`:""}</p>`;
   if(c.ctx.monthBadges.length||c.ltDone.length){
     html+=`<h2 class="sec">Badge shelf</h2><div class="badges">${c.ltDone.map(g=>`<button class="badge" data-lg="${g.id}"><div class="ic" style="background:${tierBg(500)}">${LT_KINDS[g.kind].icon}</div><b>${esc(ltTitle(g))}</b><span>Goal achieved ${fmtDate(g.done,{month:"short",year:"numeric"})}</span><span style="color:${tierOf(500)[2]};font-weight:700;font-size:.66rem;margin-top:4px">Legendary, 500 XP</span></button>`).join("")}${c.ctx.monthBadges.slice().reverse().map(k=>{const d=parseDate(k+"-01");return `<div class="badge"><div class="ic" style="background:linear-gradient(145deg,${MONTH_HUES[d.getMonth()]}aa,${MONTH_HUES[d.getMonth()]});color:#fff;font-family:var(--num);font-weight:800;font-size:1.1rem">${d.toLocaleDateString(undefined,{month:"short"}).toUpperCase()}</div><b>Perfect ${d.toLocaleDateString(undefined,{month:"long"})}</b><span>${d.getFullYear()}</span></div>`;}).join("")}</div>`;
   }
+  const got=ACC.filter(A=>c.earned[A.id]).length;
+  html+=`<div class="tchips" style="margin:22px 0 -10px">${TIERS.slice().reverse().map(t=>`<span class="tchip" style="background:linear-gradient(145deg,${t[3]},${t[2]});color:#fff">${t[1]} ${t[0]?t[0]+"+":"<100"} XP</span>`).join("")}</div>
+  <h2 class="sec">Accolades <span style="font-size:1rem;color:var(--muted);font-weight:600">${got} of ${ACC.length}</span></h2>
+  <div class="seg" style="margin-bottom:12px">${[["next","Next up"],["earned",`Earned (${got})`],["all","All"]].map(([k,n])=>`<button data-act="tfilter" data-f="${k}" aria-pressed="${trophyFilter===k}">${n}</button>`).join("")}</div>
+  <div class="badges">${(()=>{let L;if(trophyFilter==="earned")L=ACC.filter(A=>c.earned[A.id]);else if(trophyFilter==="all")L=[...ACC.filter(A=>c.earned[A.id]),...ACC.filter(A=>!c.earned[A.id])];else L=ACC.filter(A=>!c.earned[A.id]&&A.prog).map(A=>{const [a,b]=A.prog(c.ctx);return {A,r:b?a/b:0};}).filter(x=>x.r>0).sort((x,y)=>y.r-x.r).slice(0,12).map(x=>x.A);
+    return L.length?L.map(A=>badgeHTML(A,c.earned[A.id],c)).join(""):`<div class="empty" style="grid-column:1/-1">${trophyFilter==="earned"?"No accolades yet. Log a workout to earn your first.":"Log more workouts to see which accolades you're closest to."}</div>`;})()}</div>
+  ${trophyFilter==="next"?`<p class="hint">The 12 accolades you're closest to unlocking.</p>`:""}`;
   html+=`<h2 class="sec">Recent</h2>`;
   if(!c.timeline.length)html+=`<div class="empty">Medals and accolades you earn show up here. Log a workout to get your first.</div>`;
   else{
@@ -3724,16 +3783,11 @@ function renderTrophies(){
     }
     html+=`<div class="tlist">${rows.slice(0,12).join("")}</div>`;
   }
-  const got=ACC.filter(A=>c.earned[A.id]).length;
-  html+=`<div class="tchips" style="margin:22px 0 -10px">${TIERS.slice().reverse().map(t=>`<span class="tchip" style="background:linear-gradient(145deg,${t[3]},${t[2]});color:#fff">${t[1]} ${t[0]?t[0]+"+":"<100"} XP</span>`).join("")}</div>
-  <h2 class="sec">Accolades <span style="font-size:1rem;color:var(--muted);font-weight:600">${got} of ${ACC.length}</span></h2>
-  <div class="seg" style="margin-bottom:12px">${[["next","Next up"],["earned",`Earned (${got})`],["all","All"]].map(([k,n])=>`<button data-act="tfilter" data-f="${k}" aria-pressed="${trophyFilter===k}">${n}</button>`).join("")}</div>
-  <div class="badges">${(()=>{let L;if(trophyFilter==="earned")L=ACC.filter(A=>c.earned[A.id]);else if(trophyFilter==="all")L=[...ACC.filter(A=>c.earned[A.id]),...ACC.filter(A=>!c.earned[A.id])];else L=ACC.filter(A=>!c.earned[A.id]&&A.prog).map(A=>{const [a,b]=A.prog(c.ctx);return {A,r:b?a/b:0};}).filter(x=>x.r>0).sort((x,y)=>y.r-x.r).slice(0,12).map(x=>x.A);
-    return L.length?L.map(A=>badgeHTML(A,c.earned[A.id],c)).join(""):`<div class="empty" style="grid-column:1/-1">${trophyFilter==="earned"?"No accolades yet. Log a workout to earn your first.":"Log more workouts to see which accolades you're closest to."}</div>`;})()}</div>
-  ${trophyFilter==="next"?`<p class="hint">The 12 accolades you're closest to unlocking.</p>`:""}
-  <h2 class="sec">How XP works</h2>
+  }
+  if(TROPHY_TAB==="about"){html+=`<h2 class="sec">How XP works</h2>
   <div class="tlist" style="padding:12px 16px;font-size:.9rem;line-height:1.6;color:var(--muted)">
   Every workout earns 20 XP, plus 1 XP per minute (up to 180, weighted by how hard you rated it: 0.7× for easy, up to 1.2× for all-out), 10 XP per ${dU()==="mi"?"km run (about 16 per mile)":"km run"}, 6 per km walked, 3 per km ridden, 1 per 200 kg lifted, and 1 per 10 m climbed. Speed counts: each km run under 7:30 /km earns 6 XP for every minute faster, and runs of 3 km or more get a tier bonus (sub-6:00 +10, sub-5:00 +25, sub-4:30 +40, sub-4:00 +60, sub-3:30 +90). Rides over 18 km/h earn extra per km too. Medals add 25, 10, or 5 XP. Three workouts in a week adds a 30 XP bonus, and accolades add 50 to 600 XP. Every workout can also earn repeatable bonuses: a daily quest (20–45), day streaks (up to 50 a day), 5 workouts in a week (50), rating your effort (5), hard efforts (15), beating your recent average (25), following a plan (20), planned event sessions (25), new places (20), segment efforts (10 each), logging details (5), and morning check-ins (10). Rank-ups pay out too. Weekly challenges add 60 XP each (75 more for all three), monthly challenges 150 each (200 more for all three), weekly goals 40, and long-term goals 500. Trophy colors show their worth: Common, Uncommon, Rare, Epic, and Legendary. The weekly league pays out too: up to 250 XP for where you finish, and up to 40 XP a day for out-training the field. Each level takes 100 XP more than the last.</div>`;
+  }
   return html;
 }
 function segEfforts(g){
@@ -3881,6 +3935,8 @@ $("app").addEventListener("click",e=>{
   else if(d.act==="lsclose"){logSearch=false;logQ="";render();}
   else if(d.act==="service")openServiceClaim();
   else if(d.act==="wkgoal")openWkGoal();
+  else if(d.act&&d.act.startsWith("trtab-")){TROPHY_TAB=d.act.slice(6);UIS.play("tick");render();const tb=document.querySelector(".trtabs");if(tb){const y=tb.getBoundingClientRect().top+scrollY-70;if(scrollY>y)scrollTo({top:y});}}
+  else if(d.act==="season")openSeason();
   else if(d.act==="qreroll")rerollQuest(+t.dataset.t);
   else if(d.act==="league")openLeague();
   else if(d.act==="titles")openTitles();
@@ -5423,7 +5479,7 @@ function celebrate(id,beforeXP){
     ${dykHTML(s,' style="text-align:left"')}
     <div class="row"><button class="btn" id="cview">View workout</button><button class="btn primary" id="cdone">Done</button></div></div>`);
   requestAnimationFrame(()=>setTimeout(()=>{const f=$("cxp");if(f)f.style.width=endPct+"%";},120));
-  countUp(document.querySelector("#sheet .celeb .big"),r.xp,"+"," XP",900);haptic(L1>L0||r.medals.length?"success":"light");
+  countUp(document.querySelector("#sheet .celeb .big"),r.xp,"+"," XP",900);haptic(L1>L0||r.medals.length?"success":"light");setTimeout(()=>UIS.play(L1>L0?"levelup":acc.length?"achieve":r.medals.length?"success":"confirm"),180);
   if(!viewer){const U=unlockItems(r,L0,L1,r.xp,s.date);if(U.length)setTimeout(()=>showUnlocks(U),180);}
   $("cdone").onclick=closeSheet;$("cview").onclick=()=>openDetail(s);if($("cpr"))$("cpr").onclick=()=>openPRShare(s);if($("csv"))$("csv").onclick=()=>openServiceClaim();
   if($("c-drop"))$("c-drop").onclick=()=>{const b=$("c-drop");if(b.classList.contains("open")){closeSheet();setTimeout(openTitles,250);return;}b.classList.add("open");haptic("success");b.setAttribute("aria-label","Supply drop opened");};
@@ -7277,6 +7333,7 @@ function openSettings(){
   openSheet(`<h3>Settings</h3><p class="sub">Saved on this device and synced to your Claude account.</p>
     <button class="btn lab-entry" id="s-lab" type="button">🎛 Design lab · intros, share cards, home layouts</button>
     <button class="btn lab-entry" id="s-nudge" type="button">${nudgeBtnHTML()}</button>
+    <button class="btn lab-entry" id="s-uisnd" type="button">${UIS.on()?"🔊 App sounds: on":"🔇 App sounds: off"}</button>
     <button class="btn lab-entry" id="s-holds" type="button">🧗 Hold finder training data${settings.holdData?" · on":""}</button>
     <button class="btn lab-entry" id="s-widget" type="button">📱 Home screen widget${wgCfg().token?" · connected":""}</button>
     <h4>Your profile</h4>
@@ -13624,6 +13681,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   else if(b.dataset.act==="nextclimb")openNextClimb();
   else if(b.id==="s-nudge")toggleRestNudge();
   else if(b.id==="s-widget")openWidgetSetup();
+  else if(b.id==="s-uisnd"){UIS.set(!UIS.on());b.textContent=UIS.on()?"🔊 App sounds: on":"🔇 App sounds: off";if(UIS.on())UIS.play("success");}
   else if(b.id==="s-holds")openHoldData();
   else if(b.id==="ocrlog"){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{if(i.files[0])ocrIntoForm(i.files[0],b);};i.click();}},true);
 /* ================= Round 3: lift progression, training plans, season pass, year in review ================= */
