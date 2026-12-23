@@ -67,6 +67,15 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 .nxc{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:16px;border:0;background:var(--surface);color:var(--ink)}
 .nxc .nxi{font-size:24px}.nxc b{font-size:13px;line-height:1.25;min-height:2.5em}.nxc small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.nxc .mini{width:100%;margin:4px 0 0}.nxc em{font-style:normal;font-size:11px;font-weight:700;color:var(--xp)}
 .badge .pct{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.sg-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -18px 8px;padding:0 18px 2px;scrollbar-width:none}.sg-tabs::-webkit-scrollbar{display:none}
+.sg-tabs button{flex:none;border:0;border-radius:999px;padding:7px 12px;background:var(--chip);color:var(--ink);font:600 13px/1 inherit;font-family:inherit}.sg-tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sg-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -18px;padding:4px 18px 10px;scrollbar-width:none}.sg-row::-webkit-scrollbar{display:none}
+.sg-card{flex:0 0 92px;scroll-snap-align:start;position:relative;border:0;background:none;padding:0;color:var(--ink);text-align:left;font-family:inherit;transition:transform .12s ease}.sg-card:active{transform:scale(.96)}
+.sg-th{display:block;width:92px;height:164px;border-radius:12px;background:linear-gradient(110deg,var(--chip) 40%,var(--surface) 50%,var(--chip) 60%);background-size:300% 100%;animation:sgsh 1.4s linear infinite;box-shadow:0 0 0 1px rgba(127,127,127,.18)}
+.sg-th.ok{animation:none;background:#1c1c1f}@keyframes sgsh{to{background-position:-150% 0}}@media (prefers-reduced-motion:reduce){.sg-th{animation:none}}
+.sg-card[aria-pressed=true] .sg-th{box-shadow:0 0 0 2.5px var(--ink),0 0 0 5px var(--bg)}
+.sg-n{display:block;font-size:12px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-star{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.38);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.sg-star.on{color:#F4B63F}
 /* v68 stairmaster estimate */
 .stest:not(:empty){color:var(--stair);font-weight:600;margin-top:10px}
 /* v59 motion tracking */
@@ -6037,6 +6046,41 @@ function sendCell(x,g,cx,top,ink,acc,o){
   if(g.gc)drawGM(x,g.gl,g.gc,cx,top+48,44);else{x.font=PF.wide(48);x.textAlign="center";x.fillStyle=acc;x.fillText(g.gl,cx,top+68);}
   x.fillStyle=ink;x.textAlign="center";x.font=SXF.anton(104);if("letterSpacing" in x)x.letterSpacing="-2px";x.fillText(String(g.n),cx,top+182);if("letterSpacing" in x)x.letterSpacing="0px";
   const cap=(g.n===1?"SEND":"SENDS")+(g.fl&&o.flashes!==false?` · ${g.fl} FLASH`:"");x.globalAlpha=.72;capsT(x,cap,cx,top+214,`700 19px "Barlow",system-ui,sans-serif`,19*.16,"center");x.globalAlpha=1;}
+/* ---------- share style gallery: categories, live thumbnails of this session in each style, favourites and recents ---------- */
+function shareCatalog(s,hasRoute){
+  const R=[...(hasRoute?[["flow","Flow"],["ridge","Ridge"],["contour","Contour"],["bloom","Bloom"],["barcode","Barcode"],["strata","Strata"]]:[]),...(s.type==="climb"&&(s.probs||[]).some(p=>p.res!=="attempt")?[["chroma","Chroma"],["stars","Stars"]]:[]),...(s.type==="lift"&&(s.ex||[]).length?[["weave","Weave"],["burst","Burst"]]:[]),["year","Year"]];
+  return [["Essentials",[["classic","Classic"],["week","Weekday"],["splits","Splits"],["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[]),["giant","Giant"],["cover","Cover"],["frame","Frame"]]],
+    ["Pub mat",[["endure","Endurance"],["pposter","Poster"],["zine","Zine"],["signal","Signal"],["earth","Earth"],["graphic","Graphic"]]],
+    ["Editorial",[["riso","Riso"],["inline","Inline"],["fill","Fill"]]],["3D",[...(hasRoute?[["d3route","Terrain"]]:[]),["d3block","Block"]]],["Data art",R]];}
+function shareGalleryHTML(s,o,hasRoute){
+  const C=shareCatalog(s,hasRoute),all=C.flatMap(([,L])=>L),name=Object.fromEntries(all),fav=(settings.shareFavs||[]).filter(v=>name[v]),rec=(settings.shareRecent||[]).filter(v=>name[v]).slice(0,8);
+  const tabs=[...(fav.length?[["★ Favourites",fav]]:[]),...(rec.length?[["Recent",rec]]:[]),...C.map(([n,L])=>[n,L.map(z=>z[0])]),["All",all.map(z=>z[0])]];
+  const cur=tabs.findIndex(([,L])=>L.includes(o.style)),ti=Math.max(0,cur);
+  const card=v=>`<button class="sg-card" data-v="${v}" aria-pressed="${o.style===v}" aria-label="${esc(name[v])} style"><canvas class="sg-th" width="108" height="192" data-th="${v}"></canvas><span class="sg-n">${esc(name[v])}</span><span class="sg-star${fav.includes(v)?" on":""}" data-fav="${v}" role="button" aria-label="${fav.includes(v)?"Remove from":"Add to"} favourites">★</span></button>`;
+  return `<div class="sg-tabs" id="sg-tabs">${tabs.map(([n],k)=>`<button data-sgt="${k}" aria-pressed="${k===ti}">${esc(n)}</button>`).join("")}</div>
+    ${tabs.map(([n,L],k)=>`<div class="sg-row" id="o-styleG${k}" data-sgp="${k}"${k===ti?"":" hidden"}>${L.map(card).join("")}</div>`).join("")}
+    <p class="hint" style="margin:4px 0 0">Tap ★ to keep a style in Favourites.</p>`;}
+const SG_THUMBS=new Map();
+function wireShareGallery(s,o,render){
+  const sh=$("sopts");if(!sh)return;let q=[],running=false,gen=0;
+  const key=v=>[s.id,v,o.bg,o.accent,o.color,o.photo||o.upimg||"",o.size].join("|");
+  const paint=(cv,img)=>{const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);const k=Math.max(cv.width/img.width,cv.height/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,(cv.width-w)/2,(cv.height-h)/2,w,h);cv.classList.add("ok");};
+  const pump=async()=>{if(running)return;running=true;const my=gen;
+    while(q.length&&my===gen&&sh.isConnected){const cv=q.shift();if(!cv.isConnected||cv.closest("[hidden]"))continue;const v=cv.dataset.th,k=key(v);
+      if(SG_THUMBS.has(k)){paint(cv,SG_THUMBS.get(k));continue;}
+      try{const oo={...o,style:v,size:"story",multi:[],depth:false,motion:false,spStk:null};const c=v==="classic"?await drawShare(s,oo):await drawPoster(s,oo);if(c){const sm=document.createElement("canvas");sm.width=216;sm.height=384;const sx=sm.getContext("2d");sx.fillStyle="#1c1c1f";sx.fillRect(0,0,216,384);const kk=Math.min(216/c.width,384/c.height);sx.drawImage(c,(216-c.width*kk)/2,(384-c.height*kk)/2,c.width*kk,c.height*kk);c.width=c.height=0;SG_THUMBS.set(k,sm);if(SG_THUMBS.size>80)SG_THUMBS.delete(SG_THUMBS.keys().next().value);paint(cv,sm);}}catch(e){console.warn("thumb",v,e);}
+      await new Promise(r=>setTimeout(r,30));}
+    running=false;};
+  const queueVisible=()=>{gen++;running=false;q=[...sh.querySelectorAll(".sg-row:not([hidden]) canvas[data-th]")];const pv=q.findIndex(cv=>cv.dataset.th===o.style);if(pv>0)q.unshift(q.splice(pv,1)[0]);setTimeout(pump,250);};
+  sh.querySelectorAll("[data-sgt]").forEach(b=>b.onclick=()=>{sh.querySelectorAll("[data-sgt]").forEach(z=>z.setAttribute("aria-pressed",z===b));sh.querySelectorAll("[data-sgp]").forEach(r=>r.hidden=r.dataset.sgp!==b.dataset.sgt);queueVisible();});
+  // stars: handled before the card's own click
+  sh.addEventListener("click",e=>{const st=e.target.closest("[data-fav]");if(!st)return;e.stopPropagation();e.preventDefault();const v=st.dataset.fav,F=new Set(settings.shareFavs||[]);F.has(v)?F.delete(v):F.add(v);settings.shareFavs=[...F];settings.updatedAt=Date.now();saveLocal();pushSettings();
+    sh.querySelectorAll(`[data-fav="${v}"]`).forEach(z=>z.classList.toggle("on",F.has(v)));try{haptic("light");}catch(_){}toast(F.has(v)?"Added to Favourites":"Removed from Favourites");},true);
+  sh.addEventListener("click",e=>{const b=e.target.closest(".sg-card");if(!b)return;const v=b.dataset.v,R=(settings.shareRecent||[]).filter(z=>z!==v);R.unshift(v);settings.shareRecent=R.slice(0,8);saveLocal();
+    b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});});
+  queueVisible();
+  return {refresh:()=>{queueVisible();}};
+}
 async function drawPoster(s,o){GM_TAPE=isB24(placeName(s));
   try{await document.fonts.load('100px "WkAnton"');}catch(e){}
   if(PM_STYLES.includes(o.style))return drawPubmat(s,o);
@@ -7060,8 +7104,7 @@ function openShare(s){
     <button class="btn anim-entry" id="sanim" type="button">▶ Animate it · save as a video</button>
     <p class="hint" id="shint">You can also press and hold the image above and choose "Save to Photos".</p>
     <div class="opts" style="--c:#F5F5F7;--ct:#000" id="sopts" data-style="${o.style}" data-logo="${o.logo}" data-bg="${o.bg}">
-      <div class="plabel">Style</div>${segH("o-style","style",[["classic","Classic"],["week","Weekday"],["splits","Splits"]])}${segH("o-style2","style",[["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[])])}${segH("o-style3","style",[["giant","Giant"],["cover","Cover"],["frame","Frame"]])}<div class="plabel">Pub mat</div>${segH("o-style4","style",[["endure","Endurance"],["pposter","Poster"],["zine","Zine"]])}${segH("o-style5","style",[["signal","Signal"],["earth","Earth"],["graphic","Graphic"]])}<div class="plabel">3D</div>${segH("o-style6","style",[...(hasRoute?[["d3route","Terrain"]]:[]),["d3block","Block"]])}<div class="plabel">Editorial</div>${segH("o-style7","style",[["riso","Riso"],["inline","Inline"],["fill","Fill"]])}${(()=>{const R=[...(hasRoute?[["flow","Flow"],["ridge","Ridge"],["contour","Contour"],["bloom","Bloom"],["barcode","Barcode"],["strata","Strata"]]:[]),...(s.type==="climb"&&(s.probs||[]).some(p=>p.res!=="attempt")?[["chroma","Chroma"],["stars","Stars"]]:[]),...(s.type==="lift"&&(s.ex||[]).length?[["weave","Weave"],["burst","Burst"]]:[]),["year","Year"]];
-        const rows=[];for(let i=0;i<R.length;i+=3)rows.push(R.slice(i,i+3));return `<div class="plabel">Data art</div>`+rows.map((r,i)=>segH("o-style"+(8+i*0)+(i?"_"+i:""),"style",r)).join("");})()}
+      <div class="plabel">Style</div>${shareGalleryHTML(s,o,hasRoute)}
       ${multiPeers(s).length||multiOther(s).length?`<div class="plabel">Add more ${s.type==="run"?"runs":"sessions"}</div><div class="tchips" id="o-multi">${multiPeers(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z))} · ${esc(z.dist>0?shortDist(z.dist):fmtClock(z.dur||0))}${hasMedals(z)?" 🏅":""}</button>`).join("")}${multiOther(s).length?`<button class="tchip" id="o-moreday" aria-expanded="false">Other days…</button>`:""}</div><div class="tchips" id="o-multi2" hidden style="margin-top:8px;max-height:220px;overflow:auto">${multiOther(s).map(z=>`<button class="tchip" data-id="${esc(z.id)}" aria-pressed="false">${esc(effortName(z,s))} · ${esc(z.dist>0?shortDist(z.dist):fmtClock(z.dur||0))}${hasMedals(z)?" 🏅":""}</button>`).join("")}</div><p class="hint" style="margin-top:6px">Same day or other days, shown together as a table with a total (Classic style). Turn on PR card to put all their PRs in one card. 🏅 = has PRs.</p>`:""}
       <div class="oc"><div class="plabel">Layout</div>${segH("o-layout","layout",[["stack","Stacked"],["list","List"],["row","Row"],["grid","Grid"],["hero","Big"]])}</div>
       <div class="op"><div class="hdonly"><div class="plabel">Headline</div>${segH("o-head","head",[["day","Weekday"],["title","Title"],["type","Activity"]])}</div>
@@ -7090,8 +7133,10 @@ function openShare(s){
   const sposShow=()=>{const w=$("o-sposw");if(!w)return;w.hidden=!o.sends;const h=$("o-sposh"),fit=o.size==="fit";
     if($("o-spos"))$("o-spos").classList.toggle("off",fit);
     if(h)h.textContent=fit?"Pick Story or Square to place the sends anywhere; Fit to content has no spare room.":o.spos==="auto"?"Tap a spot on the grid to move the sends there.":"The rest of the layout stays where it is.";};
+  let SG=null,sgSig="";
   const redraw=async()=>{
     if(busy){again=true;return;}busy=true;if($("sopts"))$("sopts").dataset.bg=o.bg;saveLook();
+    {const sig=[o.bg,o.accent,o.color,o.photo||o.upimg||""].join("|");if(SG&&sgSig&&sig!==sgSig)setTimeout(()=>SG.refresh(),400);sgSig=sig;}
     if(o.glogo&&o.glogo!=="none"&&o._gp&&!o._g)o._g=await gymAssets(o._gp);
     const placed=sendsPlaced(s,o),uni=!!(o.depth&&o.bg==="photo"&&o.style!=="classic"&&!(o.dlayer==="head"&&DEPTH_INNER.includes(o.style)));
     const oo={...o,...(placed?{sends:false}:{}),...(uni?{depth:false}:{})};
@@ -7117,6 +7162,7 @@ function openShare(s){
   if($("o-glogo"))$("o-glogo").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.glogo=b.dataset.v;$("o-glogo").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));lgShow();redraw();});
   if(!hasGL)o.glogo="none";if($("o-rcolor"))seg("o-rcolor","rcolor");
   const press=(id,v)=>$(id).querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z.dataset.v===v));
+  SG=wireShareGallery(s,o);
   document.querySelectorAll('[id^="o-style"] button').forEach(b=>b.onclick=()=>{const was=o.style;o.style=b.dataset.v;document.querySelectorAll('[id^="o-style"]').forEach(el=>press(el.id,o.style));$("sopts").dataset.style=o.style;
     if(was==="classic"&&o.style!=="classic"&&o.size==="fit"){o.size="story";press("o-size","story");}
     if(was==="classic"&&o.style!=="classic"&&s.notes&&!o.notes){o.notes=true;const nb=document.querySelector('#o-tog [data-t="notes"]');if(nb)nb.setAttribute("aria-pressed","true");}
