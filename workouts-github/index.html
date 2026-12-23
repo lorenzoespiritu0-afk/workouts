@@ -194,7 +194,7 @@ body.hm-open{overflow:hidden}
 .pwbtn{background:none;padding:6px 2px;color:var(--muted);font-weight:600;font-size:.8rem;text-decoration:underline;text-underline-offset:3px;min-height:32px}
 
 /* v49: only show switches that do something */
-#sopts:not([data-style="classic"]) .conly,#sopts:not([data-bg="photo"]) #o-ptog [data-t="bw"],#sopts:not([data-bg="photo"]):not([data-style="splits"]) #o-ptog [data-t="motion"],#sopts[data-bg="none"] #o-ptog [data-t="grain"],#sopts[data-bg="glass"] #o-ptog [data-t="grain"]{display:none}
+#sopts:not([data-style="classic"]) .conly,#sopts:not([data-bg="photo"]):not([data-bg="video"]) #o-ptog [data-t="bw"],#sopts:not([data-bg="photo"]):not([data-bg="video"]):not([data-style="splits"]) #o-ptog [data-t="motion"],#sopts[data-bg="none"] #o-ptog [data-t="grain"],#sopts[data-bg="glass"] #o-ptog [data-t="grain"]{display:none}
 
 #sopts[data-style="splits"] #o-tog [data-t="route"]{display:none}
 #sopts:not([data-bg="photo"]) #o-ptog [data-t="depth"]{display:none}
@@ -5894,7 +5894,7 @@ async function drawShare(s,o){GM_TAPE=isB24(placeName(s));
   else if(o.size==="post"){H=Math.max(1350,contentH+2*P);off=(H-contentH)/2;}
   else{H=Math.ceil(contentH+2*P);off=P;}
   c.width=W;c.height=Math.ceil(H);
-  if(o.bg==="photo"){const u=o.upimg||await photoURL(s.id);if(u){const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});if(img){const sc=Math.max(W/img.width,c.height/img.height),iw=img.width*sc,ih=img.height*sc;x.drawImage(img,(W-iw)/2,(c.height-ih)/2,iw,ih);x.fillStyle="rgba(0,0,0,.35)";x.fillRect(0,0,W,c.height);}}}
+  if(o.bg==="photo"){{const img=await shareSrc(s,o);if(img){const sc=Math.max(W/img.width,c.height/img.height),iw=img.width*sc,ih=img.height*sc;x.drawImage(img,(W-iw)/2,(c.height-ih)/2,iw,ih);x.fillStyle="rgba(0,0,0,.35)";x.fillRect(0,0,W,c.height);}}}
   else if(o.bg==="glass"){const gx=Math.round(P*.42),gy=Math.max(0,off-Math.round(P*.6)),gw=W-2*gx,gh=Math.min(c.height-gy,contentH+Math.round(P*1.2));x.save();x.fillStyle="rgba(0,0,0,.58)";x.beginPath();if(x.roundRect)x.roundRect(gx,gy,gw,gh,44);else x.rect(gx,gy,gw,gh);x.fill();x.restore();}
   else if(o.bg!=="none"){x.fillStyle=o.bg==="dark"?"#14171F":o.bg==="light"?"#F4F5F7":TYPE_HEX[s.type];x.fillRect(0,0,W,c.height);}
   x.textAlign=left?"left":"center";x.textBaseline="alphabetic";x.fillStyle=ink;x.strokeStyle=ink;x.lineJoin="round";
@@ -5998,8 +5998,7 @@ function toBW(x){
 }
 function headlineOf(s,o){return o.head==="title"?titleOf(s).toUpperCase():o.head==="type"?(TYPES[s.type]||"Workout").toUpperCase():parseDate(s.date).toLocaleDateString("en-US",{weekday:"long"}).toUpperCase();}
 async function posterBg(x,s,o,W,H,veil=1){
-  let img=null;const u=o.bg==="photo"?(o.upimg||await photoURL(s.id)):null;
-  if(u)img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});
+  const img=o.bg==="photo"?await shareSrc(s,o):null;
   if(img){x.save();const sc=Math.max(W/img.width,H/img.height),iw=img.width*sc,ih=img.height*sc;x.drawImage(img,(W-iw)/2,(H-ih)/2,iw,ih);
     if(o.motion){for(let k=1;k<=8;k++){x.globalAlpha=.11;const d=k*9;x.drawImage(img,(W-iw)/2-d,(H-ih)/2,iw,ih);x.drawImage(img,(W-iw)/2+d,(H-ih)/2,iw,ih);}x.globalAlpha=1;}x.restore();
     if(o.bw)toBW(x);
@@ -6012,7 +6011,7 @@ async function posterBg(x,s,o,W,H,veil=1){
     const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,S.b);g.addColorStop(1,"#0B0B0F");x.fillStyle=g;x.fillRect(0,0,W,H);const r=x.createRadialGradient(W*.8,H*.15,10,W*.8,H*.15,W*.9);r.addColorStop(0,S.a+"99");r.addColorStop(1,S.a+"00");x.fillStyle=r;x.fillRect(0,0,W,H);
     x.save();x.globalAlpha=.08;x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font=`${Math.round(W*.9)}px system-ui,sans-serif`;x.fillText(S.ic,W*.62,H*.6);x.restore();}
   if(o.grain&&(img||(o.bg!=="none"&&o.bg!=="glass"))){const n=document.createElement("canvas");n.width=n.height=160;const nx=n.getContext("2d"),d=nx.createImageData(160,160);
-    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    let seed=7+GRAIN_SEED*7919;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
     for(let i=0;i<d.data.length;i+=4){const v=rnd()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=26;}nx.putImageData(d,0,0);
     x.save();x.fillStyle=x.createPattern(n,"repeat");x.globalCompositeOperation="overlay";x.fillRect(0,0,W,H);x.restore();}
 }
@@ -6101,6 +6100,11 @@ async function drawTrace(s,o){
   return c;
 }
 let GM_TAPE=false;
+// video in the share designs: GRAIN_SEED moves the film grain each frame; o.vframe (a canvas) stands in for the photo
+let GRAIN_SEED=0;
+async function shareSrc(s,o){if(o.vframe)return o.vframe;const u=o.upimg||await photoURL(s.id);if(!u)return null;return await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});}
+// the options a renderer sees: a video background acts as the photo (its still frame in the preview)
+const vidO=o=>o.bg==="video"?{...o,bg:o.vstill?"photo":"dark",upimg:o.vstill||null,depth:false,size:o.size==="fit"?"story":o.size}:o;
 const isB24=name=>/^boulder ?24$/i.test(String(name||"").trim());
 /* a sends-by-grade cell: the grade mark, then the count set large in condensed type, then a small tracked caption */
 function sendCell(x,g,cx,top,ink,acc,o){
@@ -6124,12 +6128,12 @@ function shareGalleryHTML(s,o,hasRoute){
 const SG_THUMBS=new Map();
 function wireShareGallery(s,o,render){
   const sh=$("sopts");if(!sh)return;let q=[],running=false,gen=0;
-  const key=v=>[s.id,v,o.bg,o.accent,o.color,o.photo||o.upimg||"",o.size].join("|");
+  const key=v=>[s.id,v,o.bg,o.accent,o.color,o.photo||o.upimg||o.vstill||"",o.size].join("|");
   const paint=(cv,img)=>{const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);const k=Math.max(cv.width/img.width,cv.height/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,(cv.width-w)/2,(cv.height-h)/2,w,h);cv.classList.add("ok");};
   const pump=async()=>{if(running)return;running=true;const my=gen;
     while(q.length&&my===gen&&sh.isConnected){const cv=q.shift();if(!cv.isConnected||cv.closest("[hidden]"))continue;const v=cv.dataset.th,k=key(v);
       if(SG_THUMBS.has(k)){paint(cv,SG_THUMBS.get(k));continue;}
-      try{const oo={...o,style:v,size:"story",multi:[],depth:false,motion:false,spStk:null};const c=v==="classic"?await drawShare(s,oo):await drawPoster(s,oo);if(c){const sm=document.createElement("canvas");sm.width=216;sm.height=384;const sx=sm.getContext("2d");sx.fillStyle="#1c1c1f";sx.fillRect(0,0,216,384);const kk=Math.min(216/c.width,384/c.height);sx.drawImage(c,(216-c.width*kk)/2,(384-c.height*kk)/2,c.width*kk,c.height*kk);c.width=c.height=0;SG_THUMBS.set(k,sm);if(SG_THUMBS.size>80)SG_THUMBS.delete(SG_THUMBS.keys().next().value);paint(cv,sm);}}catch(e){console.warn("thumb",v,e);}
+      try{const oo={...vidO(o),style:v,size:"story",multi:[],depth:false,motion:false,spStk:null};const c=v==="classic"?await drawShare(s,oo):await drawPoster(s,oo);if(c){const sm=document.createElement("canvas");sm.width=216;sm.height=384;const sx=sm.getContext("2d");sx.fillStyle="#1c1c1f";sx.fillRect(0,0,216,384);const kk=Math.min(216/c.width,384/c.height);sx.drawImage(c,(216-c.width*kk)/2,(384-c.height*kk)/2,c.width*kk,c.height*kk);c.width=c.height=0;SG_THUMBS.set(k,sm);if(SG_THUMBS.size>80)SG_THUMBS.delete(SG_THUMBS.keys().next().value);paint(cv,sm);}}catch(e){console.warn("thumb",v,e);}
       await new Promise(r=>setTimeout(r,30));}
     running=false;};
   const queueVisible=()=>{gen++;running=false;q=[...sh.querySelectorAll(".sg-row:not([hidden]) canvas[data-th]")];const pv=q.findIndex(cv=>cv.dataset.th===o.style);if(pv>0)q.unshift(q.splice(pv,1)[0]);setTimeout(pump,250);};
@@ -6341,7 +6345,7 @@ function sigPalOf(acc,o){if(o&&o.sigPal&&SIG_PAL[o.sigPal])return SIG_PAL[o.sigP
 // gradient map with any number of stops: grain first so the grain takes the colours, then contrast, then the map
 function gradMap(gx,W,H,P,noise,gain,pivot){const id=gx.getImageData(0,0,W,H),d=id.data,st=P.map(h=>{const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255];}),N=st.length-1,lut=new Uint8ClampedArray(768);
   for(let v=0;v<256;v++){const f=v/255*N,k=Math.min(N-1,Math.floor(f)),u=f-k;for(let ch=0;ch<3;ch++)lut[v*3+ch]=st[k][ch]+(st[k+1][ch]-st[k][ch])*u;}
-  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  let seed=11+GRAIN_SEED*7919;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let i=0;i<d.length;i+=4){let v=.299*d[i]+.587*d[i+1]+.114*d[i+2];v+=(rnd()+rnd()+rnd()-1.5)*noise;v=(v-pivot)*gain;v=v<0?0:v>255?255:v|0;d[i]=lut[v*3];d[i+1]=lut[v*3+1];d[i+2]=lut[v*3+2];}
   gx.putImageData(id,0,0);}
 // the grey light a Signal-family poster is mapped from: the photo, or light falling through the frame with the route burning in it
@@ -6351,9 +6355,9 @@ function sigBase(s,img,W,H,top,route,blobs,box){const g=document.createElement("
     if(route){gx.save();gx.lineCap=gx.lineJoin="round";const [bx0,by0,bw0,bh0]=box||[W*.12,Math.max(top,H*.12)+40,W*.76,H*.62-Math.max(0,top-H*.12)];pmRoute(gx,s,bx0,by0,bw0,bh0,()=>{gx.strokeStyle="rgba(255,255,255,.4)";gx.lineWidth=60;gx.filter="blur(26px)";gx.stroke();gx.filter="none";gx.strokeStyle="rgba(255,255,255,.9)";gx.lineWidth=12;gx.stroke();});gx.restore();}}
   return g;}
 function sigFloor(gx,W,H,from,k){const bf=gx.createLinearGradient(0,H*from,0,H);bf.addColorStop(0,"rgba(0,0,0,0)");bf.addColorStop(1,`rgba(0,0,0,${k})`);gx.fillStyle=bf;gx.fillRect(0,H*from,W,H*(1-from));}
-async function pmImg(s,o){const u=o.bg==="photo"?(o.upimg||await photoURL(s.id)):null;if(!u)return null;return await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});}
+async function pmImg(s,o){return o.bg==="photo"?await shareSrc(s,o):null;}
 function pmCover(x,img,X,Y,W,H){const sc=Math.max(W/img.width,H/img.height),iw=img.width*sc,ih=img.height*sc;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-iw)/2,Y+(H-ih)/2,iw,ih);x.restore();}
-function pmGrain(x,W,H,a){const n=document.createElement("canvas");n.width=n.height=180;const nx=n.getContext("2d"),d=nx.createImageData(180,180);let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function pmGrain(x,W,H,a){const n=document.createElement("canvas");n.width=n.height=180;const nx=n.getContext("2d"),d=nx.createImageData(180,180);let seed=11+GRAIN_SEED*7919;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let i=0;i<d.data.length;i+=4){const v=rnd()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=a||34;}nx.putImageData(d,0,0);x.save();x.fillStyle=x.createPattern(n,"repeat");x.globalCompositeOperation="overlay";x.fillRect(0,0,W,H);x.restore();}
 const pmDD=d=>{const [y,m,dd]=d.split("-");return `${dd}.${m}.${y.slice(2)}`;};
 function pmRoute(x,s,X,Y,W,H,draw){const Pj=projector(s.track,W,H,10);x.beginPath();s.track.forEach((_,i)=>{const [a,b]=Pj(i);i?x.lineTo(X+a,Y+b):x.moveTo(X+a,Y+b);});draw();}
@@ -6383,7 +6387,7 @@ async function drawPubmat(s,o){
     // Thermal: the frame read by a heat camera; seven-stop heat map, scan lines, a heat scale whose ticks are the stats, the number burning at the foot
     const P=["#020107","#1B0C41","#5B1270","#B3305A","#F2632B","#FBB13C","#FCF6C0"],story=H>1700,M=64,g=sigBase(s,img,W,H,0,route,[[.5,.55,.7,.95],[.2,.85,.45,.6],[.85,.3,.35,.5]],[W*.07,H*(story?.2:.16),W*.6,H*.42]),gx=g.getContext("2d");
     sigFloor(gx,W,H,.6,.9);gradMap(gx,W,H,P,46,1.3,40);x.drawImage(g,0,0);g.width=g.height=0;
-    x.fillStyle="rgba(0,0,0,.2)";for(let yy=0;yy<H;yy+=4)x.fillRect(0,yy,W,1.5);
+    x.fillStyle="rgba(0,0,0,.2)";for(let yy=GRAIN_SEED%4;yy<H;yy+=4)x.fillRect(0,yy,W,1.5);
     const lite=P[6],topY=story?230:M+20,botY=story?H-250:H-M;x.fillStyle=lite;
     capsT(x,pmDD(s.date),M,topY,BAR(22,600),22*.14,"left");if(place)capsT(x,place.toUpperCase(),W-M,topY,BAR(22,600),22*.14,"right");
     // the scale bar
@@ -6401,7 +6405,7 @@ async function drawPubmat(s,o){
     // Static: the photo broken into speckle, one light colour on black, a halo bleeding from the brightest parts; the number runs up the right edge
     const P=sigPalOf(acc,o),bg=P[0],lite=P[3],halo=P[2],story=H>1700,M=64,g=sigBase(s,img,W,H,0,route,[[.35,.4,.6,.95],[.6,.8,.5,.7]],[W*.07,H*(story?.18:.14),W*.62,H*.46]),gx=g.getContext("2d");sigFloor(gx,W,H,.55,.95);
     const sw=W/2|0,sh=H/2|0,sm=document.createElement("canvas");sm.width=sw;sm.height=sh;const sx=sm.getContext("2d");sx.drawImage(g,0,0,sw,sh);
-    const id=sx.getImageData(0,0,sw,sh),d=id.data,[lr,lg,lb]=[1,3,5].map(k=>parseInt(lite.substr(k,2),16));let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const id=sx.getImageData(0,0,sw,sh),d=id.data,[lr,lg,lb]=[1,3,5].map(k=>parseInt(lite.substr(k,2),16));let seed=5+GRAIN_SEED*7919;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
     const hl=document.createElement("canvas");hl.width=sw;hl.height=sh;const hx=hl.getContext("2d"),hd=hx.createImageData(sw,sh);
     for(let i=0;i<d.length;i+=4){let v=(.299*d[i]+.587*d[i+1]+.114*d[i+2]-30)*1.35/255;v=v<0?0:v>1?1:v;const on=rnd()<Math.pow(v,1.6);d[i]=lr;d[i+1]=lg;d[i+2]=lb;d[i+3]=on?255:0;hd.data[i]=hd.data[i+1]=hd.data[i+2]=255;hd.data[i+3]=v>.72?Math.round((v-.72)/.28*255):0;}
     sx.putImageData(id,0,0);hx.putImageData(hd,0,0);g.width=g.height=0;
@@ -6438,7 +6442,7 @@ async function drawPubmat(s,o){
     // grain before the map so the grain is coloured too, then contrast, then the map
     const id=gx.getImageData(0,0,W,H),d=id.data,stops=P.map(h=>{const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255];}),lut=new Uint8ClampedArray(256*3);
     for(let v=0;v<256;v++){const f=v/255*3,k=Math.min(2,Math.floor(f)),u=f-k;for(let ch=0;ch<3;ch++)lut[v*3+ch]=stops[k][ch]+(stops[k+1][ch]-stops[k][ch])*u;}
-    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    let seed=7+GRAIN_SEED*7919;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
     for(let i=0;i<d.length;i+=4){let v=.299*d[i]+.587*d[i+1]+.114*d[i+2];v+=(rnd()+rnd()+rnd()-1.5)*70;v=(v-70)*1.45;v=v<0?0:v>255?255:v|0;d[i]=lut[v*3];d[i+1]=lut[v*3+1];d[i+2]=lut[v*3+2];}
     x.putImageData(id,0,0);g.width=g.height=0;
     const lite=P[3],dimS=P[2],M=60;
@@ -6475,7 +6479,7 @@ async function drawPubmat(s,o){
       x.fillStyle=sage;x.fillRect(M,y+104,W-2*M,2);y+=130;});
     x.font=SER(30);x.fillStyle=ink;x.fillText(place||TYPES[s.type]||"",M,H-(H>1500?150:70));x.font=MONO(22);x.textAlign="right";x.fillText(pmDD(s.date),W-M,H-(H>1500?150:70));
     // paper fibre
-    if(!clear){let seed=3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;x.save();x.strokeStyle="rgba(59,52,40,.07)";x.lineWidth=1;for(let i=0;i<900;i++){const px=rnd()*W,py=rnd()*H,an=rnd()*6.3,l=4+rnd()*14;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(an)*l,py+Math.sin(an)*l);x.stroke();}x.restore();pmGrain(x,W,H,20);}
+    if(!clear){let seed=3+GRAIN_SEED*7919;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;x.save();x.strokeStyle="rgba(59,52,40,.07)";x.lineWidth=1;for(let i=0;i<900;i++){const px=rnd()*W,py=rnd()*H,an=rnd()*6.3,l=4+rnd()*14;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(an)*l,py+Math.sin(an)*l);x.stroke();}x.restore();pmGrain(x,W,H,20);}
     return c;}
   if(o.style==="graphic"){
     // Graphic: two flat spot colours; the number as ultra-condensed type edge to edge; a dense column of tiny repeated words; mirrored corner labels; wheatpaste wrinkles
@@ -6500,7 +6504,7 @@ async function drawPubmat(s,o){
     x.fillStyle=fieldC;x.font=`600 24px "Barlow",system-ui,sans-serif`;[ST[0]&&`${ST[0].v} ${ST[0].l.toLowerCase()}`,ST[1]&&`${ST[1].v} ${ST[1].l.toLowerCase()}`,place||fmtDate(s.date,{month:"long",day:"numeric"})].filter(Boolean).forEach((t,i)=>x.fillText(t,W*.58,by+bh*.34+i*32,W*.38));
     x.fillStyle=ink;x.font=`800 22px "Barlow",system-ui,sans-serif`;x.textAlign="right";x.fillText(`©${s.date.slice(0,4)}`,W-M,by-24);x.textAlign="left";
     // wheatpaste: soft wrinkles of light and shadow
-    if(!clear){let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;x.save();for(let i=0;i<14;i++){const x1=rnd()*W,y1=rnd()*H,an=rnd()*3.1,l=200+rnd()*500;const gr=x.createLinearGradient(x1,y1,x1+Math.cos(an+1.57)*24,y1+Math.sin(an+1.57)*24);gr.addColorStop(0,"rgba(255,255,255,0)");gr.addColorStop(.5,i%2?"rgba(255,255,255,.12)":"rgba(0,0,0,.1)");gr.addColorStop(1,"rgba(255,255,255,0)");x.strokeStyle=gr;x.lineWidth=24;x.beginPath();x.moveTo(x1,y1);x.quadraticCurveTo(x1+Math.cos(an)*l*.5+30,y1+Math.sin(an)*l*.5-30,x1+Math.cos(an)*l,y1+Math.sin(an)*l);x.stroke();}x.restore();pmGrain(x,W,H,26);}
+    if(!clear){let seed=5+GRAIN_SEED*7919;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;x.save();for(let i=0;i<14;i++){const x1=rnd()*W,y1=rnd()*H,an=rnd()*3.1,l=200+rnd()*500;const gr=x.createLinearGradient(x1,y1,x1+Math.cos(an+1.57)*24,y1+Math.sin(an+1.57)*24);gr.addColorStop(0,"rgba(255,255,255,0)");gr.addColorStop(.5,i%2?"rgba(255,255,255,.12)":"rgba(0,0,0,.1)");gr.addColorStop(1,"rgba(255,255,255,0)");x.strokeStyle=gr;x.lineWidth=24;x.beginPath();x.moveTo(x1,y1);x.quadraticCurveTo(x1+Math.cos(an)*l*.5+30,y1+Math.sin(an)*l*.5-30,x1+Math.cos(an)*l,y1+Math.sin(an)*l);x.stroke();}x.restore();pmGrain(x,W,H,26);}
     return c;}
   return drawPubmat(s,{...o,style:"signal"});
 }
@@ -6668,12 +6672,13 @@ async function drawEdi(s,o){
    Strata (one layer per km, thicker when slower), Chroma (each problem a colour band), Stars (each circuit a constellation),
    Weave (sets woven as threads), Burst (each set a spoke), Year (every day of the year as a square) ================= */
 const ART_STYLES=["contour","bloom","barcode","strata","chroma","stars","weave","burst","year","cairn","tally","clock"];
-function artFrame(x,W,H,o,story,clear,dark){const bg=dark?"#0D0D10":"#EFEBE2";if(!clear){x.fillStyle=bg;x.fillRect(0,0,W,H);}return {bg,ink:dark?"#F2EFE8":"#141414"};}
+function artFrame(x,W,H,o,story,clear,dark){const bg=dark?"#0D0D10":"#EFEBE2";if(!clear){x.fillStyle=bg;x.fillRect(0,0,W,H);if(o.vframe){x.save();x.filter="grayscale(1) contrast(1.1)";pmCover(x,o.vframe,0,0,W,H);x.restore();x.save();x.globalAlpha=.74;x.fillStyle=bg;x.fillRect(0,0,W,H);x.restore();}}return {bg,ink:dark?"#F2EFE8":"#141414"};}
 function routePts(s,X,Y,Wd,Hd,max){const N=s.track.length,step=Math.max(1,Math.floor(N/(max||800))),Pj=projector(s.track,Wd,Hd,16),pts=[],idx=[];for(let i=0;i<N;i+=step){const [a,b]=Pj(i);pts.push([X+a,Y+b]);idx.push(i);}return {pts,idx};}
 function kmSplitsRaw(s){const t=s.track,cum=[0];for(let i=1;i<t.length;i++)cum.push(cum[i-1]+hav(t[i-1][0],t[i-1][1],t[i][0],t[i][1]));const unit=dU()==="mi"?1609.344:1000,out=[];let k=1,i0=0;
   for(let i=1;i<t.length;i++){if(cum[i]>=k*unit||i===t.length-1){const d=cum[i]-cum[i0],dt=(t[i][3]!=null&&t[i0][3]!=null)?t[i][3]-t[i0][3]:null;let up=0;for(let j=i0+1;j<=i;j++){const a=t[j-1][2],b=t[j][2];if(a!=null&&b!=null&&b>a)up+=b-a;}
     if(d>unit*.25)out.push({d,dt,pace:dt&&d?dt/(d/unit):null,up});i0=i;k++;}}return out;}
 async function drawArt(s,o){
+  if(!o.vframe&&o.vstill&&o.upimg===o.vstill&&o.bg==="photo"){const im=await shareSrc(s,o);if(im)o={...o,vframe:im};}
   try{await Promise.all(['100px "WkWide"','100px "WkAnton"','italic 100px "WkSerif"','24px "WkMono"','600 40px "Barlow"','800 40px "Barlow"'].map(f=>document.fonts.load(f)));}catch(e){}
   const W=1080,H=o.size==="square"?1080:o.size==="post"?1350:o.size==="poster"?1620:1920,story=H===1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="alphabetic";
   const acc=o.accent&&o.accent!=="grade"?o.accent:"#E8323C",hue=hexHue(acc),hero=heroOf(s,o),ttl=titleOf(s),place=o.place?((typeof placeName==="function"&&placeName(s))||""):"",ST=pmStats(s,o).filter(z=>!hero.v||String(z.v).indexOf(hero.v)!==0);
@@ -7207,7 +7212,7 @@ function openShare(s){
     style:"classic",head:"day",accent:"#E8323C",day:true,depth:false,splits:true,bw:true,grain:true,motion:false,upimg:null,logo:"none",glogo:"none",lcol:"volt",lpos:"bc",accOn:"none",flashes:true,spos:"auto",dlayer:"all",gy:60,gsz:"giant",glab:"off",_gp:placeOf(s)};let motionSet=false;const hasGL=!!logoOf(placeOf(s));
   /* remember the look you last used (not the stats, which depend on the activity) */
   const SPK="workouts-share-look-v1",LOOK=["style","layout","size","color","font","align","bg","shadow","outline","accent","accOn","logo","glogo","lcol","lpos","head","grain","bw","motion","rcolor","trophies","level","flashes","spos","dlayer","gy","gsz","glab"];
-  try{const sv=JSON.parse(localStorage.getItem(SPK)||"{}");for(const k of LOOK)if(sv[k]!=null)o[k]=sv[k];if(STYLE_RENAME[o.style])o.style=STYLE_RENAME[o.style];if(o.bg==="photo"&&!s.photo)o.bg="dark";if((o.style==="trace"||["d3route","flow","ridge","contour","bloom","barcode","strata"].includes(o.style))&&!hasRoute)o.style=o.style==="d3route"?"monolith":"classic";if(o.style==="classic"&&o.size==="poster")o.size="fit";}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem(SPK)||"{}");for(const k of LOOK)if(sv[k]!=null)o[k]=sv[k];if(STYLE_RENAME[o.style])o.style=STYLE_RENAME[o.style];if(o.bg==="video")o.bg="none";if(o.bg==="photo"&&!s.photo)o.bg="dark";if((o.style==="trace"||["d3route","flow","ridge","contour","bloom","barcode","strata"].includes(o.style))&&!hasRoute)o.style=o.style==="d3route"?"monolith":"classic";if(o.style==="classic"&&o.size==="poster")o.size="fit";}catch(e){}
   const saveLook=()=>{try{const sv={};for(const k of LOOK)sv[k]=o[k];localStorage.setItem(SPK,JSON.stringify(sv));}catch(e){}};
   const sameDay=live().filter(z=>z.date===s.date).length>1,canSplit=!!trackSplits(s);
   const SPU=(()=>{try{return seasonUnlocks();}catch(e){return {accents:[],stickers:[],bgs:[]};}})();
@@ -7245,26 +7250,36 @@ function openShare(s){
       <div class="plabel">App logo</div>${segH("o-logo","logo",[["none","None"],["badge","Badge"],["mark","Mark"],["word","Wordmark"]])}
       <div class="lgo"><div class="lcolw"><div class="plabel">App logo color</div>${segH("o-lcol","lcol",[["volt","Volt"],["white","White"],["black","Black"],["activity","Activity"],["text","Text"]])}</div>
       <div class="plabel">Logo position</div>${segH("o-lpos","lpos",[["tl","Top left"],["tc","Top"],["tr","Top right"],["bl","Bottom left"],["bc","Bottom"],["br","Bottom right"]])}</div>
-      <div class="plabel">Background</div>${segH("o-bg","bg",[["none","None"],["glass","Glass"],["dark","Dark"],["light","Light"],["color","Color"],["photo","Photo"],...(SPU.bgs.length?[["season","Season"]]:[])])}
+      <div class="plabel">Background</div>${segH("o-bg","bg",[["none","None"],["glass","Glass"],["dark","Dark"],["light","Light"],["color","Color"],["photo","Photo"],["video","Video"],...(SPU.bgs.length?[["season","Season"]]:[])])}
       ${SPU.stickers.length?`<div class="plabel">Season sticker</div>${segH("o-spStk","spStk",[["","None"],...SPU.stickers.slice(-4).map(ym=>[ym,seasonOf(ym).n])])}`:""}
       <button class="addex" id="o-pick" style="margin-top:10px">${s.photo?"Use a different photo":"Choose a photo"}</button><input type="file" id="o-file" accept="image/*" hidden>
+      <input type="file" id="o-vfile" accept="video/*" hidden><div id="o-vidw" hidden>
+        <button class="addex" id="o-vpick" style="margin-top:8px">Use a different video</button>
+        <div class="plabel">Start at <span id="o-vstv" style="opacity:.6">0.0 s</span></div><input type="range" id="o-vst" min="0" max="100" value="0" step="1" style="width:100%">
+        <div class="plabel">Length</div><div class="seg" id="o-vlen">${[["5","5 s"],["10","10 s"],["15","15 s"]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==="10"}">${l}</button>`).join("")}</div>
+        <div class="plabel">Sound</div><div class="seg" id="o-vsnd"><button data-v="on" aria-pressed="true">Original sound</button><button data-v="off" aria-pressed="false">Muted</button></div>
+        <p class="hint" style="margin-top:6px">The clip plays inside the design you picked: through Signal's colours, Static's specks, Thermal's heat, behind the giant numbers and under the data art. The grain moves with it.</p></div>
     </div>
     <div class="row" style="margin-top:16px"><button class="btn" id="sback">Back</button></div>`);
   const sposShow=()=>{const w=$("o-sposw");if(!w)return;w.hidden=!o.sends;const h=$("o-sposh"),fit=o.size==="fit";
     if($("o-spos"))$("o-spos").classList.toggle("off",fit);
     if(h)h.textContent=fit?"Pick Story or Square to place the sends anywhere; Fit to content has no spare room.":o.spos==="auto"?"Tap a spot on the grid to move the sends there.":"The rest of the layout stays where it is.";};
   let SG=null,sgSig="";
+  // one finished frame of the design: used for the still and, with o.vframe set, for every frame of a video
+  const compose=async(ov)=>{const placed=sendsPlaced(s,ov),uni=!!(ov.depth&&ov.bg==="photo"&&ov.style!=="classic"&&!(ov.dlayer==="head"&&DEPTH_INNER.includes(ov.style)));
+    const oo={...ov,...(placed?{sends:false}:{}),...(uni?{depth:false}:{})};
+    let c=ov.style==="classic"?await drawShare(s,oo):await drawPoster(s,oo);
+    if(placed)drawSendsAt(c,s,ov);
+    if(uni)await depthOver(c,s,ov,ov.style==="trace"?.4:1);
+    if(ov.spStk)drawSpSticker(c,ov.spStk);
+    return {c:fitPost(c,ov),oo};};
+  const vidUI=()=>{const on=o.bg==="video";$("o-vidw").hidden=!on||!o.vurl;$("ssave").textContent=on?"Save video":"Save image";$("scopy").hidden=on;$("sanim").hidden=on;
+    $("shint").textContent=on?(o.vurl?"Saving goes frame by frame, so it takes a little while. Keep this screen open.":"Pick a video to play inside the design."):'You can also press and hold the image above and choose "Save to Photos".';};
   const redraw=async()=>{
     if(busy){again=true;return;}busy=true;if($("sopts"))$("sopts").dataset.bg=o.bg;saveLook();
-    {const sig=[o.bg,o.accent,o.color,o.photo||o.upimg||""].join("|");if(SG&&sgSig&&sig!==sgSig)setTimeout(()=>SG.refresh(),400);sgSig=sig;}
+    {const sig=[o.bg,o.accent,o.color,o.photo||o.upimg||"",o.vstill||""].join("|");if(SG&&sgSig&&sig!==sgSig)setTimeout(()=>SG.refresh(),400);sgSig=sig;}
     if(o.glogo&&o.glogo!=="none"&&o._gp&&!o._g)o._g=await gymAssets(o._gp);
-    const placed=sendsPlaced(s,o),uni=!!(o.depth&&o.bg==="photo"&&o.style!=="classic"&&!(o.dlayer==="head"&&DEPTH_INNER.includes(o.style)));
-    const oo={...o,...(placed?{sends:false}:{}),...(uni?{depth:false}:{})};
-    let c=o.style==="classic"?await drawShare(s,oo):await drawPoster(s,oo);
-    if(placed)drawSendsAt(c,s,o);
-    if(uni)await depthOver(c,s,o,o.style==="trace"?.4:1);
-    if(o.spStk)drawSpSticker(c,o.spStk);
-    c=fitPost(c,o);
+    const oo0=vidO(o),{c:c0,oo}=await compose(oo0);let c=c0;
     if(oo.cutFail)o.cutFail=true;
     sposShow();if($("o-dlw"))$("o-dlw").hidden=!o.depth;
     const dk=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*0.299+((n>>8)&255)*0.587+(n&255)*0.114)<128;};
@@ -7291,7 +7306,21 @@ function openShare(s){
   const pickPhoto=()=>$("o-file").click();
   $("o-file").onchange=()=>{const f=$("o-file").files&&$("o-file").files[0];if(!f)return;if(o.upimg)URL.revokeObjectURL(o.upimg);o.upimg=URL.createObjectURL(f);o.bg="photo";press("o-bg","photo");$("o-pick").textContent="Use a different photo";redraw();};
   $("o-pick").onclick=pickPhoto;
-  $("o-bg").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="photo"&&!o.upimg&&!s.photo){pickPhoto();return;}o.bg=b.dataset.v;press("o-bg",o.bg);redraw();});
+  $("o-bg").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="photo"&&!o.upimg&&!s.photo){pickPhoto();return;}if(b.dataset.v==="video"&&!o.vurl){$("o-vfile").click();return;}o.bg=b.dataset.v;press("o-bg",o.bg);vidUI();redraw();});
+  // video: a still for the preview, the clip itself for saving
+  let VID=null,vstT=0;
+  const stillAt=async t=>{if(!VID)return;await new Promise(r=>{const to=setTimeout(r,3000);VID.addEventListener("seeked",()=>{clearTimeout(to);r();},{once:true});VID.currentTime=Math.max(0,Math.min(t,(VID.duration||1)-.05));});
+    const k=Math.min(1,1440/Math.max(VID.videoWidth,VID.videoHeight)),cv=document.createElement("canvas");cv.width=Math.round(VID.videoWidth*k);cv.height=Math.round(VID.videoHeight*k);cv.getContext("2d").drawImage(VID,0,0,cv.width,cv.height);
+    const b=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9));if(o.vstill)URL.revokeObjectURL(o.vstill);o.vstill=URL.createObjectURL(b);};
+  $("o-vpick").onclick=()=>$("o-vfile").click();
+  $("o-vfile").onchange=async()=>{const f=$("o-vfile").files&&$("o-vfile").files[0];$("o-vfile").value="";if(!f)return;$("shint").textContent="Reading the video…";
+    try{const url=URL.createObjectURL(f),v=hiddenVideo(url,true);await vidReady(v);v.play().catch(()=>{});await vidFrames(v);v.pause();if(!(v.duration>0)||!v.videoWidth)throw new Error("decode");
+      if(VID)VID.remove();VID=v;if(o.vurl)URL.revokeObjectURL(o.vurl);o.vurl=url;o.vfile=f;o.vdur=v.duration;o.vstart=0;o.vlen=o.vlen||10;$("o-vst").value=0;$("o-vstv").textContent="0.0 s";
+      await stillAt(Math.min(.5,v.duration/2));o.bg="video";press("o-bg","video");vidUI();redraw();}
+    catch(e){console.warn(e);toast("Couldn't read that video");vidUI();}};
+  $("o-vst").oninput=e=>{if(!o.vdur)return;o.vstart=Math.round(+e.target.value/100*Math.max(0,o.vdur-.5)*10)/10;$("o-vstv").textContent=o.vstart.toFixed(1)+" s";clearTimeout(vstT);vstT=setTimeout(async()=>{await stillAt(o.vstart);redraw();},220);};
+  $("o-vlen").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.vlen=+b.dataset.v;press("o-vlen",b.dataset.v);});
+  $("o-vsnd").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.vsound=b.dataset.v==="on";press("o-vsnd",b.dataset.v);});o.vsound=true;
   $("o-ptog").querySelectorAll("button").forEach(b=>b.onclick=async()=>{const k=b.dataset.t;if(k==="motion")motionSet=true;o[k]=!o[k];b.setAttribute("aria-pressed",o[k]);
     if(k==="depth"&&o.depth){const hint=$("shint"),was=hint.textContent,cached=HM_AI.sess.modnet||await hmCached(["modnet"]);o.cutFail=false;
       const g=hmGuard.get();if(g&&g.step==="cutout"){hmGuard.clear();toast("Subject in front closed the app last time (low memory). Tap it again to retry.");o.depth=false;b.setAttribute("aria-pressed","false");return;}
@@ -7308,10 +7337,16 @@ function openShare(s){
   $("o-stats").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=o.stats.indexOf(k);if(i>=0)o.stats.splice(i,1);else{if(o.stats.length>=6){toast("Up to 6 stats");return;}o.stats.push(k);}b.setAttribute("aria-pressed",i<0);redraw();});
   $("o-tog").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.t;o[k]=!o[k];b.setAttribute("aria-pressed",o[k]);redraw();});
   if($("o-spos"))$("o-spos").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.spos=b.dataset.v;$("o-spos").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));haptic("light");redraw();});
-  $("sback").onclick=()=>openDetail(s);
+  $("sback").onclick=()=>{if(VID)VID.remove();openDetail(s);};
   const fname=(titleOf(s)+" "+s.date).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
   $("sanim").onclick=()=>{closeSheet();setTimeout(()=>openShareAnim(s,o),220);};
   $("ssave").onclick=async()=>{
+    if(o.bg==="video"){if(!o.vurl){$("o-vfile").click();return;}const b=$("ssave");if(b.disabled)return;b.disabled=true;const cancel={on:false},sheet=$("sheet");
+      try{const ART=ART_STYLES.includes(o.style)||["flow","ridge"].includes(o.style),ez=q=>{q=Math.max(0,Math.min(1,q));return 1-Math.pow(1-q,3);};
+      const out=await exportShareVideo(s,o,async(fr,tt)=>(await compose({...vidO(o),vframe:fr,...(ART?{prog:ez(tt/1.8)}:{})})).c,p=>{b.textContent=`Making the video… ${Math.round(p*100)}%`;if(!sheet.contains(b))cancel.on=true;},cancel);
+        if(out){b.textContent="Save video";await saveBlob(out.blob,fname.replace(/\.png$/,".mp4"),"Video");if(out.note)toast(out.note);}}
+      catch(e){console.warn(e);toast(String(e&&e.message)==="nowc"?"This browser can't make videos here. Try Safari 16.4 or newer, or Chrome.":"Couldn't make the video");}
+      finally{GRAIN_SEED=0;b.disabled=false;b.textContent="Save video";}return;}
     if(!blob)return;
     const file=new File([blob],fname,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return;}catch(e){if(e&&e.name==="AbortError")return;}}
@@ -7326,7 +7361,34 @@ function openShare(s){
       toast("Image copied. Paste it into your story.");
     }catch(e){$("shint").textContent='Copying isn\'t allowed here. Press and hold the image above and choose "Copy".';}
   };
-  redraw();
+  vidUI();redraw();
+}
+/* a share design with a video playing through it: every frame is drawn by the design and encoded with its own timestamp */
+async function exportShareVideo(s,o,render,onProg,cancel){
+  if(!window.VideoEncoder||!window.VideoFrame)throw new Error("nowc");
+  const v=hiddenVideo(o.vurl,true);
+  try{
+    await vidReady(v);v.play().catch(()=>{});await vidFrames(v);v.pause();
+    const fps=30,t0=Math.max(0,Math.min(o.vstart||0,v.duration-.3)),T=Math.max(.5,Math.min(o.vlen||10,v.duration-t0)),N=Math.round(T*fps);
+    const k=Math.min(1,1440/Math.max(v.videoWidth,v.videoHeight)),fr=document.createElement("canvas");fr.width=Math.round(v.videoWidth*k);fr.height=Math.round(v.videoHeight*k);const fx=fr.getContext("2d");
+    const seek=t=>new Promise(r=>{const to=setTimeout(r,4000);v.addEventListener("seeked",()=>{clearTimeout(to);r();},{once:true});v.currentTime=t;});
+    let enc=null,pk=null,W=0,H=0,desc=null,err=null,out=null,ox=null;const samples=[];
+    for(let i=0;i<N;i++){if(cancel.on)break;
+      await seek(t0+i/fps);fx.drawImage(v,0,0,fr.width,fr.height);GRAIN_SEED=i;
+      const c=await render(fr,i/fps,T);
+      if(!enc){W=c.width&~1;H=c.height&~1;pk=await pickVideoCodec(W,H,fps);if(!pk)throw new Error("nowc");
+        enc=new VideoEncoder({output:(ch,m)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);samples.push({data:d,pts:ch.timestamp,dur:ch.duration||0,key:ch.type==="key"});if(m&&m.decoderConfig&&m.decoderConfig.description)desc=toU8(m.decoderConfig.description);},error:e=>{err=e;}});
+        enc.configure(pk.cfg);out=document.createElement("canvas");out.width=W;out.height=H;ox=out.getContext("2d");}
+      ox.clearRect(0,0,W,H);ox.drawImage(c,0,0);
+      const vf=new VideoFrame(out,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%60===0});vf.close();
+      while(enc.encodeQueueSize>2&&!err)await new Promise(r=>setTimeout(r,6));if(err)throw err;
+      onProg(Math.min(.97,(i+1)/N));}
+    if(cancel.on){try{enc&&enc.close();}catch(e){}return null;}
+    await enc.flush();enc.close();if(err)throw err;if(samples.length<2)throw new Error("noframes");
+    let audio=null,note="";if(o.vsound&&o.vfile){try{audio=await encodeAudio(o.vfile,T,0,t0);}catch(e){audio=null;}if(!audio)note="This phone couldn't add the sound, so the video is silent.";}
+    onProg(1);
+    return {blob:mp4Mux({kind:"video",codec:pk.kind,width:W,height:H,timescale:90000,description:desc,samples},audio),note};
+  }finally{GRAIN_SEED=0;v.pause();v.remove();}
 }
 
 /* ---------- settings ---------- */
@@ -7901,7 +7963,7 @@ async function drawPRPubmat(s,ent,o){
     // Signal and Thermal: the photo (or falling light) through a gradient map over grain; the best record huge, the rest as small lit lines
     const th=o.layout==="pmThermal",P=th?["#020107","#1B0C41","#5B1270","#B3305A","#F2632B","#FBB13C","#FCF6C0"]:sigPalOf(spot),lite=P[P.length-1],story=H===1920,top=story?230:M+20,bot=story?H-250:H-M;
     const g=sigBase(s||{},img,W,H,th?0:Math.round(H*.34),false,th?[[.5,.55,.7,.95],[.2,.85,.45,.6]]:null),gx=g.getContext("2d");sigFloor(gx,W,H,.55,.9);gradMap(gx,W,H,P,th?46:70,th?1.3:1.45,th?40:70);x.drawImage(g,0,0);g.width=g.height=0;
-    if(th){x.fillStyle="rgba(0,0,0,.2)";for(let yy=0;yy<H;yy+=4)x.fillRect(0,yy,W,1.5);}
+    if(th){x.fillStyle="rgba(0,0,0,.2)";for(let yy=GRAIN_SEED%4;yy<H;yy+=4)x.fillRect(0,yy,W,1.5);}
     else{x.save();x.globalAlpha=.3;x.strokeStyle=P[2];x.lineWidth=1.5;[[0,H*.18,W,H*.05],[W*.15,H,W*.95,0]].forEach(([a,b,c2,e])=>{x.beginPath();x.moveTo(a,b);x.lineTo(c2,e);x.stroke();});x.restore();}
     const h0=ent[0],big=n===1?h0.value:String(n),fnt=z=>`800 ${z}px "Barlow",system-ui,sans-serif`,trk=z=>{if("letterSpacing" in x)x.letterSpacing=Math.round(-z*.05)+"px";};
     let hs=Math.min(H*.22,420);x.font=fnt(hs);trk(hs);while(x.measureText(big).width>W-M*1.4&&hs>90){hs-=8;x.font=fnt(hs);trk(hs);}
@@ -9529,7 +9591,7 @@ async function pickVideoCodec(W,H,fps){
     try{const r=await VideoEncoder.isConfigSupported(cfg);if(r&&r.supported)return {kind,cfg};}catch(e){}}
   return null;
 }
-async function encodeAudio(file,maxDur,pad=0){
+async function encodeAudio(file,maxDur,pad=0,skip=0){
   if(!window.AudioEncoder||!window.AudioData)return null;
   const AC=window.AudioContext||window.webkitAudioContext;let ac;try{ac=new AC({sampleRate:48000});}catch(e){ac=new AC();}
   let ab;try{const buf=await file.arrayBuffer();ab=await new Promise((res,rej)=>{const pr=ac.decodeAudioData(buf,res,rej);if(pr&&pr.then)pr.then(res,rej);});}finally{try{ac.close();}catch(e){}}
@@ -9540,7 +9602,7 @@ async function encodeAudio(file,maxDur,pad=0){
   const samples=[];let desc=null,err=null;
   const enc=new AudioEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);samples.push({data:d,pts:c.timestamp,dur:c.duration||0,key:true});if(m&&m.decoderConfig&&m.decoderConfig.description)desc=toU8(m.decoderConfig.description);},error:e=>{err=e;}});
   enc.configure({codec,sampleRate:sr,numberOfChannels:ch,bitrate:128000});
-  const P0=Math.round((pad||0)*sr),N=Math.min(ab.length,Math.round((maxDur||ab.duration)*sr))+P0,F=1024,planes=[...Array(ch)].map((_,c)=>{const d=ab.getChannelData(c);if(!P0)return d;const z=new Float32Array(P0+d.length);z.set(d,P0);return z;});
+  const S0=Math.min(ab.length-1,Math.round((skip||0)*sr)),P0=Math.round((pad||0)*sr),N=Math.min(ab.length-S0,Math.round((maxDur||ab.duration)*sr))+P0,F=1024,planes=[...Array(ch)].map((_,c)=>{const d=ab.getChannelData(c).subarray(S0);if(!P0)return d;const z=new Float32Array(P0+d.length);z.set(d,P0);return z;});
   for(let i=0;i<N;i+=F){const n=Math.min(F,N-i),data=new Float32Array(n*ch);for(let c=0;c<ch;c++)data.set(planes[c].subarray(i,i+n),c*n);
     const ad=new AudioData({format:"f32-planar",sampleRate:sr,numberOfFrames:n,numberOfChannels:ch,timestamp:Math.round(i*1e6/sr),data});enc.encode(ad);ad.close();
     if(enc.encodeQueueSize>48)await new Promise(r=>setTimeout(r,0));}
