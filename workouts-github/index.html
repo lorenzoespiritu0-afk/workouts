@@ -1569,7 +1569,13 @@ function defaultTitle(type,time){
   const name={run:"Run",walk:"Walk",hike:"Hike",ride:"Ride",lift:"Lifting session",climb:"Bouldering session",hang:"Hangboard session",pickle:"Pickleball",stair:"Stairmaster",hoops:"Shootaround",other:"Workout"}[type];
   return cap(part+(part?name.toLowerCase():name));
 }
-const titleOf=s=>s.title||(s.type==="climb"&&boardOf(s)?defaultTitle(s.type,s.time).replace(/bouldering session/i,boardOf(s).short.replace(" 2024","")+" session"):defaultTitle(s.type,s.time));
+const PROG_APPS={nrc:"Nike Run Club",other:"Guided run"};
+const progOn=s=>!!(s&&s.prog&&(s.prog.name||s.prog.app));
+function progLine(s){const p=s.prog||{};return [PROG_APPS[p.app]||"Guided run",p.week?"Week "+p.week:"",p.name&&p.name!==titleOf(s)?p.name:""].filter(Boolean).join(" · ");}
+// a program's logo rides on the gym-logo machinery: a pseudo place whose logo is the picture the user added
+function progPlace(s){if(!s||!s.prog||!s.prog.app)return null;const lg=(settings.progLogos||{})[s.prog.app]||null;return {id:"prog-"+s.prog.app,name:PROG_APPS[s.prog.app]||"Program",logo:lg};}
+const shareGP=s=>{const pp=progPlace(s);return pp&&pp.logo?pp:placeOf(s);};
+const titleOf=s=>s.title||(s.prog&&s.prog.name)||(s.type==="climb"&&boardOf(s)?defaultTitle(s.type,s.time).replace(/bouldering session/i,boardOf(s).short.replace(" 2024","")+" session"):defaultTitle(s.type,s.time));
 const chrono=(a,b)=>(a.date+(a.time||"99:99")).localeCompare(b.date+(b.time||"99:99"))||(a.created||0)-(b.created||0);
 
 
@@ -4975,7 +4981,7 @@ function openForm(existing,preset){
     if(!noRoute){
       body+=d.track?`<div class="gpx" style="--c:${col(d.type)}"><div class="route" style="margin:0;width:88px;flex:none">${routeSVG(d.track,{w:220,h:160,pad:12,sw:5})}</div><p style="flex:1">Route attached with ${d.track.length} points.${Object.keys(d.efforts).length?" Best efforts were calculated from it.":""}</p><button class="btn" id="rmroute">Remove</button></div>`
       :`<div class="gpx"><button class="btn primary" id="importgpx">Import GPX</button><p>Adds your route, elevation, and best efforts automatically. TCX files work too.</p></div>
-        <div class="gpx"><button class="btn" id="ocrlog" type="button">📷 Read a photo</button><p>A treadmill screen or a screenshot from Strava or your watch app. It fills in distance, time and more for you to check.</p></div>`;
+        <div class="gpx"><button class="btn" id="ocrlog" type="button">📷 Read a photo</button><p>A treadmill screen or a screenshot from Strava or your watch app. It fills in distance, time and more for you to check. Nike Run Club screenshots also fill in the guided run's name.</p></div>`;
     }
     body+=`<label>Type</label><div class="typepick">${Object.entries(TYPES).map(([k,t])=>`<button style="--c:${col(k)}" data-type="${k}" aria-pressed="${d.type===k}">${t}</button>`).join("")}</div>
     <label for="f-place">Place</label><select id="f-place"><option value="">No place</option>${placesFor(d.type,d.placeId).map(p=>`<option value="${p.id}"${d.placeId===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}<option value="__new"${addingPlace?" selected":""}>+ Add a new place</option></select>
@@ -5066,6 +5072,8 @@ function openForm(existing,preset){
       ${tm?`<div><label for="f-elev">Incline (%)</label><input id="f-elev" type="number" inputmode="decimal" step="any" min="0" max="40" placeholder="1" value="${d.incl!=null?d.incl:""}"></div>`:`<div><label for="f-elev">Elevation gain (${elevU()})</label><input id="f-elev" type="number" inputmode="decimal" step="any" min="0" placeholder="Optional" value="${d.elev!=null?Math.round(toDispElev(d.elev)):""}"></div>`}</div>
       ${tm?`<p class="hint">Use the distance the treadmill shows. 1% incline is roughly like running outdoors; climb from incline counts as elevation gain.</p>`:""}
       <p class="hint" id="pacehint"></p>`;
+      if(["run","walk"].includes(d.type)){const pg=d.prog||{};body+=`<label for="f-papp">Guided run or program</label><div class="grid2"><select id="f-papp"><option value="">None</option>${Object.entries(PROG_APPS).map(([k,v])=>`<option value="${k}"${pg.app===k?" selected":""}>${k==="other"?"Another app":v}</option>`).join("")}</select><input id="f-pweek" type="number" inputmode="numeric" min="1" max="52" placeholder="Week (optional)" value="${pg.week||""}"></div>
+        <input id="f-pname" type="text" maxlength="50" style="margin-top:10px" placeholder="Run name, e.g. Spicy Speed III" value="${esc(pg.name||"")}"><p class="hint">For a run from a training program or an audio-guided run. Program runs can carry the app's logo on share images.</p>`;}
       if(d.type==="hike"){
         body+=`<div class="grid2"><div><label for="f-eloss">Elevation loss (${elevU()})</label><input id="f-eloss" type="number" inputmode="decimal" min="0" placeholder="Optional" value="${d.eloss!=null?Math.round(toDispElev(d.eloss)):""}"></div>
           <div><label for="f-maxele">Highest point (${elevU()})</label><input id="f-maxele" type="number" inputmode="decimal" min="0" placeholder="Summit height" value="${d.maxEle!=null?Math.round(toDispElev(d.maxEle)):""}"></div></div>
@@ -5145,6 +5153,7 @@ function openForm(existing,preset){
     if(effs.length){d.efforts={};effs.forEach(i=>{const t=parseClock(i.value);if(t>0)d.efforts[i.dataset.d]=Math.round(t);});}
     if($("f-eloss")){const x=num($("f-eloss").value);d.eloss=x!=null?fromDispElev(x):null;const m=num($("f-maxele").value);d.maxEle=m!=null?fromDispElev(m):d.track?d.maxEle:null;d.rests=num($("f-rests").value);const rm=num($("f-restm").value);d.restSec=rm!=null?rm*60:null;const pk=num($("f-pack").value);d.pack=pk?fromDispWt(pk):null;}
     if($("f-steps"))d.steps=num($("f-steps").value);
+    if($("f-papp")){const a=$("f-papp").value,nm=$("f-pname").value.trim(),wk=num($("f-pweek").value);if(a||nm)d.prog={app:a||"other",name:nm,week:wk&&wk>0?Math.round(wk):null};else delete d.prog;}
     if($("fu-pre")){const pre=num($("fu-pre").value),post=num($("fu-post").value),fl=num($("fu-fl").value),g=num($("fu-g").value);d.fuel=pre||post||fl||g?{pre:pre?fromDispWt(pre):null,post:post?fromDispWt(post):null,fl:fl||0,gels:g||0}:null;if(!d.fuel)delete d.fuel;}
     if($("hlist"))d.hangs=[...document.querySelectorAll("#hlist .ex")].map(r=>{const a=num(r.querySelector(".ha").value);return {grip:r.querySelector(".hg").value,edge:num(r.querySelector(".he").value),add:a!=null?fromDispWt(a):0,hang:num(r.querySelector(".hh").value),rest:num(r.querySelector(".hr").value),reps:num(r.querySelector(".hp").value),sets:num(r.querySelector(".hs").value)};});
     if($("f-gear")){d.gearId=$("f-gear").value;gearTouched=true;}
@@ -5555,7 +5564,7 @@ function openDetail(s){
   if(s.rpe)st.push(["Effort",s.rpe+"/10"]);
   const thisYear=s.date.slice(0,4)===String(new Date().getFullYear());
   let html=`<div style="--c:${col(s.type)}"><div class="dhead"><span class="dico">${icon(s.type)}</span><div style="min-width:0"><h3>${esc(titleOf(s))}</h3>
-    <p class="sub">${TYPES[s.type]}${boardOf(s)?` on the ${esc(boardLabel(s))}`:""}${placeName(s)?` at ${esc(placeName(s))}`:""} · ${fmtDate(s.date,thisYear?{weekday:"short",month:"short",day:"numeric"}:{month:"short",day:"numeric",year:"numeric"})}${s.time?" · "+fmtTime(s.time):""}</p></div></div>`;
+    <p class="sub">${TYPES[s.type]}${boardOf(s)?` on the ${esc(boardLabel(s))}`:""}${placeName(s)?` at ${esc(placeName(s))}`:""} · ${fmtDate(s.date,thisYear?{weekday:"short",month:"short",day:"numeric"}:{month:"short",day:"numeric",year:"numeric"})}${s.time?" · "+fmtTime(s.time):""}</p>${progOn(s)?`<p class="sub" style="margin-top:2px">${esc(progLine(s))}</p>`:""}</div></div>`;
   if(s.track&&s.track.length>1)html+=`<div class="route" id="lmap" style="overflow:hidden">${routeSVG(s.track,{w:600,h:340,pad:24,sw:5})}</div>`;
   html+=`<div class="dstats ${st.length===2||st.length===4?"c2":"c3"}">${st.map(([l,v])=>`<div class="n"><b>${statVal(v)}</b><span>${l}</span></div>`).join("")}</div>`;
   if(["run","walk","hike","ride"].includes(s.type))html+=elevProfile(s);
@@ -6114,7 +6123,7 @@ function sendCell(x,g,cx,top,ink,acc,o){
 /* ---------- share style gallery: categories, live thumbnails of this session in each style, favourites and recents ---------- */
 function shareCatalog(s,hasRoute){
   const R=[...(hasRoute?[["flow","Flow"],["ridge","Ridge"],["contour","Contour"],["bloom","Bloom"],["barcode","Barcode"],["strata","Strata"]]:[]),...(s.type==="climb"&&(s.probs||[]).some(p=>p.res!=="attempt")?[["chroma","Chroma"],["stars","Stars"]]:[]),...(s.type==="lift"&&(s.ex||[]).length?[["weave","Weave"],["burst","Burst"]]:[]),["year","Year"]];
-  return [["Essentials",[["classic","Classic"],["week","Weekday"],["splits","Splits"],["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[]),["giant","Giant"],["cover","Cover"],["frame","Frame"]]],
+  return [["Essentials",[...(progOn(s)?[["guided","Guided"]]:[]),["classic","Classic"],["week","Weekday"],["splits","Splits"],["tick","Ticked"],["bib","Bib"],["bill","Billboard"],...(hasRoute?[["trace","Trace"]]:[]),["giant","Giant"],["cover","Cover"],["frame","Frame"]]],
     ["Pub mat",[["endure","Endurance"],["signal","Signal"],["thermal","Thermal"],["static","Static"],["earth","Earth"],["graphic","Graphic"]]],
     ["Editorial",[["riso","Riso"],["inline","Inline"],["fill","Fill"]]],["3D",[...(hasRoute?[["d3route","Terrain"]]:[]),["monolith","Monolith"]]],["Data art",R]];}
 function shareGalleryHTML(s,o,hasRoute){
@@ -6337,7 +6346,9 @@ const DEPTH_INNER=["week","splits","giant","cover","frame"];
 /* ---------- editorial styles for photo shares: Giant, Cover, Frame ---------- */
 const ED_STYLES=["giant","cover","frame"];
 /* ================= Pub mat share designs (run: Endurance, Signal, Thermal, Static · send: Graphic, Endurance) ================= */
-const PM_STYLES=["endure","signal","thermal","static","earth","graphic"];
+const PM_STYLES=["endure","signal","thermal","static","earth","graphic","guided"];
+// designs that leave logos to the share sheet, which stamps them in the chosen corner
+const LOGO_OVER=st=>PM_STYLES.includes(st)||D3_STYLES.includes(st)||EDI_STYLES.includes(st)||ART_STYLES.includes(st)||st==="monolith";
 // retired share styles and what replaced them, for saved settings, favourites and recents
 const STYLE_RENAME={pposter:"thermal",zine:"static",d3block:"monolith",cairn:"chroma",tally:"burst",clock:"year"};
 const SIG_PAL={lime:["#05050A","#1A1466","#3B2BD0","#C6FF1A"],infra:["#07040A","#3A0B5C","#E0185A","#FFB36B"],ice:["#04070D","#0B2A6B","#1F7BFF","#D8F6FF"],lilac:["#060508","#2C1A4D","#B56CFF","#F3E6FF"]};
@@ -6368,6 +6379,26 @@ async function drawPubmat(s,o){
   const acc=o.accent&&o.accent!=="grade"?o.accent:"#E8140F",img=await pmImg(s,o),clear=o.bg==="none",hero=heroOf(s,o),ttl=titleOf(s),place=o.place===false?"":(typeof placeName==="function"&&placeName(s))||"",ST=pmStats(s,o).filter(z=>!hero.v||String(z.v).indexOf(hero.v)!==0);
   const route=o.route!==false&&s.track&&s.track.length>1,lum=h=>{const n=parseInt(String(h).slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
   const BAR=(sz,w)=>`${w||600} ${sz}px "Barlow",system-ui,sans-serif`;
+  if(o.style==="guided"){
+    // Guided: for program and audio-guided runs. The run's name set huge in condensed caps, the plan's week as a label, the numbers in a clean row; the program's logo is stamped by the share sheet
+    const pg=s.prog||{},story=H>1700,M=72,ink="#F4F4F1",topY=story?250+(logoBand(o)&&logoBand(o).top?110:0):M+30+(logoBand(o)&&logoBand(o).top?120:0),botY=story?H-260-(logoBand(o)&&!logoBand(o).top?110:0):H-M-(logoBand(o)&&!logoBand(o).top?120:0);
+    if(img){pmCover(x,img,0,0,W,H);if(o.bw!==false)toBW(x);const sh=x.createLinearGradient(0,0,0,H);sh.addColorStop(0,"rgba(0,0,0,.62)");sh.addColorStop(.45,"rgba(0,0,0,.25)");sh.addColorStop(1,"rgba(0,0,0,.78)");x.fillStyle=sh;x.fillRect(0,0,W,H);}
+    else if(!clear){x.fillStyle="#0F0F10";x.fillRect(0,0,W,H);const g=x.createRadialGradient(W*.85,H*.18,10,W*.85,H*.18,W*.9);g.addColorStop(0,acc+"55");g.addColorStop(1,acc+"00");x.fillStyle=g;x.fillRect(0,0,W,H);}
+    if(!clear)pmGrain(x,W,H,.07);
+    x.fillStyle=acc;capsT(x,["GUIDED RUN",pg.week?"WEEK "+pg.week:""].filter(Boolean).join("  ·  "),M,topY,BAR(26,700),26*.16,"left");
+    // the name, broken into lines that fill the width
+    const S3=ST.slice(0,3),rowH=S3.length?120:0,hv=hero.v||"",hs=hv?fit2(x,hv,SXF.anton,story?300:H>1300?240:190,W-2*M-(hero.u?150:0),110):0,hy=botY-rowH-(S3.length?40:0),heroTop=hv?hy-hs*.78-60:botY-rowH-40;
+    const name=String(pg.name||ttl).toUpperCase(),words=name.split(/\s+/),avail=heroTop-(topY+30)-110;let fs=330,lines=[];
+    const lay=z=>{x.font=SXF.anton(z);const out=[];let cur="";for(const w of words){const q=cur?cur+" "+w:w;if(x.measureText(q).width>W-2*M&&cur){out.push(cur);cur=w;}else cur=q;}if(cur)out.push(cur);return out;};
+    for(;fs>70;fs-=6){lines=lay(fs);if(lines.length<=3&&lines.every(l=>x.measureText(l).width<=W-2*M)&&lines.length*fs*.92<=avail)break;}
+    x.font=SXF.anton(fs);x.fillStyle=ink;x.textAlign="left";let y=topY+30;lines.forEach(l=>{y+=fs*.92;x.fillText(l,M-4,y);});
+    x.font=BAR(30,600);x.globalAlpha=.8;x.fillText([PROG_APPS[pg.app]&&pg.app!=="other"?PROG_APPS[pg.app]:"",pmDD(s.date),place].filter(Boolean).join("   ·   "),M,y+60);x.globalAlpha=1;
+    // the numbers: the hero big, the rest in a row beneath
+    if(hv){x.font=SXF.anton(hs);x.fillStyle=ink;x.fillText(hv,M-4,hy);const hw=x.measureText(hv).width;
+      if(hero.u){x.fillStyle=acc;capsT(x,hero.u.toUpperCase(),M+hw+16,hy-8,BAR(40,700),40*.08,"left");}x.fillStyle=ink;x.globalAlpha=.7;capsT(x,(pmStats(s,o)[0]&&pmStats(s,o)[0].l||"").toUpperCase(),M,hy-hs*.78-18,BAR(22,700),22*.16,"left");x.globalAlpha=1;}
+    if(S3.length){const cw=(W-2*M)/S3.length;x.fillStyle=ink;x.globalAlpha=.25;x.fillRect(M,botY-rowH-6,W-2*M,2);x.globalAlpha=1;
+      S3.forEach((z,i)=>{const v=String(z.v),vs=fit2(x,v,SXF.anton,72,cw-20,30);x.font=SXF.anton(vs);x.fillStyle=ink;x.textAlign="left";x.fillText(v,M+i*cw,botY-18);x.globalAlpha=.7;capsT(x,z.l.toUpperCase(),M+i*cw,botY-rowH+34,BAR(20,700),20*.16,"left");x.globalAlpha=1;});}
+    return c;}
   if(o.style==="endure"){
     // Endurance: monochrome, kinetic; dotted route; one acid chip
     if(img){pmCover(x,img,0,0,W,H);toBW(x);x.fillStyle="rgba(11,11,11,.5)";x.fillRect(0,0,W,H);}
@@ -7209,10 +7240,10 @@ async function openShareAnim(s,o0){
 function openShare(s){
   const hasRoute=!!(s.track&&s.track.length>1);
   const o={layout:"stack",size:"fit",color:"#FFFFFF",font:"sport",align:"center",bg:"none",title:true,date:true,place:false,route:hasRoute,trophies:false,level:false,shadow:false,outline:false,rcolor:"same",sends:s.type==="climb"&&sendGroups(s).length>0,mus:s.type==="lift"&&!!(s.ex&&s.ex.length),stats:defaultStats(s),
-    style:"classic",head:"day",accent:"#E8323C",day:true,depth:false,splits:true,bw:true,grain:true,motion:false,upimg:null,logo:"none",glogo:"none",lcol:"volt",lpos:"bc",accOn:"none",flashes:true,spos:"auto",dlayer:"all",gy:60,gsz:"giant",glab:"off",_gp:placeOf(s)};let motionSet=false;const hasGL=!!logoOf(placeOf(s));
+    style:"classic",head:"day",accent:"#E8323C",day:true,depth:false,splits:true,bw:true,grain:true,motion:false,upimg:null,logo:"none",glogo:"none",lcol:"volt",lpos:"bc",accOn:"none",flashes:true,spos:"auto",dlayer:"all",gy:60,gsz:"giant",glab:"off",_gp:shareGP(s)};let motionSet=false;const hasGL=!!logoOf(shareGP(s)),hasPL=!!(progPlace(s)&&progPlace(s).logo);if(hasPL){o.glogo="white";o.lpos="tl";}
   /* remember the look you last used (not the stats, which depend on the activity) */
   const SPK="workouts-share-look-v1",LOOK=["style","layout","size","color","font","align","bg","shadow","outline","accent","accOn","logo","glogo","lcol","lpos","head","grain","bw","motion","rcolor","trophies","level","flashes","spos","dlayer","gy","gsz","glab"];
-  try{const sv=JSON.parse(localStorage.getItem(SPK)||"{}");for(const k of LOOK)if(sv[k]!=null)o[k]=sv[k];if(STYLE_RENAME[o.style])o.style=STYLE_RENAME[o.style];if(o.bg==="video")o.bg="none";if(o.bg==="photo"&&!s.photo)o.bg="dark";if((o.style==="trace"||["d3route","flow","ridge","contour","bloom","barcode","strata"].includes(o.style))&&!hasRoute)o.style=o.style==="d3route"?"monolith":"classic";if(o.style==="classic"&&o.size==="poster")o.size="fit";}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem(SPK)||"{}");for(const k of LOOK)if(sv[k]!=null)o[k]=sv[k];if(STYLE_RENAME[o.style])o.style=STYLE_RENAME[o.style];if(o.bg==="video")o.bg="none";if(hasPL&&o.glogo==="none")o.glogo="white";if(o.bg==="photo"&&!s.photo)o.bg="dark";if((o.style==="trace"||["d3route","flow","ridge","contour","bloom","barcode","strata"].includes(o.style))&&!hasRoute)o.style=o.style==="d3route"?"monolith":"classic";if(o.style==="classic"&&o.size==="poster")o.size="fit";}catch(e){}
   const saveLook=()=>{try{const sv={};for(const k of LOOK)sv[k]=o[k];localStorage.setItem(SPK,JSON.stringify(sv));}catch(e){}};
   const sameDay=live().filter(z=>z.date===s.date).length>1,canSplit=!!trackSplits(s);
   const SPU=(()=>{try{return seasonUnlocks();}catch(e){return {accents:[],stickers:[],bgs:[]};}})();
@@ -7246,7 +7277,8 @@ function openShare(s){
       ${hasRoute||(s.type==="lift"&&s.ex&&s.ex.length)?`<div class="plabel">${hasRoute?"Route color":"Highlight color"}</div><div class="swrow" id="o-rcolor"><button class="sw sw-same" data-v="same" aria-label="Same as text" title="Same as text" aria-pressed="${o.rcolor==="same"}">=</button>${swatches.map(h=>`<button class="sw" style="--sw:${h}" data-v="${h}" aria-label="${swName(h)}" title="${swName(h)}" aria-pressed="${o.rcolor===h}"></button>`).join("")}</div>`:""}
       <div class="oc"><div class="plabel">Font</div>${segH("o-font","font",[["sport","Sport"],["clean","Clean"],["classic","Classic"],["mono","Mono"]])}
       <div class="plabel">Alignment</div>${segH("o-align","align",[["center","Center"],["left","Left"]])}</div>
-      ${hasGL?`<div class="plabel">${esc(placeOf(s).name)} logo</div>${segH("o-glogo","glogo",GLOGO_OPTS)}<p class="hint" style="margin-top:6px">Logo is see-through. White reads best on photos and video.</p>`:""}
+      ${hasGL?`<div class="plabel">${esc(shareGP(s).name)} logo</div>${segH("o-glogo","glogo",GLOGO_OPTS)}<p class="hint" style="margin-top:6px">Logo is see-through. White reads best on photos and video.</p>`:""}
+      ${progPlace(s)?`${hasPL?"":`<div class="plabel">${esc(progPlace(s).name)} logo</div>`}<button class="addex" id="o-plogo" style="margin-top:8px">${hasPL?"Use a different logo picture":`Add the ${esc(progPlace(s).name)} logo`}</button>${hasPL?"":`<p class="hint" style="margin-top:6px">Pick a picture of the logo, such as a screenshot from the app on a plain background. The app cuts it out and keeps it on this phone for every ${esc(progPlace(s).name)} run.</p>`}<input type="file" id="o-plfile" accept="image/*" hidden>`:""}
       <div class="plabel">App logo</div>${segH("o-logo","logo",[["none","None"],["badge","Badge"],["mark","Mark"],["word","Wordmark"]])}
       <div class="lgo"><div class="lcolw"><div class="plabel">App logo color</div>${segH("o-lcol","lcol",[["volt","Volt"],["white","White"],["black","Black"],["activity","Activity"],["text","Text"]])}</div>
       <div class="plabel">Logo position</div>${segH("o-lpos","lpos",[["tl","Top left"],["tc","Top"],["tr","Top right"],["bl","Bottom left"],["bc","Bottom"],["br","Bottom right"]])}</div>
@@ -7272,6 +7304,7 @@ function openShare(s){
     if(placed)drawSendsAt(c,s,ov);
     if(uni)await depthOver(c,s,ov,ov.style==="trace"?.4:1);
     if(ov.spStk)drawSpSticker(c,ov.spStk);
+    if((gymLogoOn(ov)||appLogoOn(ov))&&LOGO_OVER(ov.style)){try{await document.fonts.load('60px "WkWide"');}catch(e){}const LB=logoBand(ov),x2=c.getContext("2d"),story=c.height>1700,P=64;const lb2={...LB,h:Math.round(LB.h*(story?.8:.66))};logoAt(x2,ov,lb2,c.width,story?56:40,lb2.top?(story?40:22):c.height-(story?40:22)-lb2.h,TYPE_HEX[s.type]);}
     return {c:fitPost(c,ov),oo};};
   const vidUI=()=>{const on=o.bg==="video";$("o-vidw").hidden=!on||!o.vurl;$("ssave").textContent=on?"Save video":"Save image";$("scopy").hidden=on;$("sanim").hidden=on;
     $("shint").textContent=on?(o.vurl?"Saving goes frame by frame, so it takes a little while. Keep this screen open.":"Pick a video to play inside the design."):'You can also press and hold the image above and choose "Save to Photos".';};
@@ -7294,6 +7327,10 @@ function openShare(s){
   {let gyT=0;$("o-gy").oninput=e=>{o.gy=+e.target.value;$("o-gyv").textContent=o.gy+"%";clearTimeout(gyT);gyT=setTimeout(redraw,120);};}
   const lgShow=()=>{$("sopts").dataset.logo=appLogoOn(o)||(hasGL&&o.glogo&&o.glogo!=="none")?(appLogoOn(o)?o.logo:"gym"):"none";};lgShow();
   $("o-logo").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.logo=b.dataset.v;$("o-logo").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));lgShow();redraw();});
+  if($("o-plogo")){$("o-plogo").onclick=()=>$("o-plfile").click();$("o-plfile").onchange=async()=>{const f=$("o-plfile").files&&$("o-plfile").files[0];if(!f)return;
+    try{const u=URL.createObjectURL(f),im=await loadImg(u),k=Math.min(1,480/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),cv=document.createElement("canvas");cv.width=Math.round((im.naturalWidth||im.width)*k);cv.height=Math.round((im.naturalHeight||im.height)*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+      settings.progLogos={...(settings.progLogos||{}),[s.prog.app]:cv.toDataURL("image/png")};settings.updatedAt=Date.now();saveLocal();try{pushSettings();}catch(e){}toast("Logo added");openShare(s);}
+    catch(e){console.warn(e);toast("Couldn't use that picture");}};}
   if($("o-glogo"))$("o-glogo").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.glogo=b.dataset.v;$("o-glogo").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));lgShow();redraw();});
   if(!hasGL)o.glogo="none";if($("o-rcolor"))seg("o-rcolor","rcolor");
   const press=(id,v)=>$(id).querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z.dataset.v===v));
@@ -13767,12 +13804,24 @@ function parseWorkoutText(raw){
   const paces=[],times=[];const re=/(\d{1,2}:\d{2}(?::\d{2})?)(\s*(?:min)?\s*\/\s*(km|mi)|\s*(am|pm))?/gi;let m;
   while((m=re.exec(t))){if(m[4])continue;const sec=parseClock(m[1]);if(m[3])paces.push({sec:/mi/i.test(m[3])?sec/1.609344:sec});else{const ctx=t.slice(Math.max(0,m.index-30),m.index).toLowerCase();times.push({sec,ctx});}}
   const tm=times.find(z=>/moving/.test(z.ctx))||times.find(z=>/(time|duration|elapsed)/.test(z.ctx))||times.sort((a,b)=>b.sec-a.sec)[0];if(tm&&tm.sec>=30)out.dur=tm.sec;
+  {const mi=/\bmiles?\b|\/mi\b/i.test(t),pr=/(\d{1,2})\s*['’′]\s*(\d{2})\s*["”″]?/g;let q;while((q=pr.exec(t))){const sec=+q[1]*60+ +q[2];if(sec>=150&&sec<=1200)paces.push({sec:mi?sec/1.609344:sec});}}
   if(paces[0])out.pace=paces[0].sec;
   if(!out.dist&&out.dur&&out.pace)out.dist=out.dur/out.pace;if(!out.dur&&out.dist&&out.pace)out.dur=Math.round(out.dist*out.pace);
   const el=t.match(/(?:elev(?:ation)?(?:\s*gain)?|climb|ascent)[^\d]{0,20}(\d{1,4})\s*(m|ft)?/i)||t.match(/(\d{1,4})\s*(m|ft)\b[^\n]{0,20}(?:elev|gain)/i);if(el)out.elev=/ft/i.test(el[2]||"")?+el[1]*.3048:+el[1];
-  const cal=t.match(/(\d{2,4})\s*(?:k?cal|calories)\b/i)||t.match(/\b(?:k?cal|calories)\b[^\d]{0,15}(\d{2,4})/i);if(cal)out.cal=+cal[1];
+  const cal=t.match(/(?<![:.\d])(\d{2,4})\s*(?:k?cal|calories)\b/i)||t.match(/\b(?:k?cal|calories)\b[^\d]{0,15}(\d{2,4})/i);if(cal)out.cal=+cal[1];
   const hr=t.match(/(\d{2,3})\s*bpm/i)||t.match(/(?:avg|average)\s*(?:heart rate|hr)[^\d]{0,15}(\d{2,3})/i);if(hr&&+hr[1]>60&&+hr[1]<220)out.hr=+hr[1];
   return out;
+}
+/* Nike Run Club screenshots: the guided run's name, and the week when it's from a plan */
+function parseProgText(raw){
+  const t=String(raw||"");const nrc=/nike\s*run\s*club|\bNRC\b|guided\s*run|audio[- ]guided/i.test(t)||(/avg\.?\s*pace/i.test(t)&&/kilomet|miles/i.test(t)&&/\d\s*['’′]\s*\d{2}/.test(t));if(!nrc)return null;
+  const fixRoman=l=>l.replace(/\s([Il1|]{2,3})$/,(m,r)=>" "+"I".repeat(r.length)).replace(/\s([Il1|])[Vv]$/," IV");
+  const bad=/^(nike|nrc|guided|avg|average|pace|time|duration|calories|kilomet|miles?|elevation|heart|cadence|bpm|splits?|share|activity|summary|details|today|yesterday|done|save|km|mi|run$|runs$|edit|achievements?|coach|week\s*\d)/i;
+  const L=t.split(/\n/).map(z=>fixRoman(z.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9)]+$/g,"").trim())).filter(Boolean);
+  const cand=L.filter(l=>/[a-z]{3}/i.test(l)&&l.length<=42&&!bad.test(l)&&!/\d{1,2}:\d{2}|\d\s*['’′]\d{2}|\d+\.\d+|\/|@|\bam\b|\bpm\b/i.test(l)&&!/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*(day)?\s*(morning|afternoon|evening|night|lunch)?\s*run$/i.test(l));
+  const name=cand.find(l=>/\s(I{1,3}|IV|V|VI{1,3}|IX|X)$/.test(l))||cand.find(l=>/\b(speed|tempo|recovery|long|interval|fartlek|hill|easy|race|progression|threshold|ladder|spicy|sprint)\b/i.test(l))||"";
+  const wk=t.match(/week\s*(\d{1,2})/i);
+  return {app:"nrc",name:name.slice(0,50),week:wk?+wk[1]:null};
 }
 async function ocrIntoForm(file,btn){
   const old=btn.textContent;btn.disabled=true;btn.textContent="Reading…";
@@ -13780,7 +13829,11 @@ async function ocrIntoForm(file,btn){
     const set=(id,v)=>{const el=$(id);if(el&&v!=null&&isFinite(v)){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}};
     if(f.dist)set("f-dist",+toDispDist(f.dist).toFixed(2));if(f.dur){set("f-h",Math.floor(f.dur/3600)||"");set("f-m",Math.floor(f.dur%3600/60));set("f-s",Math.round(f.dur%60));}
     if(f.elev)set("f-elev",Math.round(f.elev));if(f.cal)set("f-cal",f.cal);if(f.hr)set("f-hr",f.hr);
-    const got=[f.dist&&fmtDist(f.dist),f.dur&&fmtDur(f.dur),f.elev&&Math.round(f.elev)+" m up",f.cal&&f.cal+" kcal",f.hr&&f.hr+" bpm"].filter(Boolean);
+    const pg=parseProgText(r.data.text||"");
+    if(pg){if(!$("f-papp")){const rb=document.querySelector('.typepick [data-type="run"]');if(rb){rb.click();await new Promise(z=>setTimeout(z,60));}}
+      if($("f-papp")){$("f-papp").value="nrc";if(pg.name)$("f-pname").value=pg.name;if(pg.week)$("f-pweek").value=pg.week;}
+      if(pg.name&&$("f-title")&&!$("f-title").value)$("f-title").value=pg.name;}
+    const got=[pg&&(pg.name?`Nike Run Club: ${pg.name}`:"a Nike Run Club run"),f.dist&&fmtDist(f.dist),f.dur&&fmtDur(f.dur),f.elev&&Math.round(f.elev)+" m up",f.cal&&f.cal+" kcal",f.hr&&f.hr+" bpm"].filter(Boolean);
     toast(got.length?`Read ${got.join(", ")}. Check them before saving.`:"Couldn't find workout numbers in that photo. Try a sharper, straight-on shot.");}
   catch(e){console.warn(e);toast(String(e&&e.message)==="load"?"Photo reading needs an internet connection the first time":"Couldn't read that photo");}
   finally{btn.disabled=false;btn.textContent=old;}
