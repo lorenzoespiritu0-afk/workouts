@@ -197,6 +197,9 @@ body.hm-open{overflow:hidden}
 #sopts:not([data-style="classic"]) .conly,#sopts:not([data-bg="photo"]):not([data-bg="video"]) #o-ptog [data-t="bw"],#sopts:not([data-bg="photo"]):not([data-bg="video"]):not([data-style="splits"]) #o-ptog [data-t="motion"],#sopts[data-bg="none"] #o-ptog [data-t="grain"],#sopts[data-bg="glass"] #o-ptog [data-t="grain"]{display:none}
 
 #sopts[data-style="splits"] #o-tog [data-t="route"]{display:none}
+.lapbars{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:10px}.lapbars i{flex:1;border-radius:3px 3px 1px 1px;min-width:3px}
+.laptab{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums;font-size:.86rem}.laptab th{text-align:left;color:var(--muted);font-weight:500;padding:4px 0}.laptab td{padding:5px 0;border-top:1px solid var(--line)}.laptab tr.rest td{color:var(--muted)}
+.lapr{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 62px 26px;gap:6px;align-items:center;margin-top:8px}.lapr b{color:var(--muted);font-weight:600;font-size:.85rem}.lapr input{margin:0;min-width:0;width:100%;box-sizing:border-box;padding-left:10px;padding-right:8px}.lapr .lapk{padding:9px 10px;border-radius:10px;background:var(--chip);color:var(--ink);border:0;font:inherit;font-size:.82rem;font-weight:600}.lapr .lapk[aria-pressed="true"]{color:var(--muted)}.lapr .lapx{background:none;border:0;color:var(--muted);font-size:1.2rem}
 #sopts:not([data-bg="photo"]) #o-ptog [data-t="depth"]{display:none}
 #sopts[data-style="trace"] #o-accent,#sopts[data-style="trace"] .plabel:has(+#o-accent),#sopts[data-style="trace"] #o-tog [data-t="route"],#sopts[data-style="trace"] .hdonly,#sopts[data-style="trace"] .sonly,#sopts[data-style="trace"] #o-tog [data-t="prs"],#sopts[data-style="trace"] #o-tog [data-t="trophies"],#sopts[data-style="trace"] #o-tog [data-t="level"]{display:none}
 
@@ -1570,6 +1573,15 @@ function defaultTitle(type,time){
   return cap(part+(part?name.toLowerCase():name));
 }
 const PROG_APPS={nrc:"Nike Run Club",other:"Guided run"};
+/* ---- laps: rest laps are left out of the work pace ---- */
+const lapsOf=s=>s&&Array.isArray(s.laps)&&s.laps.length>=2?s.laps.filter(l=>l&&l.t>0):null;
+// split laps into fast and slow by pace (best 2-group split); the slow group is rest when it's clearly slower, and laps with no distance are always rest
+function autoRest(L){const P=L.map((l,i)=>({i,p:l.d>0?l.t/l.d:Infinity})).filter(z=>isFinite(z.p)).sort((a,b)=>a.p-b.p);L.forEach(l=>l.rest=!(l.d>0));if(P.length<3)return L;
+  let best=null;for(let k=1;k<P.length;k++){const A=P.slice(0,k),B=P.slice(k),ma=A.reduce((s,z)=>s+z.p,0)/A.length,mb=B.reduce((s,z)=>s+z.p,0)/B.length,v=A.reduce((s,z)=>s+(z.p-ma)**2,0)+B.reduce((s,z)=>s+(z.p-mb)**2,0);if(!best||v<best.v)best={v,k,ma,mb};}
+  if(best&&best.mb/best.ma>=1.18)P.slice(best.k).forEach(z=>L[z.i].rest=true);return L;}
+function workStats(s){const L=lapsOf(s);if(!L||!L.some(l=>l.rest))return null;const W=L.filter(l=>!l.rest&&l.d>0);if(!W.length)return null;const d=W.reduce((a,l)=>a+l.d,0),t=W.reduce((a,l)=>a+l.t,0),avg=d/W.length,same=W.every(l=>Math.abs(l.d-avg)<=avg*.06);
+  return {n:W.length,d,t,pace:t/d,best:Math.min(...W.map(l=>l.t/l.d)),same,avg,rest:L.length-W.length,restT:L.filter(l=>l.rest).reduce((a,l)=>a+l.t,0)};}
+const lapLenTxt=km=>dU()==="km"&&km<1?Math.round(km*1000)+" m":round(toDispDist(km),2)+" "+dU();
 const progOn=s=>!!(s&&s.prog&&(s.prog.name||s.prog.app));
 function progLine(s){const p=s.prog||{};return [PROG_APPS[p.app]||"Guided run",p.week?"Week "+p.week:"",p.name&&p.name!==titleOf(s)?p.name:""].filter(Boolean).join(" · ");}
 // a program's logo rides on the gym-logo machinery: a pseudo place whose logo is the picture the user added
@@ -4981,7 +4993,7 @@ function openForm(existing,preset){
     if(!noRoute){
       body+=d.track?`<div class="gpx" style="--c:${col(d.type)}"><div class="route" style="margin:0;width:88px;flex:none">${routeSVG(d.track,{w:220,h:160,pad:12,sw:5})}</div><p style="flex:1">Route attached with ${d.track.length} points.${Object.keys(d.efforts).length?" Best efforts were calculated from it.":""}</p><button class="btn" id="rmroute">Remove</button></div>`
       :`<div class="gpx"><button class="btn primary" id="importgpx">Import GPX</button><p>Adds your route, elevation, and best efforts automatically. TCX files work too.</p></div>
-        <div class="gpx"><button class="btn" id="ocrlog" type="button">📷 Read a photo</button><p>A treadmill screen or a screenshot from Strava or your watch app. It fills in distance, time and more for you to check. Nike Run Club screenshots also fill in the guided run's name.</p></div>`;
+        <div class="gpx"><button class="btn" id="ocrlog" type="button">📷 Read a photo</button><p>A treadmill screen or a screenshot from Strava or your watch app. It fills in distance, time and more for you to check. Nike Run Club screenshots also fill in the guided run's name. Pick several screenshots at once for long lap lists.</p></div>`;
     }
     body+=`<label>Type</label><div class="typepick">${Object.entries(TYPES).map(([k,t])=>`<button style="--c:${col(k)}" data-type="${k}" aria-pressed="${d.type===k}">${t}</button>`).join("")}</div>
     <label for="f-place">Place</label><select id="f-place"><option value="">No place</option>${placesFor(d.type,d.placeId).map(p=>`<option value="${p.id}"${d.placeId===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}<option value="__new"${addingPlace?" selected":""}>+ Add a new place</option></select>
@@ -5073,7 +5085,11 @@ function openForm(existing,preset){
       ${tm?`<p class="hint">Use the distance the treadmill shows. 1% incline is roughly like running outdoors; climb from incline counts as elevation gain.</p>`:""}
       <p class="hint" id="pacehint"></p>`;
       if(["run","walk"].includes(d.type)){const pg=d.prog||{};body+=`<label for="f-papp">Guided run or program</label><div class="grid2"><select id="f-papp"><option value="">None</option>${Object.entries(PROG_APPS).map(([k,v])=>`<option value="${k}"${pg.app===k?" selected":""}>${k==="other"?"Another app":v}</option>`).join("")}</select><input id="f-pweek" type="number" inputmode="numeric" min="1" max="52" placeholder="Week (optional)" value="${pg.week||""}"></div>
-        <input id="f-pname" type="text" maxlength="50" style="margin-top:10px" placeholder="Run name, e.g. Spicy Speed III" value="${esc(pg.name||"")}"><p class="hint">For a run from a training program or an audio-guided run. Program runs can carry the app's logo on share images.</p>`;}
+        <input id="f-pname" type="text" maxlength="50" style="margin-top:10px" placeholder="Run name, e.g. Spicy Speed III" value="${esc(pg.name||"")}"><p class="hint">For a run from a training program or an audio-guided run. Program runs can carry the app's logo on share images.</p>`;
+        const L=d.laps||[];body+=`<details class="more"${L.length?" open":""} id="f-lapsw"><summary>Laps <span class="hint" style="margin:0;font-weight:400">${L.length?`${L.length} laps, ${L.filter(l=>l.rest).length} rest`:"intervals and track sessions"}</span></summary>
+          <div id="f-laps">${L.map((l,i)=>`<div class="lapr" data-i="${i}"><b>${i+1}</b><input class="lapd" type="text" inputmode="decimal" placeholder="Dist ${dU()}" value="${l.d>0?(dU()==="km"&&l.d<1?Math.round(l.d*1000)+"m":round(toDispDist(l.d),2)):""}" aria-label="Lap ${i+1} distance"><input class="lapt" type="text" inputmode="numeric" placeholder="m:ss" value="${l.t?fmtClock(l.t):""}" aria-label="Lap ${i+1} time"><button type="button" class="lapk" aria-pressed="${!!l.rest}">${l.rest?"Rest":"Work"}</button><button type="button" class="lapx" aria-label="Remove lap ${i+1}">×</button></div>`).join("")}</div>
+          <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="addex" id="lapadd" style="margin:0">+ Add lap</button>${L.length>=3?`<button type="button" class="addex" id="lapauto" style="margin:0">Find rest laps</button>`:""}${L.length?`<button type="button" class="addex" id="lapclr" style="margin:0">Clear</button>`:""}</div>
+          <p class="hint">Rest laps are left out of your work pace, so an interval session doesn't look slow. Type 400m or ${dU()==="km"?"0.4":"0.25"} for distance. Read laps from screenshots with 📷 Read a photo; pick several at once if they don't fit on one screen.</p></details>`;}
       if(d.type==="hike"){
         body+=`<div class="grid2"><div><label for="f-eloss">Elevation loss (${elevU()})</label><input id="f-eloss" type="number" inputmode="decimal" min="0" placeholder="Optional" value="${d.eloss!=null?Math.round(toDispElev(d.eloss)):""}"></div>
           <div><label for="f-maxele">Highest point (${elevU()})</label><input id="f-maxele" type="number" inputmode="decimal" min="0" placeholder="Summit height" value="${d.maxEle!=null?Math.round(toDispElev(d.maxEle)):""}"></div></div>
@@ -5153,6 +5169,7 @@ function openForm(existing,preset){
     if(effs.length){d.efforts={};effs.forEach(i=>{const t=parseClock(i.value);if(t>0)d.efforts[i.dataset.d]=Math.round(t);});}
     if($("f-eloss")){const x=num($("f-eloss").value);d.eloss=x!=null?fromDispElev(x):null;const m=num($("f-maxele").value);d.maxEle=m!=null?fromDispElev(m):d.track?d.maxEle:null;d.rests=num($("f-rests").value);const rm=num($("f-restm").value);d.restSec=rm!=null?rm*60:null;const pk=num($("f-pack").value);d.pack=pk?fromDispWt(pk):null;}
     if($("f-steps"))d.steps=num($("f-steps").value);
+    if($("f-laps")){const L=[...document.querySelectorAll("#f-laps .lapr")].map(r=>{const dv=r.querySelector(".lapd").value.trim().toLowerCase(),n=parseFloat(dv),dd=!(n>0)?0:/m$/.test(dv)&&!/mi$/.test(dv)||n>30?n/1000:fromDispDist(n);return {d:Math.round(dd*1000)/1000,t:Math.round(parseClock(r.querySelector(".lapt").value)),rest:r.querySelector(".lapk").getAttribute("aria-pressed")==="true"};}).filter(l=>l.t>0||l.d>0);if(L.length)d.laps=L;else delete d.laps;}
     if($("f-papp")){const a=$("f-papp").value,nm=$("f-pname").value.trim(),wk=num($("f-pweek").value);if(a||nm)d.prog={app:a||"other",name:nm,week:wk&&wk>0?Math.round(wk):null};else delete d.prog;}
     if($("fu-pre")){const pre=num($("fu-pre").value),post=num($("fu-post").value),fl=num($("fu-fl").value),g=num($("fu-g").value);d.fuel=pre||post||fl||g?{pre:pre?fromDispWt(pre):null,post:post?fromDispWt(post):null,fl:fl||0,gels:g||0}:null;if(!d.fuel)delete d.fuel;}
     if($("hlist"))d.hangs=[...document.querySelectorAll("#hlist .ex")].map(r=>{const a=num(r.querySelector(".ha").value);return {grip:r.querySelector(".hg").value,edge:num(r.querySelector(".he").value),add:a!=null?fromDispWt(a):0,hang:num(r.querySelector(".hh").value),rest:num(r.querySelector(".hr").value),reps:num(r.querySelector(".hp").value),sets:num(r.querySelector(".hs").value)};});
@@ -5169,6 +5186,12 @@ function openForm(existing,preset){
     const km=fromDispDist(x);ph.textContent=d.type==="ride"?"Average speed: "+fmtSpeed(km,dur):"Average pace: "+fmtPace(dur/km);
   };
   const wire=()=>{
+    window.__formLaps=(laps,sum)=>{read();d.laps=autoRest(laps);if(sum){const D=laps.reduce((a,l)=>a+l.d,0),T=laps.reduce((a,l)=>a+l.t,0);if(!d.dist&&D>0)d.dist=Math.round(D*1000)/1000;if(!(d.dur>0)&&T>0)d.dur=T;}draw();};
+    if($("f-laps")){
+      $("lapadd").onclick=()=>{read();const L=d.laps||[],last=L[L.length-1];(d.laps=L).push(last?{d:last.d,t:last.t,rest:false}:{d:0,t:0,rest:false});draw();};
+      if($("lapauto"))$("lapauto").onclick=()=>{read();if(d.laps){autoRest(d.laps);const n=d.laps.filter(l=>l.rest).length;toast(n?`Marked ${n} rest lap${n===1?"":"s"}`:"No clearly slower laps found");}draw();};
+      if($("lapclr"))$("lapclr").onclick=()=>{read();delete d.laps;draw();};
+      document.querySelectorAll("#f-laps .lapr").forEach(r=>{r.querySelector(".lapk").onclick=e=>{const b=e.currentTarget,on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.textContent=on?"Rest":"Work";};r.querySelector(".lapx").onclick=()=>{read();d.laps.splice(+r.dataset.i,1);if(!d.laps.length)delete d.laps;draw();};});}
     $("f-place").onchange=()=>{
       read();const v=$("f-place").value;
       if(v==="__new"){addingPlace=true;draw();setTimeout(()=>$("np-name")&&$("np-name").focus(),50);return;}
@@ -5488,7 +5511,7 @@ function celebrate(id,beforeXP){
     ${dykHTML(s,' style="text-align:left"')}
     <div class="row"><button class="btn" id="cview">View workout</button><button class="btn primary" id="cdone">Done</button></div></div>`);
   requestAnimationFrame(()=>setTimeout(()=>{const f=$("cxp");if(f)f.style.width=endPct+"%";},120));
-  countUp(document.querySelector("#sheet .celeb .big"),r.xp,"+"," XP",900);haptic(L1>L0||r.medals.length?"success":"light");setTimeout(()=>UIS.play(L1>L0?"levelup":acc.length?"achieve":r.medals.length?"success":"confirm"),180);
+  countUp(document.querySelector("#sheet .celeb .big"),r.xp,"+"," XP",900);haptic(L1>L0||r.medals.length?"success":"light");setTimeout(()=>UIS.play(L1>L0?"levelup":(r.accolades||r.acc||[]).length?"achieve":r.medals.length?"success":"confirm"),180);
   if(!viewer){const U=unlockItems(r,L0,L1,r.xp,s.date);if(U.length)setTimeout(()=>showUnlocks(U),180);}
   $("cdone").onclick=closeSheet;$("cview").onclick=()=>openDetail(s);if($("cpr"))$("cpr").onclick=()=>openPRShare(s);if($("csv"))$("csv").onclick=()=>openServiceClaim();
   if($("c-drop"))$("c-drop").onclick=()=>{const b=$("c-drop");if(b.classList.contains("open")){closeSheet();setTimeout(openTitles,250);return;}b.classList.add("open");haptic("success");b.setAttribute("aria-label","Supply drop opened");};
@@ -5565,6 +5588,10 @@ function openDetail(s){
   const thisYear=s.date.slice(0,4)===String(new Date().getFullYear());
   let html=`<div style="--c:${col(s.type)}"><div class="dhead"><span class="dico">${icon(s.type)}</span><div style="min-width:0"><h3>${esc(titleOf(s))}</h3>
     <p class="sub">${TYPES[s.type]}${boardOf(s)?` on the ${esc(boardLabel(s))}`:""}${placeName(s)?` at ${esc(placeName(s))}`:""} · ${fmtDate(s.date,thisYear?{weekday:"short",month:"short",day:"numeric"}:{month:"short",day:"numeric",year:"numeric"})}${s.time?" · "+fmtTime(s.time):""}</p>${progOn(s)?`<p class="sub" style="margin-top:2px">${esc(progLine(s))}</p>`:""}</div></div>`;
+  {const L=lapsOf(s);if(L){const wk=workStats(s),sp=L.map(l=>l.d>0?l.d/l.t:0),mx=Math.max(...sp)||1;
+    html+=`<div class="ins laps"><h3>Laps</h3>${wk?`<p class="hint" style="margin-top:2px"><b style="color:var(--ink)">${fmtPace(wk.pace)}</b> over ${wk.n} fast lap${wk.n===1?"":"s"}${wk.same?` of ${lapLenTxt(wk.avg)}`:""}. Whole run with rests: ${s.dist&&s.dur?fmtPace(s.dur/s.dist):"–"}.</p>`:`<p class="hint" style="margin-top:2px">${L.length} laps.</p>`}
+      <div class="lapbars">${L.map((l,i)=>`<i title="Lap ${i+1}" style="height:${Math.max(6,Math.round(sp[i]/mx*100))}%;background:${l.rest?"var(--line)":col(s.type)}"></i>`).join("")}</div>
+      <details><summary class="hint" style="margin:6px 0 0">Every lap</summary><table class="laptab"><tr><th>Lap</th><th>Distance</th><th>Time</th><th>Pace</th></tr>${L.map((l,i)=>`<tr class="${l.rest?"rest":""}"><td>${i+1}${l.rest?" · rest":""}</td><td>${l.d>0?lapLenTxt(l.d):"–"}</td><td>${fmtClock(l.t)}</td><td>${l.d>0?fmtPace(l.t/l.d):"–"}</td></tr>`).join("")}</table></details></div>`;}}
   if(s.track&&s.track.length>1)html+=`<div class="route" id="lmap" style="overflow:hidden">${routeSVG(s.track,{w:600,h:340,pad:24,sw:5})}</div>`;
   html+=`<div class="dstats ${st.length===2||st.length===4?"c2":"c3"}">${st.map(([l,v])=>`<div class="n"><b>${statVal(v)}</b><span>${l}</span></div>`).join("")}</div>`;
   if(["run","walk","hike","ride"].includes(s.type))html+=elevProfile(s);
@@ -5796,6 +5823,7 @@ function allStats(s){
   if(s.type==="climb"){o.push({k:"sends",l:"Sends",v:String(sends(s).length)});const h=hardest(s);if(h)o.push({k:"hard",l:"Hardest",v:h.gl});o.push({k:"flash",l:"Flashes",v:String(flashes(s).length)});o.push({k:"att",l:"Attempts",v:String((s.probs||[]).reduce((a,p)=>a+(p.att||1),0))});o.push({k:"pts",l:"Points",v:String(climbPoints(s))});}
   if(s.dist&&s.type!=="lift"&&s.type!=="climb")o.push({k:"dist",l:"Distance",v:fmtDist(s.dist)});
   if(s.dist&&s.dur&&(s.type==="run"||s.type==="walk"||s.type==="hike"))o.push({k:"pace",l:"Pace",v:fmtPace(pace(s))});
+  {const wk=workStats(s);if(wk){o.push({k:"wpace",l:"Work pace",v:fmtPace(wk.pace)});o.push({k:"wlaps",l:"Fast laps",v:wk.same?`${wk.n} × ${lapLenTxt(wk.avg)}`:`${wk.n} · ${lapLenTxt(wk.d)}`});o.push({k:"blap",l:"Best lap",v:fmtPace(wk.best)});}}
   if(s.dist&&s.dur&&s.type==="ride")o.push({k:"speed",l:"Avg speed",v:fmtSpeed(s.dist,s.dur)});
   if(s.dur)o.push({k:"time",l:"Time",v:fmtDur(s.dur)});
   if(s.pw)o.push({k:"pw",l:"Avg power",v:s.pw+" W"});
@@ -5831,6 +5859,7 @@ function allStats(s){
 function defaultStats(s){
   const pref={hoops:["hmakes","hfg","hdist","hsui","time"],pickle:["pkwon","pkrate","time"],stair:["floors","sdist","elev","time"],run:["dist","pace","time"],walk:["dist","pace","time"],hike:["dist","elev","time"],ride:["dist","speed","time","pw"],lift:["vol","time","sets"],climb:["sends","hard","flash","time"],hang:["htime","hload","hsets"],other:["time","dist","cal"]}[s.pacer?"pacer":s.type]||["pclaps","pclv","time"];
   const have=allStats(s).map(x=>x.k);
+  if(have.includes("wpace"))return ["dist","wpace","wlaps"].filter(k=>have.includes(k));
   const out=pref.filter(k=>have.includes(k)).slice(0,s.type==="ride"&&s.pw?4:3);
   return out.length?out:have.slice(0,3);
 }
@@ -5978,6 +6007,7 @@ const durCaps=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.f
 const clockQ=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}:${pad(m)}:${pad(s)}`:`${m}:${pad(s)}`;};
 /* Splits from a timed GPS track, per km or mile. Long efforts use bigger laps so the table stays readable. */
 function trackSplits(s){
+  {const L=lapsOf(s);if(L){const rows=L.slice(0,24).map((l,i)=>({n:i+1,dist:l.d,time:l.t,pace:l.d>0?l.t/l.d:0,elev:null,rest:!!l.rest}));const fast=rows.filter(r=>!r.rest&&r.dist>0).reduce((a,r)=>!a||r.pace<a.pace?r:a,null);return {rows,fast,step:0,laps:true};}}
   const t=s&&s.track;if(!hasTimes(s)||t.length<3)return null;
   const unit=dU()==="mi"?1609.344:1000,cum=[0];
   for(let i=1;i<t.length;i++)cum.push(cum[i-1]+hav(t[i-1][0],t[i-1][1],t[i][0],t[i][1]));
@@ -5994,7 +6024,7 @@ function trackSplits(s){
 }
 function dayLine(o){
   const T=(TYPES[o.type]||"Workout").toUpperCase();
-  if(o.dist&&DIST_TYPES.includes(o.type)){const v=round(toDispDist(o.dist),1);return {l:`${v} ${dU().toUpperCase()} ${T}`,r:[o.dur&&(o.type!=="ride")?paceQ(o.dur/o.dist):o.dur&&o.type==="ride"?fmtSpeed(o.dist,o.dur).toUpperCase():"",o.dur?durCaps(o.dur):""].filter(Boolean).join(", ")};}
+  if(o.dist&&DIST_TYPES.includes(o.type)){const v=round(toDispDist(o.dist),1),wk=workStats(o);return {l:`${v} ${dU().toUpperCase()} ${T}`,r:[wk?paceQ(wk.pace)+" FAST LAPS":o.dur&&(o.type!=="ride")?paceQ(o.dur/o.dist):o.dur&&o.type==="ride"?fmtSpeed(o.dist,o.dur).toUpperCase():"",o.dur?durCaps(o.dur):""].filter(Boolean).join(", ")};}
   return {l:(titleOf(o)||T).toUpperCase(),r:o.dur?durCaps(o.dur):""};
 }
 /* black and white photo: done on the pixels, since iPhone Safari ignores the canvas filter property */
@@ -6215,10 +6245,10 @@ async function drawPoster(s,o){GM_TAPE=isB24(placeName(s));
         x.fillStyle=ink;x.globalAlpha=.75;x.font=PF.ui(30);hdr.forEach((h,i)=>{x.textAlign=cols[i][1];x.fillText(h,cols[i][0],off+yt);});
         x.globalAlpha=.5;x.fillRect(P,off+yt+20,maxW,2);x.globalAlpha=1;
         sp.rows.forEach((r,i)=>{const yy=off+yt+56+i*rh+rh*.5;const isF=sp.fast===r;
-          const cells=[`${r.n}. ${s.type==="ride"?"Ride":s.type==="walk"?"Walk":s.type==="hike"?"Hike":"Run"}`,round(dU()==="mi"?r.dist/1.609344:r.dist,2).toFixed(2),clockQ(r.time),paceQ(r.pace),...(hasE?[r.elev==null?"":(r.elev>=0?"+":"−")+Math.abs(Math.round(toDispElev(r.elev)))]:[])];
+          x.globalAlpha=r.rest?.45:1;const cells=[`${r.n}. ${r.rest?"Rest":s.type==="ride"?"Ride":s.type==="walk"?"Walk":s.type==="hike"?"Hike":"Run"}`,round(dU()==="mi"?r.dist/1.609344:r.dist,2).toFixed(2),clockQ(r.time),paceQ(r.pace),...(hasE?[r.elev==null?"":(r.elev>=0?"+":"−")+Math.abs(Math.round(toDispElev(r.elev)))]:[])];
           cells.forEach((t,j)=>{x.font=j===0?PF.ui(36):PF.uiB(38);x.textAlign=cols[j][1];x.fillStyle=isF&&j===3?acc:ink;x.fillText(t,cols[j][0],yy);});});
         const yT=off+yt+56+nR*rh+30;x.globalAlpha=.5;x.fillStyle=ink;x.fillRect(P,yT-24,maxW,2);x.globalAlpha=1;
-        const tot=["Total",round(toDispDist(s.dist||sp.rows.reduce((a,r)=>a+r.dist,0)),2).toFixed(2),clockQ(sp.rows.reduce((a,r)=>a+r.time,0)),paceQ(s.dur&&s.dist?s.dur/s.dist:0),...(hasE?[elevOf(s)?"+"+Math.round(toDispElev(elevOf(s))):""]:[])];
+        const wk=sp.laps?workStats(s):null;const tot=wk?["Work",round(toDispDist(wk.d),2).toFixed(2),clockQ(wk.t),paceQ(wk.pace)]:["Total",round(toDispDist(s.dist||sp.rows.reduce((a,r)=>a+r.dist,0)),2).toFixed(2),clockQ(sp.rows.reduce((a,r)=>a+r.time,0)),paceQ(s.dur&&s.dist?s.dur/s.dist:0),...(hasE?[elevOf(s)?"+"+Math.round(toDispElev(elevOf(s))):""]:[])];
         tot.forEach((t,j)=>{x.font=PF.uiB(44);x.textAlign=cols[j][1];x.fillStyle=ink;x.fillText(t,cols[j][0],yT+rh*.5);});x.restore();});
     }
     else{ // no laps: lifts get an exercise table, climbs a problem table
@@ -13823,9 +13853,25 @@ function parseProgText(raw){
   const wk=t.match(/week\s*(\d{1,2})/i);
   return {app:"nrc",name:name.slice(0,50),week:wk?+wk[1]:null};
 }
-async function ocrIntoForm(file,btn){
+/* lap tables (watch apps, NRC splits, Strava laps): one row per lap with a number first, then any two of distance, time and pace */
+function parseLaps(raw){
+  const t=String(raw||"").replace(/(\d),(\d)/g,"$1.$2").replace(/[Oo](?=\d)|(?<=\d)[Oo]/g,"0"),mi=/\bmi(les?)?\b|\/mi\b/i.test(t)&&!/\bkm\b|kilomet/i.test(t),splits=/\bsplits?\b/i.test(t),out=[],seen=new Set();
+  for(const line of t.split(/\n/)){const L=line.trim();if(/^\d{1,2}:\d/.test(L))continue;const m=L.match(/^(?:lap\s*|interval\s*|#)?(\d{1,2})(?:[\s.)|:-]+)(.+)$/i);if(!m)continue;
+    const n=+m[1];let r=" "+m[2]+" ",dist=null,time=null,pace=null;
+    const pc=r.match(/(\d{1,2})\s*['’′]\s*(\d{2})\s*["”″]?/)||r.match(/(\d{1,2}):(\d{2})\s*(?:min)?\s*\/\s*(?:km|mi)/i);if(pc){pace=(+pc[1]*60+ +pc[2])/(mi?1.609344:1);r=r.replace(pc[0]," ");}
+    const tm=r.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d)?/);if(tm){time=parseClock(tm[0].replace(/\.\d$/,""));r=r.replace(tm[0]," ");}
+    const dm=r.match(/(\d+(?:\.\d+)?)\s*(km|mi|m)\b/i)||r.match(/\s(\d{1,2}\.\d{1,3})\s/);if(dm){const v=+dm[1],u=(dm[2]||(mi?"mi":"km")).toLowerCase();dist=u==="m"?v/1000:u==="mi"?v*1.609344:v;}
+    if(!dist&&time&&pace)dist=time/pace;if(!time&&dist&&pace)time=dist*pace;if(!dist&&!time&&pace&&splits){dist=mi?1.609344:1;time=pace*dist;}
+    if(dist>0&&dist<50&&time>=5&&time<7200&&!seen.has(n)){seen.add(n);out.push({n,d:Math.round(dist*1000)/1000,t:Math.round(time)});}}
+  return out;
+}
+async function ocrIntoForm(files,btn){
+  files=Array.isArray(files)?files:[files];
   const old=btn.textContent;btn.disabled=true;btn.textContent="Reading…";
-  try{await loadOCR();const r=await Tesseract.recognize(file,"eng");const f=parseWorkoutText(r.data.text||"");
+  try{await loadOCR();const texts=[];for(let i=0;i<files.length;i++){btn.textContent=files.length>1?`Reading ${i+1} of ${files.length}…`:"Reading…";const r0=await Tesseract.recognize(files[i],"eng");texts.push(r0.data.text||"");}
+    const r={data:{text:texts.join("\n")}};
+    const f=texts.map(parseWorkoutText).sort((a,b)=>Object.keys(b).length-Object.keys(a).length)[0]||{};
+    const LM=new Map();texts.forEach(tx=>parseLaps(tx).forEach(l=>{if(!LM.has(l.n))LM.set(l.n,l);}));const laps=[...LM.values()].sort((a,b)=>a.n-b.n).map(({d,t})=>({d,t}));
     const set=(id,v)=>{const el=$(id);if(el&&v!=null&&isFinite(v)){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}};
     if(f.dist)set("f-dist",+toDispDist(f.dist).toFixed(2));if(f.dur){set("f-h",Math.floor(f.dur/3600)||"");set("f-m",Math.floor(f.dur%3600/60));set("f-s",Math.round(f.dur%60));}
     if(f.elev)set("f-elev",Math.round(f.elev));if(f.cal)set("f-cal",f.cal);if(f.hr)set("f-hr",f.hr);
@@ -13833,7 +13879,8 @@ async function ocrIntoForm(file,btn){
     if(pg){if(!$("f-papp")){const rb=document.querySelector('.typepick [data-type="run"]');if(rb){rb.click();await new Promise(z=>setTimeout(z,60));}}
       if($("f-papp")){$("f-papp").value="nrc";if(pg.name)$("f-pname").value=pg.name;if(pg.week)$("f-pweek").value=pg.week;}
       if(pg.name&&$("f-title")&&!$("f-title").value)$("f-title").value=pg.name;}
-    const got=[pg&&(pg.name?`Nike Run Club: ${pg.name}`:"a Nike Run Club run"),f.dist&&fmtDist(f.dist),f.dur&&fmtDur(f.dur),f.elev&&Math.round(f.elev)+" m up",f.cal&&f.cal+" kcal",f.hr&&f.hr+" bpm"].filter(Boolean);
+    if(laps.length>=2){if(!$("f-laps")){const rb=document.querySelector('.typepick [data-type="run"]');if(rb){rb.click();await new Promise(z=>setTimeout(z,60));}}if(window.__formLaps)window.__formLaps(laps,!f.dist&&!f.dur);}
+    const got=[pg&&(pg.name?`Nike Run Club: ${pg.name}`:"a Nike Run Club run"),laps.length>=2&&`${laps.length} laps`,f.dist&&fmtDist(f.dist),f.dur&&fmtDur(f.dur),f.elev&&Math.round(f.elev)+" m up",f.cal&&f.cal+" kcal",f.hr&&f.hr+" bpm"].filter(Boolean);
     toast(got.length?`Read ${got.join(", ")}. Check them before saving.`:"Couldn't find workout numbers in that photo. Try a sharper, straight-on shot.");}
   catch(e){console.warn(e);toast(String(e&&e.message)==="load"?"Photo reading needs an internet connection the first time":"Couldn't read that photo");}
   finally{btn.disabled=false;btn.textContent=old;}
@@ -13847,7 +13894,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   else if(b.id==="s-widget")openWidgetSetup();
   else if(b.id==="s-uisnd"){UIS.set(!UIS.on());b.textContent=UIS.on()?"🔊 App sounds: on":"🔇 App sounds: off";if(UIS.on())UIS.play("success");}
   else if(b.id==="s-holds")openHoldData();
-  else if(b.id==="ocrlog"){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{if(i.files[0])ocrIntoForm(i.files[0],b);};i.click();}},true);
+  else if(b.id==="ocrlog"){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.onchange=()=>{if(i.files.length)ocrIntoForm([...i.files].slice(0,8),b);};i.click();}},true);
 /* ================= Round 3: lift progression, training plans, season pass, year in review ================= */
 /* ---- lift progression (double progression): add reps inside the range until every set hits the top, then add weight ---- */
 const BIG_LOWER=/squat|deadlift|hip thrust|leg press|rdl|romanian|good morning|lunge/i;
