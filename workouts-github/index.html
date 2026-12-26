@@ -1756,7 +1756,9 @@ function projStats(pr){
   const attempts=hist.reduce((a,h)=>a+(h.q.att||1),0);
   const sent=hist.find(h=>h.q.res!=="attempt");
   let before=0;if(sent){for(const h of hist){if(h===sent)break;before+=h.q.att||1;}before+=sent.q.att||1;}
-  return {hist,attempts,sessions:new Set(hist.map(h=>h.s.id)).size,sent:sent?{s:sent.s,q:sent.q,attempts:before,sessions:new Set(hist.slice(0,hist.indexOf(sent)+1).map(h=>h.s.id)).size}:null,last:hist.length?hist[hist.length-1].s:null};
+  // session flash: sent on the first go of a later session (earlier sessions had the attempts)
+  let sflash=false;if(sent){const ss=new Set(hist.slice(0,hist.indexOf(sent)+1).map(h=>h.s.id));const goes=hist.filter(h=>h.s.id===sent.s.id&&hist.indexOf(h)<=hist.indexOf(sent)).reduce((a,h)=>a+(h.q.att||1),0);sflash=ss.size>1&&goes<=1;}
+  return {hist,attempts,sessions:new Set(hist.map(h=>h.s.id)).size,sent:sent?{s:sent.s,q:sent.q,attempts:before,sessions:new Set(hist.slice(0,hist.indexOf(sent)+1).map(h=>h.s.id)).size,sflash}:null,last:hist.length?hist[hist.length-1].s:null};
 }
 
 /* ================= hangboard ================= */
@@ -8262,14 +8264,14 @@ function sendFacts(s,i){
   const sent=p.res!=="attempt",att=p.att||1;
   let result=p.res==="flash"?"Flash":sent?"Sent":"Working on it";
   let tries=p.res==="flash"?"First try":sent?(att<=1?"":`${ordinal(att)} try`):`${att} ${att===1?"attempt":"attempts"} so far`;
-  if(pr&&sent&&ps&&ps.sent&&ps.sent.s.id===s.id){result="Project sent";tries=`${ps.sent.attempts} ${ps.sent.attempts===1?"try":"tries"}${ps.sent.sessions>1?` over ${ps.sent.sessions} sessions`:""}`;}
+  let sflash=false;if(pr&&sent&&ps&&ps.sent&&ps.sent.s.id===s.id){result="Project sent";sflash=!!ps.sent.sflash;tries=`${sflash?"Session flash · ":""}${ps.sent.attempts} ${ps.sent.attempts===1?"try":"tries"}${ps.sent.sessions>1?` over ${ps.sent.sessions} sessions`:""}`;}
   let high=false;
   if(sent){const gs=s.gs||"v";let best=-1,any=false;
     for(const o of live().filter(o=>o.type==="climb"&&(o.gs||"v")===gs&&chrono(o,s)<0&&(gs!=="color"||o.placeId===s.placeId)))for(const q of o.probs||[])if(q.res!=="attempt"){any=true;if(q.g>best)best=q.g;}
     if(any)for(let k=0;k<i;k++){const q=s.probs[k];if(q.res!=="attempt"&&q.g>best)best=q.g;}
     high=any&&p.g>best;}
   const top=sent&&!(s.probs||[]).some((q,k)=>k!==i&&q.res!=="attempt"&&q.g>p.g)&&(s.probs||[]).filter(q=>q.res!=="attempt").length>1;
-  return {p,pr,result,tries,high,top,botw:!!p.botw,name:p.name||(pr&&pr.name)||"",style:[p.style,(p.moves||[]).join(", "),(p.holds||[]).join(", ")].filter(Boolean).join(" · "),moves:p.moves||[],gym:placeName(s)||"",date:fmtDate(s.date,{month:"short",day:"numeric",year:"numeric"})};
+  return {p,pr,result,tries,sflash,high,top,botw:!!p.botw,name:p.name||(pr&&pr.name)||"",style:[p.style,(p.moves||[]).join(", "),(p.holds||[]).join(", ")].filter(Boolean).join(" · "),moves:p.moves||[],gym:placeName(s)||"",date:fmtDate(s.date,{month:"short",day:"numeric",year:"numeric"})};
 }
 function ordinal(n){const v=n%100;return n+(v>=11&&v<=13?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));}
 /* ---------- send stickers, second set: Tick, Circle, Underline, Tally, Top-out ----------
@@ -8723,8 +8725,10 @@ async function drawSendCard(s,i,o){
       let ty=y+(bodyH-rh)/2;const tx=8+ip+gw+gap;for(const [t,font,sz,c2,a,em,after] of rows){ty+=sz*.88;text(t,tx,ty,font,"left",c2,a,em);ty+=sz*.12+after;}o.shadow=sv;};
   }else if(o.layout==="headline"){
     // the result as the headline, grade and details tucked underneath, left aligned
-    const fH=sfnt(F.num,200*K+24),hs=200*K+24,G=col?hs*.62:0,rows=[];
+    let hs=200*K+24,fH=sfnt(F.num,hs),G=col?hs*.62:0;const rows=[];
     const l2=[gradeTxt,tries].filter(Boolean).join("   ");rows.push([l2,sfnt(F.title,60),60,ink,1,.02,16]);if(nm)rows.push([nm,fName,44,ink,.95,0,12]);if(sty)rows.push([sty,fMeta,30,ink,.8,.06,10]);if(meta)rows.push([meta,fMeta,30,ink,.75,.1,0]);
+    // long results (PROJECT SENT) shrink to the 1200 px measure instead of running off the edge
+    {const w0=mw(resultTxt,fH,-.01)+(col?G+28:0);if(w0>1200){hs=Math.floor(hs*1200/w0);fH=sfnt(F.num,hs);G=col?hs*.62:0;}}
     const hw=mw(resultTxt,fH,-.01)+(col?G+28:0),tw=Math.min(1200,Math.max(hw,...rows.map(q=>mw(q[0],q[1],q[5]))));
     W=Math.ceil(pad*2+tw);H=Math.ceil(pad*2+TAG+hs*.8+28+rows.reduce((a,q)=>a+q[2]+q[6],0));
     draw=()=>{let y=pad;if(hi){tag(pad,y);y+=TAG;}const by=y+hs*.78;let hx=pad;
@@ -10900,7 +10904,7 @@ async function drawSiege(p,o){
   if(p.gc){drawGM(x,p.gl,p.gc,M+40,top+10,40);}else{x.font=SXF.wide(56);x.fillText(p.gl,M,top+30);}
   capsT(x,(placeById(p.placeId)||{}).name?placeById(p.placeId).name.toUpperCase():"PROJECT",W-M,top+20,`700 22px "Barlow",system-ui,sans-serif`,3,"right");
   const nm=p.name,ns=fit2(x,nm,SXF.anton,story?170:140,W-2*M,60);x.font=SXF.anton(ns);x.fillStyle=ink;x.fillText(nm.toUpperCase(),M-3,top+90+ns*.8);
-  const line=st.sent?`Sent after ${st.sent.attempts} attempt${st.sent.attempts===1?"":"s"} over ${st.sent.sessions} session${st.sent.sessions===1?"":"s"}.`:`${st.attempts} attempts over ${st.sessions} session${st.sessions===1?"":"s"}. Still going.`;
+  const line=st.sent?`${st.sent.sflash?"Session flash. ":""}Sent after ${st.sent.attempts} attempt${st.sent.attempts===1?"":"s"} over ${st.sent.sessions} session${st.sent.sessions===1?"":"s"}.`:`${st.attempts} attempts over ${st.sessions} session${st.sessions===1?"":"s"}. Still going.`;
   x.font=`italic ${story?52:44}px "WkSerif",Georgia,serif`;x.fillText(line,M,top+90+ns*.8+(story?90:72),W-2*M);
   // the siege: one column per session, one tick per attempt, the high point as a rising line, the send in gold
   const cy0=top+90+ns*.8+(story?170:130),cy1=H-(story?300:170),n=Math.max(1,D.length),cw=(W-2*M)/n,tk=Math.min(90,(cy1-cy0)/(Math.max(...D.map(d=>d.att))+1));
@@ -10918,7 +10922,7 @@ function openProject(p){
   const st=projStats(p);
   openSheet(`<h3>${esc(p.name)}</h3><p class="sub">${esc(p.gl)} on the ${esc(GSYS[p.gs]||"")}${placeById(p.placeId)?" at "+esc(placeById(p.placeId).name):""}</p>
     <div class="dstats"><div class="n"><b>${st.attempts}</b><span>Attempts</span></div><div class="n"><b>${st.sessions}</b><span>Sessions</span></div><div class="n"><b>${st.sent?"Sent":"Working"}</b><span>${st.sent?fmtDate(st.sent.s.date,{month:"short",day:"numeric"}):"Status"}</span></div></div>
-    ${st.sent?`<p class="hint" style="margin-top:-6px">Sent after ${st.sent.attempts} attempt${st.sent.attempts===1?"":"s"} over ${st.sent.sessions} session${st.sent.sessions===1?"":"s"}.</p><div class="row" style="margin-top:4px"><button class="btn go" id="pj-share">Share the send</button></div>`:""}
+    ${st.sent?`<p class="hint" style="margin-top:-6px">${st.sent.sflash?"<b style=\"color:var(--climb)\">Session flash.</b> ":""}Sent after ${st.sent.attempts} attempt${st.sent.attempts===1?"":"s"} over ${st.sent.sessions} session${st.sent.sessions===1?"":"s"}.</p><div class="row" style="margin-top:4px"><button class="btn go" id="pj-share">Share the send</button></div>`:""}
     ${st.hist.length?`<h4>Sessions</h4>${projChartSVG(p)}<div class="row" style="margin:0 0 6px"><button class="btn" id="pj-siege">Share the siege</button></div>`:""}
     <h4>Beta log</h4><div class="pj-log">${(p.log||[]).slice().reverse().map((l,i)=>`<div class="pj-le"><b>${fmtDate(l.d,{month:"short",day:"numeric"})}</b><span>${esc(l.t)}</span></div>`).join("")||`<p class="hint" style="margin:0">Dated notes: what worked, what didn't, what to try next time.</p>`}</div>
     <div class="row" style="margin-top:6px"><input id="pj-lnew" type="text" maxlength="200" placeholder="Today: left heel hook on the volume works"><button class="btn" id="pj-ladd" style="flex:0 0 auto">Add</button></div>
