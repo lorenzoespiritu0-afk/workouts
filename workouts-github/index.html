@@ -391,6 +391,7 @@ button.lvcoin{background:none;border:0;padding:0;color:inherit;font:inherit}
 .ptr{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.ptr>div{display:flex;flex-direction:column}.ptr small{color:var(--c);font-weight:700;text-align:center;margin-bottom:8px;font-size:.88rem}.ptr button{background:var(--chip);border:0;border-radius:14px;color:var(--muted);min-height:74px;padding:8px 6px;margin-bottom:15px;position:relative;text-align:center}.ptr button:not(:last-child)::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:15px;margin-left:-1.5px;background:var(--chip)}.ptr b{display:block;font-size:.9rem;line-height:1.2}.ptr button span{font-size:.76rem}.ptr .can{color:var(--ink);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 75%,transparent)}.ptr .own{background:var(--c);color:#0B0C0F}.ptr .own:not(:last-child)::after{background:var(--c)}.ptr .sel{outline:2px solid #fff;outline-offset:2px}.pkd{background:var(--chip);border-radius:16px;padding:15px 16px;min-height:86px}.pkd p{margin:4px 0 10px}.pkd .btn{width:100%;margin-bottom:8px}
 .hwb{width:100%;display:flex;align-items:center;gap:11px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:8px 2px;min-height:50px;font-size:.9rem;font-weight:600;text-align:left}.hwb .hpb{flex:1;height:8px}.hwb span{white-space:nowrap}
 .trtabs button{padding-left:4px;padding-right:4px}
+.scib{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}.scib b{display:block;font-size:1.02rem}.scib div span{color:var(--muted);font-size:.86rem}.scil details{border:0;border-bottom:1px solid var(--line);background:none;padding:0;margin:0;border-radius:0;box-shadow:none}.scil summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;min-height:48px;list-style:none;cursor:pointer}.scil summary::-webkit-details-marker{display:none}.scil summary b{font-weight:600;line-height:1.3;text-wrap:balance}.scil em{font-style:normal;font-size:.84rem;font-weight:600;flex:none}.scil p{margin:0 0 9px;line-height:1.45}.scil .ev{color:var(--muted)}.scil a{display:inline-block;color:var(--accent);font-size:.88rem;padding:4px 0 16px}
 .moshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:10px}.mo{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:.78rem;padding:4px 0}.mo img{display:block}.mo.cur img{opacity:.6}
 .mdot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-family:var(--num);font-weight:800;font-size:1rem;flex:none}
 .m1{background:var(--gold)}.m2{background:var(--silver)}.m3{background:var(--bronze)}
@@ -3102,13 +3103,13 @@ function loadWeeks(n=8){
 // one line on what to do this week, from the ratio, repeated spikes, a run of rising weeks and the finger load
 function loadAdvice(ls,lw){
   if(!ls.enough||ls.ratio==null)return null;
-  if(lw.spikes>=2)return {c:"var(--red)",t:"Back off this week",x:`That's ${lw.spikes} spike weeks in a row. One big week is fine; stacking them is when injuries happen. Keep this week to about ${Math.round(lw.base)} load, what you did before the jump.`};
+  if(lw.spikes>=2)return {c:"var(--red)",t:"Back off this week",x:`That's ${lw.spikes} very big weeks in a row for you. One is fine, but fatigue stacks up when you repeat it. Keep this week to about ${Math.round(lw.base)} load, what you did before the jump.`};
   if(ls.ratio>1.5)return {c:"var(--red)",t:"Add an easy day or two",x:"This week is well above your usual. Fine once, but don't stack another big week on it."};
   if(lw.fr!=null&&lw.fr>1.5&&lw.fing>60)return {c:PMC_C.neg,t:"Go easy on your fingers",x:"Your bouldering and board load jumped well past your usual. Finger tendons adapt slower than muscles, so keep the next sessions to bigger holds or fewer hard attempts."};
   if(lw.rising>=3)return {c:PMC_C.neg,t:"Plan a lighter week",x:`Load has risen ${lw.rising} weeks running. A lighter week now (about ${Math.round(lw.peak*.65)} load, two-thirds of your biggest) lets the fitness sink in. Keep a little intensity.`};
   if(ls.ratio>1.3)return {c:PMC_C.neg,t:"Hold steady next week",x:"You're building fast. Keep next week similar to this one rather than adding more."};
   if(ls.ratio<.8)return {c:"var(--muted)",t:"Room to build",x:"You're under your usual. If you feel good, add about 10% more time or one extra session."};
-  return {c:PMC_C.pos,t:"Right in the sweet spot",x:"Your load is in line with your recent weeks. Keep the same rhythm, and add no more than about 10% a week."};
+  return {c:PMC_C.pos,t:"Steady",x:"This week is in line with what you're used to. Keep the rhythm, and build a little at a time."};
 }
 /* ---------- fitness, fatigue, form (Banister model on session load) ---------- */
 const PMC_C={fit:"#4F8DFF",fat:"#E0457A",pos:"#279A6B",neg:"#C9772A"};
@@ -3165,7 +3166,7 @@ function loadRecs(){
   const out=[],fl=fingerLoad(),w=weeklyLoads(4),split=intensitySplit(),tp=nextEventTaper(),fs=formState(pmc());
   if(fl.enough&&fl.ratio>1.5&&fl.chronic>=90)out.push({i:"🧗",t:"Finger load jumped",x:`Climbing and hangboard load this week is ${fl.ratio.toFixed(1)}× your 4-week average. Fingers and tendons adapt slower than muscles, so keep the next session easy or skip the hangboard.`});
   if(w.length===4&&w[0]>0&&w[1]>w[0]*1.05&&w[2]>w[1]*1.05&&w[3]>w[2]*1.05&&!(tp&&tp.inTaper))out.push({i:"📉",t:"Time for a lighter week",x:`You've built for three weeks straight. Plan an easier week at about ${Math.round(w[3]*.65)} load (65% of last week), keeping one quality session. That's when the gains sink in.`});
-  if(split&&split.m>.35&&split.e<.65)out.push({i:"⚖️",t:"Too much middle effort",x:`${Math.round(split.m*100)}% of your training time in the last 4 weeks was moderate (effort 6). Aim for about 80% easy and 20% hard: make easy days easier and hard days properly hard.`});
+  if(split&&split.m>.35&&split.e<.65)out.push({i:"⚖️",t:"Too much middle effort",x:`${Math.round(split.m*100)}% of your training time in the last 4 weeks was moderate (effort 6). Keep most of it easy (effort 3 to 5) so you're fresh for the hard days. The exact split matters less.`});
   if(tp&&!tp.inTaper&&tp.dl<=tp.w*7+10)out.push({i:"🏁",t:`Taper for ${tp.ev.name||"your event"} soon`,x:`Start easing off on ${fmtDate(tp.start,{weekday:"short",month:"short",day:"numeric"})}, ${tp.w} week${tp.w>1?"s":""} out. Cut volume by 40 to 60% but keep some short, sharp efforts.`});
   if(tp&&tp.inTaper&&fs&&fs.f<0)out.push({i:"🏁",t:"Still tired going into your event",x:`${tp.ev.name||"Your event"} is in ${tp.dl} day${tp.dl===1?"":"s"} and your form is ${Math.max(-99,Math.round(fs.f*100))}%. Keep sessions short and easy to arrive fresh.`});
   return out;
@@ -3212,7 +3213,7 @@ function formCard(){
     ${tp?`<p class="hint" style="margin-top:8px">${tp.inTaper?`Tapering for ${esc(tp.ev.name||"your event")}: aim for form between +10% and +25% on the day.`:`${esc(tp.ev.name||"Your next event")} is in ${tp.dl} days. Start your ${tp.w}-week taper on ${fmtDate(tp.start,{month:"short",day:"numeric"})}.`}</p>`:""}
     ${sp?`<h4 style="margin:14px 0 6px">Cardio effort mix, last 4 weeks</h4><div class="mix" role="img" aria-label="Easy ${Math.round(sp.e*100)}%, moderate ${Math.round(sp.m*100)}%, hard ${Math.round(sp.h*100)}%">${[[sp.e,"#8FB8FF"],[sp.m,"#4F8DFF"],[sp.h,"#2A5BC4"]].filter(x=>x[0]>.005).map(x=>`<i style="flex:${x[0]};background:${x[1]}"></i>`).join("")}</div>
       <div class="mixl"><span>Easy <b>${Math.round(sp.e*100)}%</b></span><span>Moderate <b>${Math.round(sp.m*100)}%</b></span><span>Hard <b>${Math.round(sp.h*100)}%</b></span></div>
-      <p class="hint">${sp.e>=.72?"Close to the 80/20 split most endurance coaches aim for.":"Most coaches aim for about 80% easy (effort 3 to 5) and 20% hard (7 to 9). More easy time usually means faster progress and fewer injuries."}</p>`:""}
+      <p class="hint">${sp.e>=.7?"Mostly easy, which is what good endurance plans have in common.":"Endurance athletes usually do most of their training easy (effort 3 to 5). The exact split matters less than keeping easy days easy, so your hard days can be hard."}</p>`:""}
     <p class="hint">Fitness is your 6-week average daily load, fatigue your last-week average. Form is fitness minus fatigue, shown as a share of your fitness. Load is effort (1 to 10) times minutes, so the numbers are on a different scale from TrainingPeaks.</p></div>`;
 }
 
@@ -3230,12 +3231,12 @@ function recommendations(){
   else out.push({i:"✅",t:"You're recovered",x:"Based on your recent workouts, today is a good day for a quality session if you feel up for it."});
   if(ls.enough&&ls.ratio!=null){
     const lw=loadWeeks();
-    if(lw.spikes>=2)out.push({i:"🛑",t:"Back-to-back spike weeks",x:`${lw.spikes} weeks in a row well above your usual load. That's when injuries pile up: keep this week to about ${Math.round(lw.base)} load, what you did before the jump, and add an easy day.`});
+    if(lw.spikes>=2)out.push({i:"🛑",t:"Back-to-back spike weeks",x:`${lw.spikes} weeks in a row well above your usual load. Fatigue stacks up when you repeat that, so keep this week to about ${Math.round(lw.base)} load, what you did before the jump, and add an easy day.`});
     else if(lw.rising>=3&&ls.ratio<=1.5)out.push({i:"📉",t:"Time for a lighter week",x:`Your load has gone up ${lw.rising} weeks in a row. Make next week about two-thirds of your biggest (around ${Math.round(lw.peak*.65)} load) so the fitness sinks in.`});
-    if(lw.spikes>=2){}else if(ls.ratio>1.5)out.push({i:"⚠️",t:"Your training load jumped",x:`This week's load is ${ls.ratio.toFixed(1)}× your 4-week average. Big jumps like this are linked to higher injury risk, so add an extra easy day or two.`});
+    if(lw.spikes>=2){}else if(ls.ratio>1.5)out.push({i:"⚠️",t:"Your training load jumped",x:`This week's load is ${ls.ratio.toFixed(1)}× your 4-week average. That's a lot more than you're used to, so add an easy day or two and see how you feel.`});
     else if(ls.ratio>1.3)out.push({i:"📈",t:"Building fast",x:"Your load is a bit above your recent average. That's fine for a week, but don't stack another big week on top."});
     else if(ls.ratio<0.8)out.push({i:"🌱",t:"Room to build",x:"You're training less than your recent average. If you're feeling good, add about 10% more time or one extra session next week."});
-    else out.push({i:"🎯",t:"Load is in the sweet spot",x:"Your weekly load is close to your 4-week average, which is the safest way to keep improving."});
+    else out.push({i:"🎯",t:"Steady week",x:"Your load is close to your 4-week average. Keep the rhythm, and build a little at a time."});
   }
   out.push(...loadRecs());
   // consecutive days
@@ -3243,7 +3244,7 @@ function recommendations(){
   if(streak===0){let y=addDays(new Date(),-1);while(days.has(keyOf(y))){streak++;y=addDays(y,-1);}}
   if(streak>=6)out.push({i:"📆",t:"Schedule a rest day",x:`You've trained ${streak} days in a row. A full rest day lets your body absorb the work you've done.`});
   const hard=L.filter(s=>daysAgo(s)<=7&&effortOf(s).v>=8).length;
-  if(hard>=3)out.push({i:"🔥",t:"Lots of hard days",x:`${hard} hard sessions this week. Most training should feel easy, with about 1 in 5 sessions hard. Keep the next few relaxed.`});
+  if(hard>=3)out.push({i:"🔥",t:"Lots of hard days",x:`${hard} hard sessions this week. Most training should feel easy. Keep the next few relaxed.`});
   const lastClimb=[...L].reverse().find(s=>s.type==="climb");
   if(lastClimb&&daysAgo(lastClimb)<2){
     const crimps=(lastClimb.probs||[]).filter(p=>(p.holds||[]).includes("Crimps")||(p.holds||[]).includes("Pockets")).length;
@@ -3267,7 +3268,10 @@ function recommendations(){
   if(lastRide&&daysAgo(lastRide)<1.2&&rideTSS(lastRide)>150)out.push({i:"🚲",t:"Recovery spin",x:`Your last ride scored a training stress of ${Math.round(rideTSS(lastRide))}. Keep today to an easy spin or rest.`});
   const runKm=(a,b)=>L.filter(s=>s.type==="run"&&daysAgo(s)>=a&&daysAgo(s)<b).reduce((x,s)=>x+(s.dist||0),0);
   const thisWk=runKm(-1,7),prev=runKm(7,28)/3;
-  if(prev>5&&thisWk>prev*1.3)out.push({i:"👟",t:"Running volume up quickly",x:`You've run ${fmtDist(thisWk)} in the last 7 days, over 30% more than your recent weekly average. Increase by about 10% a week to protect your shins and knees.`});
+  {const lr=[...L].reverse().find(s=>s.type==="run"&&s.dist>0),jp=lr&&daysAgo(lr)<=7?runJump(lr):null,cap=runCap();
+    if(jp)out.push({i:"👟",t:"That run was a big jump",x:`${fmtDist(lr.dist)} is ${jp.p}% further than your longest run in the 30 days before it (${fmtDist(jp.l)}). Runs like that carry more injury risk than a big week does, so keep the next few shorter.`});
+    else if(cap&&lr&&daysAgo(lr)<=14)out.push({i:"👟",t:`Next long run: up to about ${fmtDist(cap)}`,x:`Your longest run in the last 30 days is ${fmtDist(longRun30())}. Staying within 10% of that is the safer way to build, even if you've gone further before.`});
+    else if(prev>5&&thisWk>prev*1.5)out.push({i:"👟",t:"More running than usual",x:`You've run ${fmtDist(thisWk)} in the last 7 days, well above your recent average. Fine if you feel good. Keep the extra runs easy.`});}
   out.push(...gearAlerts());
   if(daysAgo(L[L.length-1])>7)out.push({i:"👋",t:"Ease back in",x:"It's been over a week since your last workout. Start with something shorter and easier than usual."});
   return out;
@@ -3275,6 +3279,7 @@ function recommendations(){
 function feedback(s){
   const out=[],L=live().filter(x=>x.id!==s.id&&x.type===s.type&&daysAgo(x)<=120);
   const pct=(a,b)=>Math.round((a/b-1)*100);
+  {const jp=runJump(s);if(jp)out.push(`This was ${jp.p}% further than your longest run in the 30 days before it (${fmtDist(jp.l)}). Keep the next few runs shorter while your legs catch up.`);}
   if((s.type==="run"||s.type==="walk")&&s.dist&&s.dur){
     const sim=L.filter(x=>x.dist&&x.dur&&x.dist>=s.dist*0.7&&x.dist<=s.dist*1.3);
     if(sim.length>=2){
@@ -4867,6 +4872,7 @@ function renderInsights(){
     const shown=coachAllRecs?recs:recs.slice(0,3);
     html+=`<div class="ins"><h3>Recommendations</h3>${shown.map(r=>`<div class="rec-item"><div class="ico">${r.i}</div><div><b>${esc(r.t)}</b><span>${esc(r.x)}</span></div></div>`).join("")||`<p class="hint">Nothing to flag right now. Keep it up.</p>`}${recs.length>3?`<button class="link" data-act="allrecs" style="margin-top:6px">${coachAllRecs?"Show fewer":`Show all ${recs.length}`}</button>`:""}</div>`;
     html+=painCard();
+    html+=`<button class="ins scib" data-act="science"><div><b>The research behind your coach</b><span>${SCI.length} rules, with the studies and how solid they are</span></div><span class="chev" aria-hidden="true">›</span></button>`;
     return html+`<p class="hint">Worked out on your phone from your own logs, so it all works offline. These are estimates to guide your training, not medical advice.</p>`;
   }
   // stats tab
@@ -4874,10 +4880,10 @@ function renderInsights(){
   const ls=loadStats(),lw=loadWeeks(),adv=loadAdvice(ls,lw);
   const pct=ls.ratio!=null?Math.min(100,ls.ratio/2*100):null;
   html+=`<div class="ins"><h3>Training load</h3>${adv?`<div class="ladv" style="--lc:${adv.c}"><b>${adv.t}</b><span>${esc(adv.x)}</span></div>`:""}<div class="row2"><div class="n"><b>${Math.round(ls.acute)}</b><span>Last 7 days</span></div><div class="n"><b>${Math.round(ls.chronic)}</b><span>Weekly avg, 4 weeks</span></div><div class="n"><b>${ls.ratio!=null?ls.ratio.toFixed(2):"—"}</b><span>Ratio</span></div></div>
-    ${ls.enough&&pct!=null?`<div class="gauge"><i style="left:${pct}%"></i></div><div class="gscale"><span>Easing off</span><span>Sweet spot</span><span>High</span><span>Spike</span></div>`:`<p class="hint">Keep logging for two weeks to see how this week compares with your usual.</p>`}
+    ${ls.enough&&pct!=null?`<div class="gauge"><i style="left:${pct}%"></i></div><div class="gscale"><span>Easing off</span><span>Usual</span><span>High</span><span>Spike</span></div>`:`<p class="hint">Keep logging for two weeks to see how this week compares with your usual.</p>`}
     ${lw.fr!=null&&lw.fing>0?`<div class="lfing"><span>🖐️ Fingers (bouldering and board)</span><b style="color:${lw.fr>1.5?"var(--red)":lw.fr>1.3?PMC_C.neg:"var(--ink)"}">${lw.fr.toFixed(2)}</b></div>`:""}
     ${lw.histW>=4?`<div class="lweeks" role="img" aria-label="Weekly load, last 8 weeks">${lw.W.slice().reverse().map((w,i,A)=>{const mx=Math.max(1,...A.map(x=>x.all));return `<i style="height:${Math.max(3,Math.round(w.all/mx*100))}%;background:${w.r!=null&&w.r>1.5?"var(--red)":w.r!=null&&w.r>1.3?PMC_C.neg:i===A.length-1?"var(--xp)":"var(--line)"}"></i>`;}).join("")}</div><div class="lwk"><span>8 weeks ago</span><span>This week</span></div>`:""}
-    <p class="hint">Load is your effort rating (1 to 10) multiplied by minutes. A ratio between 0.8 and 1.3 is the sweet spot for getting fitter without overdoing it.</p></div>`;
+    <p class="hint">Load is your effort rating (1 to 10) multiplied by minutes. The ratio compares this week with your last four: 1 is your usual. It shows how big a change this is, not your injury risk.</p></div>`;
   html+=formCard();
   html+=`<button class="ins" data-act="zones" style="width:100%;text-align:left;display:block"><div class="row2"><div><h3>❤️ Training zones</h3><div class="xpinfo">${(()=>{const z=zones(),a=[];if(z.lthr)a.push("Threshold "+z.lthr+" bpm");if(z.tp)a.push(fmtPace(z.tp));if(z.ftp)a.push("FTP "+z.ftp+" W");return a.join(", ")||"Heart rate, pace and power zones";})()}</div></div><span class="chip">Open</span></div></button>`;
   html+=`<button class="ins" data-act="fuelcalc" style="width:100%;text-align:left;display:block"><div class="row2"><div><h3>💧 Fuel calculator</h3><div class="xpinfo">Fluid, sodium, and gels for any session, tuned for heat and humidity</div></div><span class="chip">Open</span></div></button>`;
@@ -11389,7 +11395,7 @@ function genLift(o){
   while(pool.length<n&&idx<40){const m=sp.m[idx%sp.m.length],opts=((climbDay?CLIMB_LIB:runDay?RUN_LIB:LIB)[m]||LIB[m]||{})[o.equip]||[];let pick=opts[(Math.floor(idx/sp.m.length)+o.seed)%Math.max(1,opts.length)];if(pick&&ban(pick))pick=SAFE_SWAP[m]&&!ban(SAFE_SWAP[m])?SAFE_SWAP[m]:null;if(pick&&exBad(pick))pick=null;if(pick&&!dup(pick))pool.push({name:pick,m});idx++;}
   const relC=caut.filter(c=>BANNED[c]);
   if(relC.length)why.push(`Skipping moves that load your ${relC.join(", ").toLowerCase()}.`);
-  const S={strength:{main:[5,5,180],acc:[3,8,90]},muscle:{main:[4,8,90],acc:[3,12,60]},endurance:{main:[3,15,45],acc:[3,15,45]},power:{main:[5,3,150],acc:[3,6,90]}}[focus];
+  const S={strength:{main:[5,5,180],acc:[3,8,90]},muscle:{main:[4,8,120],acc:[3,12,90]},endurance:{main:[3,15,45],acc:[3,15,45]},power:{main:[5,3,150],acc:[3,6,90]}}[focus];
   const eAdj={easy:-1,moderate:0,hard:0,max:0}[o.effort]+(o.feel==="tired"||o.feel==="sore"?-1:0);
   const rpe=Math.min({easy:6,moderate:7,hard:8,max:9}[o.effort],o.feel==="tired"||o.feel==="sore"?7:10);
   const pct={easy:.82,moderate:.9,hard:.96,max:1}[o.effort];
@@ -11415,7 +11421,7 @@ function genLift(o){
       ...(plyo?[{n:"Elastic drills",items:[{ex:"A-skips",sets:2,reps:20,w:null,rest:45,mus:["Legs","Calves"],note:"About 20 metres. Quick, light ground contacts, knee drives up."},{ex:"Pogo hops",sets:3,reps:20,w:null,rest:45,mus:["Calves"],note:"Stiff ankles, bounce off the balls of your feet, barely bend the knees."},
         o.seed%2?{ex:"Bounding",sets:3,reps:10,w:null,rest:75,mus:["Legs","Glutes","Calves"],note:"Long springy strides, 10 contacts. Full rest: quality over fatigue."}:{ex:"Single-leg hops",sets:2,reps:10,w:null,rest:60,mus:["Calves","Legs"],note:"Hop in place on one leg, quiet landings. Each leg."}]}]:[]),
       {n:"Main work",items},
-      {n:"Cool-down",items:[{text:runDay?"5 minutes: bow hip stretch and child rockers (GOATA), then calves":`5 minutes of stretching: ${sp.m.slice(0,3).join(", ").toLowerCase()}`}]}].concat(o.mins-est>25?[{n:"With the extra time",items:[{text:`About ${Math.round(o.mins-est)} minutes left: easy cardio, mobility, or core. Lifting much past 90 minutes adds fatigue faster than it adds strength.`}]}]:[])};
+      {n:"Cool-down",items:[{text:runDay?"5 minutes: bow hip stretch and child rockers (GOATA), then calves":`Optional: 5 minutes of stretching if it feels good (${sp.m.slice(0,3).join(", ").toLowerCase()})`}]}].concat(o.mins-est>25?[{n:"With the extra time",items:[{text:`About ${Math.round(o.mins-est)} minutes left: easy cardio, mobility, or core. Lifting much past 90 minutes adds fatigue faster than it adds strength.`}]}]:[])};
 }
 function runBase(){
   if(bio().tpace)return bio().tpace/1.07;
@@ -11452,7 +11458,7 @@ function genRun(o){
   if(caut.includes("Knees")||caut.includes("Ankles"))why.push("Choose soft surfaces or a track to go easy on your joints.");
   const M=o.mins;let title,blocks,rpe;
   const wu=m=>({n:"Warm-up",items:[{text:`${m} minutes easy ${easy}`},{text:hillsy?"4 × 20-second strides on the flattest stretch you can find, walking back between":"4 × 20-second strides, walking back between"}]});
-  const cd=m=>({n:"Cool-down",items:[{text:`${m} minutes easy jog, then light stretching`}]});
+  const cd=m=>({n:"Cool-down",items:[{text:`${m} minutes easy jog. Stretch after if you like it`}]});
   if(kind.startsWith("ultra")){
     const H=round(M/60,1),climbs=!(caut.includes("Knees")||caut.includes("Ankles"));
     if(kind==="ultra_easy"){title=`Time on feet, ${H} h`;rpe=4;blocks=[{n:"Run and walk",items:[{text:`${H} hours of easy running and walking ${easy}`},{text:"Run 25 minutes, walk 5 minutes, and repeat. Walk every steep climb from the start"},{text:"The goal is hours on your legs, not pace"}]}];}
@@ -11481,6 +11487,7 @@ function genRun(o){
     blocks.push({n:"On these hills",items});}
   const est=kind==="recovery"?Math.min(M,35):M;
   const dist=b?(est*60)/(b*({recovery:1.36,easy:1.29,long:1.27,ultra_easy:1.6,ultra_moderate:1.5,ultra_hard:1.4}[kind]||1.18)*(TERRAIN_SLOW[T]||1)):null;
+  {const cap=runCap();if(cap&&dist&&dist>cap*1.05){const m=Math.max(15,Math.floor(est*cap/dist/5)*5);why.unshift(`This comes to about ${fmtDist(Math.round(dist))}, but your longest run in the last 30 days is ${fmtDist(longRun30())}. Pick about ${m} minutes to stay within 10% of that, or walk part of it.`);}}
   return {type:"run",title,why,rpe,est,blocks,distEst:dist,placeId:o.placeId||undefined};
 }
 function genRide(o){
@@ -11560,13 +11567,17 @@ function genClimb(o){
 function genHang(o){
   const why=[],lvl=LT().level||"intermediate",caut=cautionsNow(),lastC=hoursSince(s=>s.type==="climb"||s.type==="hang");
   const fingers=caut.includes("Fingers")||activePain().some(p=>p.area==="Fingers"||p.area==="Wrists");
+  const easyHangPlan=w=>({type:"hang",title:"Easy hangs",why:[...w,"Light, frequent hangs are a promising way to build finger strength without tiring you out. The evidence is early, so treat them as an extra."],rpe:2,est:12,blocks:[{n:"Easy hangs",items:[{text:"20 light hangs, 10 seconds on and 20 off, on a 20 mm edge. The timer calls each grip",timer:{...JSON.parse(JSON.stringify(TIMER_PRESETS.easyhang)),key:"easyhang"}},{text:"Feet stay on the floor. Aim for a small strain in the forearms, about 40% effort, and skip any grip that hurts"}]}]});
+  if(!fingers&&o.feel!=="sore"&&!o.noCoach&&lastC!=null&&lastC>=6&&lastC<24)return easyHangPlan([`You climbed or hung ${agoText(lastC)}, so this is light work only.`]);
   if(fingers||(!o.noCoach&&lastC!=null&&lastC<24)||o.feel==="sore"){why.push(fingers?"Your fingers are flagged, so no loaded hangs today.":"You trained fingers in the last 24 hours. Tendons need longer than muscles to recover.");
     return {type:"hang",title:"Finger recovery",why,rpe:3,est:20,blocks:[{n:"Recovery",items:[{text:"Rice bucket or finger extensor work with a rubber band: 3 × 30 seconds"},{text:"Very light open-hand dead hangs on a big edge, feet on the floor: 5 × 10 seconds at about 30% effort"},{text:"Forearm stretches, 2 × 30 seconds each direction"}]}]};}
   const grip=lvl==="beginner"?"Open hand":"Half crimp",edge=lvl==="advanced"?15:20,best=bestHangLoad(grip,edge);
+  if(o.effort==="easy")return easyHangPlan(why);
   const maxH=lvl!=="beginner"&&(o.effort==="hard"||o.effort==="max");
-  const add=best!=null?best+(o.effort==="max"?2.5:0):0;
+  const bwH=+bio().weight||0,pcH=o.effort==="max"?.95:.9,add=best==null?0:maxH&&bwH?Math.round(((bwH+best)*pcH-bwH)*2)/2:best;
   if(best!=null)why.push(`Your best ${grip.toLowerCase()} on ${edge} mm is ${fmtAdd(best)}.`);
   else why.push("Start with bodyweight. If it feels easy, add weight next time.");
+  if(maxH&&best!=null&&bwH)why.push(`Loaded at about ${Math.round(pcH*100)}% of your best (body weight included), the range used in max-hang research, so every set stays clean.`);
   if(lvl==="beginner")why.push("Repeaters on an open-hand grip build tendon strength safely while you're new to the board.");
   const h=maxH?{grip,edge,add,hang:10,rest:180,reps:1,sets:o.mins>=45?6:4}:{grip,edge,add:best!=null?Math.max(0,best-5):0,hang:7,rest:3,reps:6,sets:o.mins>=45?6:4};
   if(o.mins>60)why.push("Hangboard sessions work best kept short. Use the rest of your time for easy climbing or mobility.");
@@ -11611,7 +11622,7 @@ function buildPlan(o){
   if(o.feel==="sore")eff="easy";else if(o.feel==="tired")eff=order[Math.max(0,order.indexOf(o.effort)-1)];
   let spike=null;
   if(eff===o.effort&&order.indexOf(eff)>=2){const ls=loadStats(),fl=fingerLoad();
-    if(ls.enough&&ls.ratio>1.5){spike=`Your training load this week is ${ls.ratio.toFixed(1)}× your 4-week average, so I've dialed this down from ${names[o.effort]} to ${names[order[order.indexOf(eff)-1]]} to keep injury risk low.`;eff=order[order.indexOf(eff)-1];}
+    if(ls.enough&&ls.ratio>1.5){spike=`Your training load this week is ${ls.ratio.toFixed(1)}× your 4-week average, so I've dialed this down from ${names[o.effort]} to ${names[order[order.indexOf(eff)-1]]} so you can recover from it.`;eff=order[order.indexOf(eff)-1];}
     else if((o.type==="climb"||o.type==="hang")&&fl.enough&&fl.ratio>1.5&&fl.chronic>=90){spike=`Your finger load this week is ${fl.ratio.toFixed(1)}× your usual, so I've dialed this down from ${names[o.effort]} to ${names[order[order.indexOf(eff)-1]]}. Tendons adapt slower than muscles.`;eff=order[order.indexOf(eff)-1];}}
   const pl=({lift:genLift,run:genRun,ride:genRide,climb:genClimb,hang:genHang,hike:genHike,core:genCore,hoops:genHoops,court:genCourt})[o.type]({...o,effort:eff});
   if(spike)pl.why.unshift(spike);
@@ -12315,10 +12326,10 @@ function planFor(ev){
   const rf=dist>=40?1.16:dist>=20?1.10:dist>=9?1.04:1;
   const b=ev.type==="run"?(runBase()||(gp?gp/rf:null)):null,rp=gp||(b?b*rf:null);
   const Lp=dist>=40?32:dist>=20?19:dist>=9?15:dist>=4?10:Math.max(6,dist);
-  const recent=Math.max(0,...live().filter(s=>s.type==="run"&&s.date>=keyOf(addDays(parseDate(ev.created),-42))).map(s=>s.dist||0));
+  const recent=longRun30(keyOf(addDays(parseDate(ev.created),1)));
   const L0=Math.min(Lp*0.65,Math.max(5,recent*0.9||6));
   const buildIdx=phases.map((p,i)=>i).filter(i=>phases[i]!=="Taper");
-  let lastLong=L0*0.9,peakLong=0;
+  let lastLong=L0/1.1,peakLong=0;
   weeks.forEach((wk,wi)=>{
     const ph=phases[wi],prog=buildIdx.length>1?Math.min(1,buildIdx.indexOf(wi)/Math.max(1,buildIdx.length-1)):1;
     const raceWeek=wk===wN,taperIdx=ph==="Taper"?(N-1-wi):-1;
@@ -12333,7 +12344,7 @@ function planFor(ev){
         if(date===dayBefore)se=runPlanSession("shakeout",{b});
         else if(raceWeek){se=isQ?runPlanSession("sharpen",{b,rp}):runPlanSession("easy",{b,mins:25});}
         else if(isQ&&((wi===1&&ph==="Base"&&N>=8)||(wi>=8&&wi%8===0&&phases[wi-1]==="Recovery"&&(ph==="Base"||ph==="Build"))))se=runPlanSession("test",{b});
-        else if(isLong){let km;if(ph==="Taper")km=peakLong*(taperIdx===2?0.75:0.6);else if(ph==="Recovery")km=lastLong*0.75;else{km=Math.min(L0+(Lp-L0)*prog,lastLong*1.12+1.5);lastLong=km;peakLong=Math.max(peakLong,km);}km=Math.max(5,Math.round(km));const mp=dist>=20&&ph==="Peak"?Math.round(km*0.35):null;se=runPlanSession("long",{b,rp,km,mp});}
+        else if(isLong){let km;if(ph==="Taper")km=peakLong*(taperIdx===2?0.75:0.6);else if(ph==="Recovery")km=lastLong*0.75;else{km=Math.min(L0+(Lp-L0)*prog,lastLong*1.1);lastLong=km;peakLong=Math.max(peakLong,km);}km=Math.max(5,Math.floor(km*2)/2);const mp=dist>=20&&ph==="Peak"?Math.round(km*0.35):null;se=runPlanSession("long",{b,rp,km,mp});}
         else if(isQ){
           if(ph==="Base")se=runPlanSession(wi%2?"fartlek":"strides",{b,mins:40});
           else if(ph==="Build")se=wi%2?runPlanSession("cruise",{b,n:Math.min(5,3+Math.floor(prog*3))}):runPlanSession("tempo",{b,t:Math.round(18+prog*14)});
@@ -12763,12 +12774,13 @@ function fuelHTML(fp){
   else if(fp.cho[1]>0)during+=`, and ${fp.cho[0]}–${fp.cho[1]} g carbs: about ${fp.gelsH[0]===fp.gelsH[1]?fp.gelsH[0]:fp.gelsH[0]+"–"+fp.gelsH[1]} gel${fp.gelsH[1]===1?"":"s"}${fp.cho[1]>=60?", or 2 gels plus 500 ml sports drink":""}`;
   else during+=". Water is enough for carbs at this length";
   L.push(during+". Start within the first 30–45 minutes and keep it steady.");
+  if(fp.cho[1]>60&&fp.type!=="climb")L.push(`<b>Going past 60 g an hour:</b> use gels or drinks that mix glucose (or maltodextrin) with fructose, and practice on long runs first. There's little good evidence for going over 90 g.`);
   if(fp.ultra&&fp.type!=="climb")L.push(`<b>Real food:</b> past a few hours, gels get old. Mix in boiled saba, rice balls, pandesal, or salted boiled potatoes every hour or two, about 200–300 kcal an hour in total.`);
   if(fp.type==="climb"&&fp.mins>=180)L.push(`<b>Climbing day:</b> eat a proper lunch in your midday break, and snack between sessions. Your skin and fingers fade faster when you're under-fueled.`);
   const bring=[];if(fp.totFluid>=0.4)bring.push(`${round(fp.totFluid,1)} L of fluid`);if(fp.gels&&fp.type==="climb")bring.push(`snacks with about ${Math.round(fp.gels*22/10)*10} g of carbs in total`);else if(fp.gels)bring.push(`${fp.gels} gel${fp.gels===1?"":"s"} (or the same carbs from drink and food)`);if(fp.totNa)bring.push(`about ${(Math.round(fp.totNa/100)*100).toLocaleString()} mg of sodium`);
   if(bring.length)L.push(`<b>Bring in total:</b> ${bring.join(", ")}.${fp.totFluid>2&&fp.type!=="climb"?` That's more than most vests or bottles hold, so plan refills about every ${Math.max(1,Math.floor(1.75/(((fp.lo+fp.hi)/2)/1000)))} hours. A sari-sari store stop counts.`:""}`);
   L.push(`<b>After:</b> weigh yourself, then drink about 1.25–1.5 L for every kg lost. Within 1–2 hours, eat about ${Math.round(fp.W*1)} g carbs and ${Math.round(fp.W*0.3)} g protein.`);
-  if(fp.clim==="hot")L.push(`<b>Manila and Davao heat:</b> start before 7 am or after sunset when you can, slow down 10–20% on very humid days, and pour water over your head and neck. Stop and cool off if you get dizzy, confused, chills, or stop sweating.`);
+  if(fp.clim==="hot")L.push(`<b>Manila and Davao heat:</b> start before 7 am or after sunset when you can, slow down 10–20% on very humid days, and pour water over your head and neck. Stop and cool off if you feel dizzy, sick or get chills. <b>Confusion, stumbling or collapse is an emergency</b>, even if the person is still sweating: call for help and cool the whole body with cold water right away.`);
   L.push(`<b>Don't overdo it:</b> drinking much more than 1 L an hour, or gaining weight during a long session, can dangerously dilute your blood sodium.`);
   return `<h4 style="margin:16px 0 6px">💧 Fuel and hydration</h4><div class="fb" style="background:var(--surface)">${L.map(t=>`<p>${t}</p>`).join("")}</div>
     <p class="hint">${fp.sr?`Fluid is based on your measured sweat rate of about ${r50(fp.sr)} ml an hour.`:`Based on ${fp.hasW?"your weight of "+fmtWt(fp.W):"a 65 kg default (log your weight for a better estimate)"}, a ${climName} climate, and effort ${fp.rpe}/10. Log weight before and after, plus fluid drunk, on a workout to get your real sweat rate.`} General sports nutrition guidance: practice it in training and don't try anything new on race day.</p>`;
@@ -13579,6 +13591,7 @@ const tmMoves=c=>c.blocks&&c.blocks.length?[...new Set(c.blocks.flat())]:(c.name
 /* ================= interval timer (hangboard, core, Tabata, holds, mobility) ================= */
 const TIMER_PRESETS={
   repeaters:{name:"Hangboard repeaters",kind:"hang",prep:10,work:7,rest:3,reps:6,sets:4,setRest:180,edge:20,add:0,grip:"Half crimp",names:[],desc:"7 seconds on, 3 off, six times per set. The classic finger strength-endurance protocol."},
+  easyhang:{name:"Easy hangs",kind:"hang",light:1,prep:10,work:10,rest:20,reps:20,sets:1,setRest:0,edge:20,add:0,grip:"Open hand",names:[...Array(6).fill("Half crimp, four fingers"),...Array(6).fill("Open hand, front three"),...Array(2).fill("Open hand, front two"),...Array(2).fill("Open hand, middle two"),...Array(2).fill("Half crimp, front two"),...Array(2).fill("Half crimp, middle two")],desc:"Ten light minutes with your feet on the floor. You should feel only a small strain in your forearms, about 40% effort. Leave at least 6 hours either side of climbing or hard hangs. Skip any grip that hurts."},
   maxhang:{name:"Max hangs",kind:"hang",prep:10,work:10,rest:0,reps:1,sets:6,setRest:180,edge:20,add:0,grip:"Half crimp",names:[],desc:"One hard 10-second hang, then a full 3 minutes of rest. Quality over quantity."},
   core:{name:"Core circuit",kind:"core",prep:10,work:40,rest:20,reps:6,sets:3,setRest:60,names:["Plank","Dead bug","Hollow hold","Side plank, left","Side plank, right","Bird dog"],desc:"40 seconds per move, 20 to switch. Each round runs through the whole list."},
   tabata:{name:"Tabata",kind:"hiit",prep:10,work:20,rest:10,reps:8,sets:1,setRest:60,names:[],desc:"20 seconds all out, 10 seconds rest, eight rounds. Four minutes that feel like forty."},
@@ -13638,7 +13651,7 @@ function muscleWeek(){const t0=keyOf(addDays(new Date(),-6)),t1=keyOf(addDays(ne
   for(const s of live()){if(!first||s.date<first)first=s.date;const M=sessionMuscles(s);for(const k in M){if(M[k]>=1&&(!last[k]||s.date>last[k]))last[k]=s.date;}
     if(s.date<t1)continue;for(const k in M){if(s.date>=t0){now[k]=(now[k]||0)+M[k];(src[k]=src[k]||{})[s.type]=((src[k]||{})[s.type]||0)+M[k];}else base[k]=(base[k]||0)+M[k]/4;}}
   const hist=first&&first<=keyOf(addDays(new Date(),-20));
-  const L=MH_ALL.map(m=>{const n=now[m]||0,b=base[m]||0;const st=n<2?"miss":hist&&n>=10&&n>b*1.6?"over":n>=24?"over":n>=6?"good":"light";return {m,n,b,st,src:src[m]||{},last:last[m]||null};});
+  const L=MH_ALL.map(m=>{const n=now[m]||0,b=base[m]||0;const st=n<2?"miss":n>=10&&(hist?n>b*1.6:n>=24)?"over":n>=6?"good":"light";return {m,n,b,st,src:src[m]||{},last:last[m]||null};});
   return {L,by:Object.fromEntries(L.map(z=>[z.m,z])),any:L.some(z=>z.n>0)};}
 const MH_C={over:"#FF5A4F",good:"var(--accent)",light:"var(--accent)",miss:null};
 function muscleHeatSVG(W){const fig=(k,dx)=>BODY[k].map(p=>{const z=p.m&&W.by[p.m],a=z&&z.st!=="miss"?.3+.7*Math.min(1,z.n/16):0,f=a?`fill="${MH_C[z.st]}" fill-opacity="${a.toFixed(2)}"`:`fill="currentColor" fill-opacity="${p.m?.13:.08}"`,t=p.m?` data-mh="${p.m}"`:"";
@@ -13646,14 +13659,14 @@ function muscleHeatSVG(W){const fig=(k,dx)=>BODY[k].map(p=>{const z=p.m&&W.by[p.
   return `<svg class="musmap mhmap" viewBox="0 0 430 412" role="img" aria-label="Muscles worked in the last 7 days">${fig("front",0)}${fig("back",230)}</svg>`;}
 function muscleWeekCard(){if(viewer||!live().length)return "";const W=muscleWeek(),over=W.L.filter(z=>z.st==="over"),miss=W.L.filter(z=>z.st==="miss");
   const say=!W.any?"Nothing in the last 7 days. Your next workout starts the map.":over.length?`${over.map(z=>z.m).join(" and ")} ${over.length>1||/s$/.test(over[0].m)?"are":"is"} well above your usual. Give ${over.length>1?"them":"that"} an easier day.`:miss.length&&miss.length<8?`Not worked this week: ${miss.slice(0,3).map(z=>z.m.toLowerCase()).join(", ")}${miss.length>3?` and ${miss.length-3} more`:""}.`:"Spread out well this week.";
-  return `<button class="ins mhcard" data-act="muscles"><div class="row2"><h3>Muscles this week</h3><span class="chev" aria-hidden="true">›</span></div>${muscleHeatSVG(W)}<div class="mhkey"><span><i style="background:var(--accent)"></i>Worked</span><span><i style="background:#FF5A4F"></i>Overworked</span><span><i style="background:var(--chip)"></i>Missed</span></div><p class="hint">${esc(say)}</p></button>`;}
+  return `<button class="ins mhcard" data-act="muscles"><div class="row2"><h3>Muscles this week</h3><span class="chev" aria-hidden="true">›</span></div>${muscleHeatSVG(W)}<div class="mhkey"><span><i style="background:var(--accent)"></i>Worked</span><span><i style="background:#FF5A4F"></i>Above usual</span><span><i style="background:var(--chip)"></i>Missed</span></div><p class="hint">${esc(say)}</p></button>`;}
 function openMuscleWeek(){const W=muscleWeek(),mx=Math.max(12,...W.L.map(z=>Math.max(z.n,z.b)));const hits=m=>EXLIB.filter(e=>e.mus&&e.mus[0]===m).slice(0,3).map(e=>e.name);
-  const lab={over:"Overworked",good:"Worked",light:"Light",miss:"Missed"},ord={over:0,miss:1,light:2,good:3};
+  const lab={over:"Above usual",good:"Worked",light:"Light",miss:"Missed"},ord={over:0,miss:1,light:2,good:3};
   openSheet(`<h3>Muscles this week</h3><p class="sub">The last 7 days of lifting, climbing and cardio on one scale. The mark on each bar is your usual week.</p>${muscleHeatSVG(W)}
     <div class="tlist" style="margin-top:8px">${W.L.slice().sort((a,b)=>ord[a.st]-ord[b.st]||b.n-a.n).map(z=>`<div class="mhrow"><div class="row2"><b>${z.m}</b><span class="mhst ${z.st}">${lab[z.st]}</span></div>
       <div class="mhbar">${Object.entries(z.src).sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<i style="width:${(v/mx*100).toFixed(1)}%;background:${col(t)}"></i>`).join("")}${z.b>.5?`<u style="left:${Math.min(99,z.b/mx*100).toFixed(1)}%"></u>`:""}</div>
       <span class="hint" style="margin:0">${z.n>=1?`About ${Math.round(z.n)} sets · ${Object.keys(z.src).map(t=>TYPES[t]).join(", ")}`:`${z.last?`Last worked ${fmtDate(z.last,{month:"short",day:"numeric"})}`:"Not logged yet"}${hits(z.m).length?`. Try ${esc(hits(z.m).join(", "))}`:""}`}</span></div>`).join("")}</div>
-    <p class="hint">Lifts count your real sets. Climbing, runs and rides are turned into rough set equivalents from time and effort, so treat this as a guide, not a measurement. Overworked means over 1.6 times your usual week, or 24 sets and up.</p>
+    <p class="hint">Lifts count your real sets. Climbing, runs and rides are turned into rough set equivalents from time and effort, so treat this as a guide, not a measurement. Above usual means over 1.6 times your normal week. It's a nudge to recover, not a limit: more sets can still build muscle if you're used to them.</p>
     <div class="row"><button class="btn primary" id="mh-x">Done</button></div>`);$("mh-x").onclick=closeSheet;}
 
 /* ================= Week planner: places your sessions on the days left, and re-plans when one is missed ================= */
@@ -14184,6 +14197,31 @@ function gameLines(id){
 function gameUnlocks(id){const E=((getC().game||{}).ev||{})[id]||[],d=sessions[id]?fmtDate(sessions[id].date):"";return E.filter(e=>e.k==="boss"||e.k==="peak").map(e=>e.k==="boss"?{eyebrow:"Boss defeated",title:e.b.n,desc:e.b.s+". It won't be back for a while.",icon:bossSVG(e.b.id,120),c1:"#2A2E38",c2:"#0E1016",back:`${esc(e.b.n)}<br><span>${d}</span>`,chip:`+${e.xp} XP`,chipBg:e.b.c}:{eyebrow:"Summit",title:e.p.n,desc:e.p.e,icon:`<svg width="110" height="110" viewBox="0 0 100 100"><path d="M6 82L40 24L54 46L64 34L94 82Z" fill="${e.p.c}"/><path d="M40 24L52 43L44 48L38 42L30 46Z" fill="#fff"/></svg>`,c1:"#2A2E38",c2:"#0E1016",back:`${esc(e.p.n)}<br><span>${fmtElev(e.p.h)}</span>`,chip:`+${e.xp} XP`,chipBg:"rgba(244,182,63,.3)"});}
 function hwBoss(){const G=getC().game,b=G&&G.boss;if(!b)return "";return `<button class="hwb" data-act="g-play" style="--c:${b.B.c}">${bossSVG(b.B.id,30,!!b.dead)}<span>${b.dead?`${b.B.n} defeated`:b.B.n}</span>${b.dead?"":hpBar(b)}</button>`;}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(a==="g-boss")openBoss();else if(a==="g-climb")openClimb();else if(a==="g-hero")openHero();else if(a==="g-terr")openTerr();else if(a==="g-ghost")openGhost();else if(a==="g-perks")openPerks();else if(a==="g-play"){TROPHY_TAB="play";view="trophies";render();scrollTo(0,0);}});
+
+/* ================= What the research says: the training rules in this app, and how good the evidence is ================= */
+const SCI=[
+  {n:"One long jump is riskier than a big week",g:"Moderate",r:"The app checks each run against your longest run in the last 30 days and suggests staying within 10% of it. Plans build the long run by no more than 10% too.",e:"In 5,205 runners followed for 18 months, going more than 10% past that mark was linked to about 1.5 to 2.3 times the rate of overuse injury. Weekly jumps weren't linked to more injuries. It was observational and self-reported.",c:"Schuster Brandt Frandsen et al., British Journal of Sports Medicine, 2025",u:"10.1136/bjsports-2024-109380"},
+  {n:"The load ratio describes, it doesn't predict",g:"Moderate",r:"The 7-day to 4-week ratio is shown as how this week compares with your usual. It isn't used as an injury score.",e:"A 2020 review found no evidence for using this ratio to lower injury risk. It can still show that you're doing far more than you're used to.",c:"Impellizzeri et al., International Journal of Sports Physiology and Performance, 2020",u:"10.1123/ijspp.2019-0864"},
+  {n:"Light finger hangs can add up",g:"Early",r:"Easy hangs is a 10-minute timer: feet on the floor, light effort, at least 6 hours from climbing.",e:"In a study of 526 app users, light hangs plus max hangs went with about 5% more strength for body weight, against about 3% for max hangs alone. People chose their own program, and two authors made the protocol and the app.",c:"Gilmore et al., Sports Medicine - Open, 2024",u:"10.1186/s40798-024-00793-7"},
+  {n:"Finger training works, but climbing is still the skill",g:"Moderate",r:"Hangboard blocks sit next to hard bouldering, never in place of it.",e:"Across randomised trials, added strength work improved climbing-specific test results more than climbing alone. Effects on actual climbing grade are less certain.",c:"Stien et al., Biology of Sport, 2023",u:"10.5114/biolsport.2023.113295"},
+  {n:"Rest longer than a minute to build muscle",g:"Moderate",r:"Muscle-building sessions now rest at least 90 seconds between sets on most exercises.",e:"Nine studies pooled together point to a small benefit from resting more than 60 seconds, with no clear gain past 90.",c:"Singer et al., Frontiers in Sports and Active Living, 2024",u:"10.3389/fspor.2024.1429789"},
+  {n:"Runners should lift heavy, and jump",g:"Moderate",r:"Running strength sessions use heavy sets of 5 plus hops and skips.",e:"Heavy lifting, at 80% of your max or more, improved running performance. Mixing it with jumps or other methods may help more.",c:"Llanos-Lagos et al., Sports Medicine, 2024",u:"10.1007/s40279-024-02018-z"},
+  {n:"Mostly easy matters more than the exact split",g:"Moderate",r:"The app asks for mostly easy cardio, and no longer treats 80/20 as a magic number.",e:"A 2025 analysis of individual athlete data found no significant difference between polarized training and other ways of splitting the hard work.",c:"Rosenblat et al., Sports Medicine, 2025",u:"10.1007/s40279-024-02149-3"},
+  {n:"Taper by cutting volume, not intensity",g:"Strong",r:"Tapers last 1 to 3 weeks. Volume drops 40 to 60% and some fast work stays in.",e:"A meta-analysis of 14 studies found that cutting volume by 41 to 60% for up to 21 days, at the same intensity and frequency, improved time trials.",c:"Wang et al., PLOS ONE, 2023",u:"10.1371/journal.pone.0282838"},
+  {n:"Cool-downs are optional",g:"Moderate",r:"Cool-downs stay in because they feel good, but skipping one is fine.",e:"Reviews found active cool-downs do little for next-day soreness or performance, and probably don't prevent injuries.",c:"Van Hooren and Peake, Sports Medicine, 2018",u:"10.1007/s40279-018-0916-2"},
+  {n:"In heat illness, cool first",g:"Strong",r:"Heat advice now says you can still be sweating with heat stroke, and that confusion is the sign to act on.",e:"An International Olympic Committee consensus says to cool the whole body fast on the spot, then transport.",c:"IOC consensus statement, British Journal of Sports Medicine, 2022",u:"10.1136/bjsports-2022-105942"},
+  {n:"Carbs on long efforts",g:"Strong",r:"30 to 60 g an hour up to about 2.5 hours, then up to 90 g if you've practiced it.",e:"One carb source tops out near 60 g an hour, so going higher needs a glucose and fructose mix.",c:"Jeukendrup, Sports Medicine, 2014",u:"10.1007/s40279-014-0148-z"}
+];
+function openScience(){
+  const C={Strong:"var(--ride)",Moderate:"var(--gold)",Early:"#8C9BFF"};
+  openSheet(`<h3>The research behind your coach</h3><p class="sub">What the app does, why, and how solid the evidence is.</p><div class="scil">${SCI.map(z=>`<details><summary><b>${z.n}</b><em style="color:${C[z.g]}">${z.g}</em></summary><p>${z.r}</p><p class="ev">${z.e}</p><a href="https://doi.org/${z.u}" target="_blank" rel="noopener">${z.c}</a></details>`).join("")}</div>
+    <p class="hint">Strong means several good studies or an expert consensus agree. Early means promising, but don't bet your season on it. Studies describe groups, so how you feel still comes first. This isn't medical advice.</p><div class="row"><button class="btn" id="sc-x">Close</button></div>`);$("sc-x").onclick=closeSheet;
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(b&&b.dataset.act==="science")openScience();});
+/* longest single run in the 30 days before a date: the yardstick for how far the next one should go */
+function longRun30(before,skip){const d=before||keyOf(addDays(new Date(),1)),from=keyOf(addDays(parseDate(d),-30));return Math.max(0,...live().filter(s=>s.type==="run"&&s.id!==skip&&s.dist>0&&s.date>=from&&s.date<d).map(s=>s.dist));}
+const runCap=()=>{const l=longRun30();return l>0?Math.floor(l*11)/10:0;};
+function runJump(s){if(!s||s.type!=="run"||!s.dist)return null;const l=longRun30(s.date,s.id);return l>=1&&s.dist>l*1.1&&s.dist-l>=.5?{l,p:Math.round((s.dist/l-1)*100)}:null;}
 
 /* ================= Debate log: rounds (training or tournament), grouped by tournament like sends in a session.
    Kept in settings.debate, apart from the workout log: no XP, no streaks, never in the feed. ================= */
@@ -14778,14 +14816,14 @@ const PLAN_GOALS={"5k":{n:"5K",d:5,long:[4,8]},"10k":{n:"10K",d:10,long:[6,14]},
 const PLAN_DAYS={3:[2,4,0],4:[2,4,6,0],5:[1,2,4,6,0]};
 const INTV=[["6 × 400 m",400,6],["8 × 400 m",400,8],["5 × 800 m",800,5],["6 × 800 m",800,6],["4 × 1 km",1000,4],["5 × 1 km",1000,5],["3 × 1.6 km",1600,3]];
 function runPlanWeeks(P){const s0=parseDate(weekKey(P.start)),race=parseDate(P.date),N=Math.max(3,Math.min(20,Math.round((race-s0)/6048e5)+1));const out=[];for(let i=0;i<N;i++)out.push(keyOf(addDays(s0,7*i)));return out;}
-function planSessions(P,wi,N,lvl){const G=PLAN_GOALS[P.goal],last=wi===N-1,taper=wi===N-2&&N>5,f=Math.min(1,lvl/Math.max(1,N-3)),long=G.long[0]+(G.long[1]-G.long[0])*f;
+function planSessions(P,wi,N,lvl){const G=PLAN_GOALS[P.goal],last=wi===N-1,taper=wi===N-2&&N>5,f=Math.min(1,lvl/Math.max(1,N-3)),long=Math.min(G.long[0]+(G.long[1]-G.long[0])*f,G.long[0]*Math.pow(1.1,lvl));
   const out=[],days=PLAN_DAYS[P.days]||PLAN_DAYS[4];
   days.forEach((dw,j)=>{let k;if(dw===2)k=lvl%2===0?"int":"tempo";else if(dw===0)k="long";else k="easy";
     if(last){if(dw===0)k="race";else if(dw===2)k="short";else if(j>=2)k=null;else k="easy";}
     if(!k)return;let x;
     if(k==="int"){const iv=INTV[Math.min(INTV.length-1,Math.floor(lvl/2))];x={k,t:`Intervals ${iv[0]}`,rep:iv[1],n:iv[2],dist:+(iv[1]*iv[2]/1000+3).toFixed(1)};}
     else if(k==="tempo"){const m=Math.min(35,15+lvl*2);x={k,t:`Tempo ${m} min`,min:m,dist:+(m/5+3).toFixed(1)};}
-    else if(k==="long"){const d=taper?long*.65:long;x={k,t:`Long run ${d.toFixed(0)} km`,dist:+d.toFixed(1)};}
+    else if(k==="long"){const d=taper?long*.65:long;x={k,t:`Long run ${+(Math.floor(d*2)/2).toFixed(1)} km`,dist:+d.toFixed(1)};}
     else if(k==="short"){x={k:"int",t:"Sharpen 4 × 400 m",rep:400,n:4,dist:4};}
     else if(k==="race"){x={k,t:`Race: ${G.n}`,dist:G.d};}
     else{const d=Math.max(3,Math.min(10,long*.5*(taper?.7:1)));x={k,t:`Easy ${d.toFixed(0)} km`,dist:+d.toFixed(1)};}
@@ -15009,7 +15047,7 @@ function closeTimer(){const el=$("tmr");if(TM&&!TM.done){cancelAnimationFrame(TM
 function logTimer(sm){
   const c=sm.cfg,now=new Date(Date.now()-sm.elapsed*1000);
   const base={date:keyOf(now),time:pad(now.getHours())+":"+pad(now.getMinutes()),dur:Math.max(60,sm.elapsed),title:c.name};
-  if(c.kind==="hang")openForm(null,{...base,type:"hang",hangs:[{grip:c.grip||"Half crimp",edge:c.edge||20,add:c.add||0,hang:c.work,rest:c.reps>1?c.rest:0,reps:tmReps(c),sets:c.sets}]});
+  if(c.kind==="hang")openForm(null,{...base,type:"hang",...(c.light?{rpe:2}:{}),hangs:[{grip:c.grip||"Half crimp",edge:c.edge||20,add:c.light?null:c.add||0,hang:c.work,rest:c.reps>1?c.rest:0,reps:tmReps(c),sets:c.sets}]});
   else openForm(null,{...base,type:"other",notes:`${c.name}: ${tmReps(c)} × ${c.work}s on / ${c.rest}s off, ${c.sets} ${c.blocks?"block":"round"}${c.sets===1?"":"s"}.${tmMoves(c).length?" "+tmMoves(c).join(", ")+".":""}`,rpe:c.kind==="mobility"?3:c.kind==="hiit"?8:6});
 }
 /* timer picker: presets with steppers, plus ready-made Tabata and core programs */
