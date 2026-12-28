@@ -13996,6 +13996,25 @@ function parseProgText(raw){
   const wk=t.match(/week\s*(\d{1,2})/i);
   return {app:"nrc",name:name.slice(0,50),week:wk?+wk[1]:null};
 }
+/* the activity's date and start time from a screenshot: "Yesterday at 7:12 PM", "December 25, 2026 at 8:04 AM", "12/24/26 - 6:12 PM", "Thursday 6:12 PM"; today is the reference */
+function parseActDate(raw,ref){
+  const t=String(raw||"").replace(/\s+/g," "),now=ref||new Date(),M={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  const day=(y,m,d)=>{const x=new Date(y,m,d);return x.getMonth()===m&&x.getDate()===d&&x<=new Date(now.getTime()+864e5)?x:null;};
+  let dt=null,at=-1;
+  const back=n=>{const x=new Date(now);x.setDate(x.getDate()-n);return x;};
+  let m=t.match(/\b(today|yesterday)\b/i);if(m){dt=back(/yest/i.test(m[1])?1:0);at=m.index;}
+  if(!dt&&(m=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})\b/i))){dt=day(+m[3],M[m[1].toLowerCase()],+m[2]);at=m.index;}
+  if(!dt&&(m=t.match(/\b(\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,? (\d{4})\b/i))){dt=day(+m[3],M[m[2].toLowerCase()],+m[1]);at=m.index;}
+  if(!dt&&(m=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?\b(?!:)/i))){let y=now.getFullYear();dt=day(y,M[m[1].toLowerCase()],+m[2]);if(!dt)dt=day(y-1,M[m[1].toLowerCase()],+m[2]);at=m.index;}
+  if(!dt&&(m=t.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/))){let y=+m[3];if(y<100)y+=2000;let a=+m[1],b=+m[2];dt=a<=12?day(y,a-1,b):null;if(!dt&&b<=12)dt=day(y,b-1,a);at=m.index;}
+  if(!dt&&(m=t.match(/\b(\d{4})-(\d{2})-(\d{2})\b/))){dt=day(+m[1],+m[2]-1,+m[3]);at=m.index;}
+  if(!dt&&(m=t.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b(?= (?:at )?\d{1,2}:\d{2})/i))){const w=["sun","mon","tue","wed","thu","fri","sat"].indexOf(m[1].toLowerCase().slice(0,3));let k=(now.getDay()-w+7)%7;dt=back(k);at=m.index;}
+  if(!dt)return null;
+  // the clock time written right after the date
+  const tail=t.slice(at,at+60),tm=tail.match(/(\d{1,2}):(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?/i);let time="";
+  if(tm){let h=+tm[1];const ap=(tm[3]||"").toLowerCase();if(ap.startsWith("p")&&h<12)h+=12;if(ap.startsWith("a")&&h===12)h=0;if(h<24&&+tm[2]<60)time=String(h).padStart(2,"0")+":"+tm[2];}
+  return {date:keyOf(dt),time};
+}
 /* lap tables (watch apps, NRC splits, Strava laps): one row per lap with a number first, then any two of distance, time and pace */
 function parseLaps(raw){
   const t=String(raw||"").replace(/(\d),(\d)/g,"$1.$2").replace(/[Oo](?=\d)|(?<=\d)[Oo]/g,"0"),mi=/\bmi(les?)?\b|\/mi\b/i.test(t)&&!/\bkm\b|kilomet/i.test(t),splits=/\bsplits?\b/i.test(t),out=[],seen=new Set();
@@ -14018,12 +14037,13 @@ async function ocrIntoForm(files,btn){
     const set=(id,v)=>{const el=$(id);if(el&&v!=null&&isFinite(v)){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}};
     if(f.dist)set("f-dist",+toDispDist(f.dist).toFixed(2));if(f.dur){set("f-h",Math.floor(f.dur/3600)||"");set("f-m",Math.floor(f.dur%3600/60));set("f-s",Math.round(f.dur%60));}
     if(f.elev)set("f-elev",Math.round(f.elev));if(f.cal)set("f-cal",f.cal);if(f.hr)set("f-hr",f.hr);
+    const ad=texts.map(tx=>parseActDate(tx)).find(Boolean);if(ad){const de=$("f-date");if(de){de.value=ad.date;de.dispatchEvent(new Event("change",{bubbles:true}));}if(ad.time&&$("f-time")){$("f-time").value=ad.time;$("f-time").dispatchEvent(new Event("change",{bubbles:true}));}}
     const pg=parseProgText(r.data.text||"");
     if(pg){if(!$("f-papp")){const rb=document.querySelector('.typepick [data-type="run"]');if(rb){rb.click();await new Promise(z=>setTimeout(z,60));}}
       if($("f-papp")){$("f-papp").value="nrc";if(pg.name)$("f-pname").value=pg.name;if(pg.week)$("f-pweek").value=pg.week;}
       if(pg.name&&$("f-title")&&!$("f-title").value)$("f-title").value=pg.name;}
     if(laps.length>=2){if(!$("f-laps")){const rb=document.querySelector('.typepick [data-type="run"]');if(rb){rb.click();await new Promise(z=>setTimeout(z,60));}}if(window.__formLaps)window.__formLaps(laps,!f.dist&&!f.dur);}
-    const got=[pg&&(pg.name?`Nike Run Club: ${pg.name}`:"a Nike Run Club run"),laps.length>=2&&`${laps.length} laps`,f.dist&&fmtDist(f.dist),f.dur&&fmtDur(f.dur),f.elev&&Math.round(f.elev)+" m up",f.cal&&f.cal+" kcal",f.hr&&f.hr+" bpm"].filter(Boolean);
+    const got=[pg&&(pg.name?`Nike Run Club: ${pg.name}`:"a Nike Run Club run"),laps.length>=2&&`${laps.length} laps`,ad&&`the date (${fmtDate(ad.date,{month:"short",day:"numeric"})}${ad.time?" "+ad.time:""})`,f.dist&&fmtDist(f.dist),f.dur&&fmtDur(f.dur),f.elev&&Math.round(f.elev)+" m up",f.cal&&f.cal+" kcal",f.hr&&f.hr+" bpm"].filter(Boolean);
     toast(got.length?`Read ${got.join(", ")}. Check them before saving.`:"Couldn't find workout numbers in that photo. Try a sharper, straight-on shot.");}
   catch(e){console.warn(e);toast(String(e&&e.message)==="load"?"Photo reading needs an internet connection the first time":"Couldn't read that photo");}
   finally{btn.disabled=false;btn.textContent=old;}
