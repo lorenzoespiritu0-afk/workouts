@@ -377,6 +377,20 @@ button.lvcoin{background:none;border:0;padding:0;color:inherit;font:inherit}
 .s2p,.s2r{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--ink);text-align:left}.s2p{background:var(--chip);border-radius:18px;padding:14px 16px;margin:14px 0 12px}.s2p span{flex:1;min-width:0}.s2p b{display:block;font-size:1.1rem}.s2p small{color:var(--muted);font-size:.84rem}.s2p em{font-style:normal;color:var(--muted);font-size:.88rem}.s2g{background:var(--chip);border-radius:18px;padding:0 16px;margin-bottom:12px}.s2r{min-height:54px;padding:8px 0;border-bottom:1px solid var(--line)}.s2r:last-child{border-bottom:0}.s2r>b{font-weight:600;flex:1}.s2r>span{color:var(--muted);font-size:.9rem;text-align:right}.s2r>i{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--c);display:grid;place-items:center;flex:none}.s2r>i svg,.s2r>i .sym{width:19px;height:19px}.s2c{color:var(--muted);flex:none}
 .s2r u{flex:none;width:48px;height:29px;border-radius:99px;background:#3A3A3F;position:relative;transition:background .2s}.s2r u::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .2s var(--ease-out)}.s2r[aria-checked=true] u{background:var(--accent)}.s2r[aria-checked=true] u::after{transform:translateX(19px)}
 .s2h{display:flex;align-items:center;gap:8px;margin:0 0 12px -10px}.s2h h3{margin:0}.s2b{width:44px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center}
+#sheet .chip[aria-pressed=true]{background:var(--ink);color:#000}.gc{display:block;width:100%;text-align:left;background:var(--surface);border:0;border-radius:20px;padding:16px;margin:0 0 12px;color:var(--ink);position:relative;overflow:hidden;transition:transform .18s var(--press)}.gc:active{transform:scale(.985)}
+.boss-c{min-height:176px;background:radial-gradient(90% 120% at 88% 20%,color-mix(in srgb,var(--c) 34%,transparent),transparent 70%),var(--surface);padding-bottom:14px}.bc-t{padding-right:126px;min-height:104px}.bc-t small{color:var(--muted);font-size:.82rem}.bc-t b{display:block;font-size:1.72rem;line-height:1.08;letter-spacing:-.03em;margin:5px 0 7px;text-wrap:balance}.bc-t span{font-size:.92rem}.boss-c>.boss{position:absolute;right:10px;top:8px}.boss.dead{filter:grayscale(1) brightness(.6)}
+.hpb{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.hpb i{display:block;height:100%;border-radius:99px;background:var(--c)}.bc-n{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin-top:8px;font-variant-numeric:tabular-nums}
+.pk-c{padding:0}.peak{display:block;width:100%}.pk-c .peak{height:172px}.pk-b{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:13px 16px 15px}.pk-b b{display:block;font-size:1.12rem}.pk-b span{color:var(--muted);font-size:.86rem}.pk-b em{font-style:normal;font-weight:700;font-size:1.5rem;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g-s{display:flex;flex-direction:column}.g-s small,.g-s>span{color:var(--muted);font-size:.82rem}.g-s b{font-size:1.12rem;letter-spacing:-.01em;margin-top:2px}.mst{display:flex;align-items:flex-end;gap:7px;height:62px;margin:14px 0 10px}.mst i{flex:1;background:var(--c);border-radius:5px}.mtl{height:62px;margin:14px 0 10px}.mtm{width:100%;height:100%;display:block}.mt0{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;height:100%}.mt0 i{border-radius:4px;background:rgba(255,255,255,.07)}
+.cbl .on b{color:var(--accent)}.g-pk{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.g-pk b{display:block;font-size:1.05rem}.g-pk span{color:var(--muted);font-size:.86rem}.g-pk em{font-style:normal;color:var(--muted);font-weight:600}.g-pk em.on{background:var(--accent);color:var(--on-accent);border-radius:99px;padding:8px 14px}
+.bs-h{text-align:center;margin:-33px -20px 14px;padding:42px 20px 4px;background:radial-gradient(75% 85% at 50% 38%,color-mix(in srgb,var(--c) 38%,transparent),transparent)}.bs-h .boss{display:block;margin:0 auto 10px}.bs-h h3{font-size:1.9rem;margin:0}.bs-h .sub{margin:4px 0 0}.bs-q{text-align:center;margin:0 0 16px;font-size:1.02rem;text-wrap:balance}#sheet>.hpb,#sheet .swap>.hpb{--c:#CDF54A}
+.bst{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 6px;text-align:center}.bst small{display:block;font-size:.72rem;color:var(--ink);margin-top:3px}.bst .no .boss{filter:brightness(0) invert(.32)}.bst .no small{color:var(--muted)}
+.cl-h{margin:-33px -20px 16px}.cl-h .peak{height:230px}.trow.off b{color:var(--muted)}.trow.on .tv{color:var(--accent)}.pkl{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}.pkl .peak{height:82px;border-radius:12px;opacity:.4}.pkl .now .peak,.pkl .ok .peak{opacity:1}.pkl .now .peak{box-shadow:0 0 0 2px var(--accent)}.pkl b{display:block;font-size:.92rem;margin-top:7px}.pkl small{color:var(--muted);font-size:.8rem}
+.hero5{display:block;width:100%;margin-top:6px}.stt .hpb{height:5px;margin-top:8px}.stt .tv small{color:var(--ride);font-size:.8rem;margin-left:5px}
+.terr{height:300px;border-radius:18px;overflow:hidden;background:#0A0B0D;margin-top:12px}.trs{width:100%;height:100%;display:block}.terr .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.35) brightness(.95) contrast(.88)}.terr.leaflet-container{background:#0A0B0D}.terr .leaflet-control-attribution{background:rgba(0,0,0,.55)!important;color:#B5B5BC!important}.terr .leaflet-control-attribution a{color:#D5D5DA!important}
+.ptr{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.ptr>div{display:flex;flex-direction:column}.ptr small{color:var(--c);font-weight:700;text-align:center;margin-bottom:8px;font-size:.88rem}.ptr button{background:var(--chip);border:0;border-radius:14px;color:var(--muted);min-height:74px;padding:8px 6px;margin-bottom:15px;position:relative;text-align:center}.ptr button:not(:last-child)::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:15px;margin-left:-1.5px;background:var(--chip)}.ptr b{display:block;font-size:.9rem;line-height:1.2}.ptr button span{font-size:.76rem}.ptr .can{color:var(--ink);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 75%,transparent)}.ptr .own{background:var(--c);color:#0B0C0F}.ptr .own:not(:last-child)::after{background:var(--c)}.ptr .sel{outline:2px solid #fff;outline-offset:2px}.pkd{background:var(--chip);border-radius:16px;padding:15px 16px;min-height:86px}.pkd p{margin:4px 0 10px}.pkd .btn{width:100%;margin-bottom:8px}
+.hwb{width:100%;display:flex;align-items:center;gap:11px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:8px 2px;min-height:50px;font-size:.9rem;font-weight:600;text-align:left}.hwb .hpb{flex:1;height:8px}.hwb span{white-space:nowrap}
+.trtabs button{padding-left:4px;padding-right:4px}
 .moshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:10px}.mo{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:.78rem;padding:4px 0}.mo img{display:block}.mo.cur img{opacity:.6}
 .mdot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-family:var(--num);font-weight:800;font-size:1rem;flex:none}
 .m1{background:var(--gold)}.m2{background:var(--silver)}.m3{background:var(--bronze)}
@@ -2714,8 +2728,9 @@ function compute(){
   const rankXP=Object.values(settings.rankBest||{}).reduce((a,t)=>a+(RANK_XP[t]||0),0);
   const ltXP=ltDone.reduce((a,g)=>a+(g.xp||500),0);
   const lg=leagueRun(by,list),leagueXP=lg?lg.xp:0;
-  const total=xp+ltXP+checkinXP+planXP+rankXP+leagueXP,svc=settings.service||[],offset=svc.length?svc[svc.length-1].xp:0;
-  return {by,earned,ctx,xp:Math.max(0,total-offset),xpTotal:total,offset,extraXP:{checkinXP,planXP,rankXP,leagueXP},lg,ltXP,ltDone,timeline:timeline.reverse(),curStreak,chCache,perLists};
+  let game={xp:0,ev:{},bosses:[],peaks:[],combos:{},ghost:[],kills:[]};try{game=gameRun(by,list);}catch(e){console.error("game",e);}
+  const gameXP=game.xp,total=xp+ltXP+checkinXP+planXP+rankXP+leagueXP+gameXP,svc=settings.service||[],offset=svc.length?svc[svc.length-1].xp:0;
+  return {by,earned,ctx,xp:Math.max(0,total-offset),xpTotal:total,offset,extraXP:{checkinXP,planXP,rankXP,leagueXP,gameXP},game,lg,ltXP,ltDone,timeline:timeline.reverse(),curStreak,chCache,perLists};
 }
 
 /* ================= supply drops & titles =================
@@ -2726,7 +2741,7 @@ const DROP_RAR=[["Common",.6,30,"#AEB6C2"],["Rare",.28,75,"#4DA3FF"],["Epic",.1,
 const DROP_TITLES=["Chalk Ghost","Iron Lungs","Sunrise Hunter","Mileage Monk","Crimp Goblin","Gravity's Problem","Barbell Bard","Hill Eater","Rest-Day Rebel","The Unbothered","Volume Dealer","Tempo Wizard","Pebble Wrestler","Lactate Sommelier","Couch Escapee","Sweat Equity Holder","Cadence Cowboy","Sole Survivor","Pump Collector","Negative Splitter","Sloper Whisperer","Plate Hoarder","Second Wind","Quiet Grinder"];
 function rollDrop(s,ctx){
   const rnd=seeded("drop|"+s.id+"|"+s.date);let u=rnd(),i=0,acc=0;for(;i<DROP_RAR.length-1;i++){acc+=DROP_RAR[i][1];if(u<acc)break;}
-  ctx.dryDrops=(ctx.dryDrops||0)+1;if(i<2&&ctx.dryDrops>=10)i=2;if(i>=2)ctx.dryDrops=0;
+  ctx.dryDrops=(ctx.dryDrops||0)+1;if(i<2&&ctx.dryDrops>=(perkOn("k3",s.date)?7:10))i=2;if(i>=2)ctx.dryDrops=0;
   const [rar,,xp,colr]=DROP_RAR[i],out={rar,xp:Math.round(xp*(.85+rnd()*.3)/5)*5,col:colr};
   if(i===3||(i===2&&rnd()<.4)){const have=new Set((ctx.titles||[]).map(t=>t.t)),left=DROP_TITLES.filter(t=>!have.has(t));if(left.length){out.title=left[Math.floor(rnd()*left.length)];(ctx.titles=ctx.titles||[]).push({t:out.title,date:s.date,src:rar+" drop"});}}
   return out;
@@ -3751,7 +3766,7 @@ function trophyStatus(c){if(viewer)return "";const ym=keyOf(new Date()).slice(0,
 let TROPHY_TAB="today";
 function renderTrophies(){
   const c=getC();
-  const tabs=viewer?[["trophies","Trophies"],["about","How XP works"]]:[["today","Today"],["trophies","Trophies"],["league","League"],["about","XP guide"]];if(!tabs.some(z=>z[0]===TROPHY_TAB))TROPHY_TAB=tabs[0][0];
+  const tabs=viewer?[["trophies","Trophies"],["about","How XP works"]]:[["today","Today"],["play","Play"],["trophies","Trophies"],["league","League"],["about","Guide"]];if(!tabs.some(z=>z[0]===TROPHY_TAB))TROPHY_TAB=tabs[0][0];
   const LBparts=levelBlock(c.xp).split('<div class="ins" style="margin-top:10px">'),LBgoal=LBparts.slice(1).filter(z=>z.includes("Weekly XP goal")).map(z=>'<div class="ins" style="margin-top:0;margin-bottom:12px">'+z).join(""),LBsvc=LBparts.slice(1).filter(z=>z.includes("Service medals")).map(z=>'<div class="ins" style="margin-top:14px">'+z).join("");
   let html=`<div class="top"><h1>Trophies</h1>${viewer?`<button class="chip" data-go="log">Back to workouts</button>`:""}</div>${LBparts[0]}${trophyStatus(c)}
   <div class="seg trtabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-act="trtab-${k}" aria-pressed="${TROPHY_TAB===k}">${n}</button>`).join("")}</div>`;
@@ -3763,6 +3778,7 @@ function renderTrophies(){
   if(!viewer){const f=freezeInfo(c);html+=`<div class="ins"><div class="row2"><div><h3>🧊 Streak freezes</h3><div class="xpinfo">${f.avail} available. Earn one for every perfect week.</div></div>${f.canUse?`<button class="chip" data-act="freeze" style="background:#2F9BD6;color:#fff">Use on last week</button>`:""}</div><p class="hint">A freeze covers a week with no workouts so your weekly streak doesn't break, for sick weeks or travel.${f.canUse?" Last week was empty, so your streak is at risk. Use a freeze to save it.":""}</p></div>`;}
   if(!viewer){const mo=new Date().getMonth();if(mo===11||mo===0)html+=`<button class="ins yir-card" data-act="yir" data-year="${mo===11?new Date().getFullYear():new Date().getFullYear()-1}"><h3>🎬 ${mo===11?new Date().getFullYear():new Date().getFullYear()-1} in review</h3><div class="xpinfo">Your year as slides to swipe and share, plus the video.</div></button>`;}
   }
+  if(TROPHY_TAB==="play"&&!viewer)html+=playTab(c);
   if(TROPHY_TAB==="league"&&!viewer){html+=leagueCard()+seasonCard();}
   if(TROPHY_TAB==="trophies"){
   html+=LBsvc+`<div class="medals">
@@ -3796,7 +3812,7 @@ function renderTrophies(){
   }
   if(TROPHY_TAB==="about"){html+=`<h2 class="sec">How XP works</h2>
   <div class="tlist" style="padding:12px 16px;font-size:.9rem;line-height:1.6;color:var(--muted)">
-  Every workout earns 20 XP, plus 1 XP per minute (up to 180, weighted by how hard you rated it: 0.7× for easy, up to 1.2× for all-out), 10 XP per ${dU()==="mi"?"km run (about 16 per mile)":"km run"}, 6 per km walked, 3 per km ridden, 1 per 200 kg lifted, and 1 per 10 m climbed. Speed counts: each km run under 7:30 /km earns 6 XP for every minute faster, and runs of 3 km or more get a tier bonus (sub-6:00 +10, sub-5:00 +25, sub-4:30 +40, sub-4:00 +60, sub-3:30 +90). Rides over 18 km/h earn extra per km too. Medals add 25, 10, or 5 XP. Three workouts in a week adds a 30 XP bonus, and accolades add 50 to 600 XP. Every workout can also earn repeatable bonuses: a daily quest (20–45), day streaks (up to 50 a day), 5 workouts in a week (50), rating your effort (5), hard efforts (15), beating your recent average (25), following a plan (20), planned event sessions (25), new places (20), segment efforts (10 each), logging details (5), and morning check-ins (10). Rank-ups pay out too. Weekly challenges add 60 XP each (75 more for all three), monthly challenges 150 each (200 more for all three), weekly goals 40, and long-term goals 500. Trophy colors show their worth: Common, Uncommon, Rare, Epic, and Legendary. The weekly league pays out too: up to 250 XP for where you finish, and up to 40 XP a day for out-training the field. Each level takes 100 XP more than the last.</div>`;
+  The Play tab adds its own XP: a boss (200 or more), camps (60) and summits (300) on your climb, new map tiles (2 each), weekly combos (40 to 75), and matching last month (150). ${c.game&&c.game.xp?`You've earned ${c.game.xp.toLocaleString()} there so far. `:""}<br><br>Every workout earns 20 XP, plus 1 XP per minute (up to 180, weighted by how hard you rated it: 0.7× for easy, up to 1.2× for all-out), 10 XP per ${dU()==="mi"?"km run (about 16 per mile)":"km run"}, 6 per km walked, 3 per km ridden, 1 per 200 kg lifted, and 1 per 10 m climbed. Speed counts: each km run under 7:30 /km earns 6 XP for every minute faster, and runs of 3 km or more get a tier bonus (sub-6:00 +10, sub-5:00 +25, sub-4:30 +40, sub-4:00 +60, sub-3:30 +90). Rides over 18 km/h earn extra per km too. Medals add 25, 10, or 5 XP. Three workouts in a week adds a 30 XP bonus, and accolades add 50 to 600 XP. Every workout can also earn repeatable bonuses: a daily quest (20–45), day streaks (up to 50 a day), 5 workouts in a week (50), rating your effort (5), hard efforts (15), beating your recent average (25), following a plan (20), planned event sessions (25), new places (20), segment efforts (10 each), logging details (5), and morning check-ins (10). Rank-ups pay out too. Weekly challenges add 60 XP each (75 more for all three), monthly challenges 150 each (200 more for all three), weekly goals 40, and long-term goals 500. Trophy colors show their worth: Common, Uncommon, Rare, Epic, and Legendary. The weekly league pays out too: up to 250 XP for where you finish, and up to 40 XP a day for out-training the field. Each level takes 100 XP more than the last.</div>`;
   }
   return html;
 }
@@ -5499,6 +5515,7 @@ function celebrate(id,beforeXP){
     ${r.drop?`<button class="drop" id="c-drop" style="--dc:${dropCol(r.drop.rar)}" aria-label="Open supply drop"><span class="drop-box">📦</span><span class="drop-t">Supply drop! Tap to open</span><span class="drop-r"><b>${r.drop.rar}</b><span>+${r.drop.xp} XP${r.drop.title?` · new title: ${esc(r.drop.title)}`:""}</span></span></button>`:!viewer&&(s.dur||0)>=900?`<p class="hint" style="text-align:center;margin:6px 0 0">📦 Supply drop in ${DROP_EVERY-((c.ctx.dropN||0)%DROP_EVERY)} more workout${DROP_EVERY-((c.ctx.dropN||0)%DROP_EVERY)===1?"":"s"}</p>`:""}
     ${r.acc.length?`<h4>New accolade${r.acc.length>1?"s":""}</h4><div class="badges">${r.acc.map(A=>badgeHTML(A,c.earned[A.id],c)).join("")}</div>`:""}
     ${r.projects.length?`<h4>Project sent!</h4><div class="tlist">${r.projects.map(x=>`<div class="trow"><span class="mdot" style="background:var(--climb)">🎯</span><div class="tx"><b>${esc(x.name)}</b><span>After ${x.attempts} attempt${x.attempts===1?"":"s"}</span></div><span class="tv">${esc(x.grade||"")}</span></div>`).join("")}</div>`:""}
+    ${gameLines(id)}
     ${tgtResultHTML(r)}
     ${(r.quests||(r.quest?[r.quest]:[])).map(q=>`<div class="trow" style="justify-content:center;border:0"><span class="xpchip" style="background:var(--ride)">${q.tier!=null?QT_NAMES[q.tier]+" quest":"Daily quest"} done: ${esc(q.t)}, +${q.xp} XP</span></div>`).join("")}
     ${r.wquest?`<div class="trow" style="justify-content:center;border:0"><span class="xpchip" style="background:var(--gold)">Weekly quest done: ${esc(r.wquest.t)}, +${r.wquest.xp} XP</span></div>`:""}
@@ -5511,7 +5528,7 @@ function celebrate(id,beforeXP){
     <div class="row"><button class="btn" id="cview">View workout</button><button class="btn primary" id="cdone">Done</button></div></div>`);
   requestAnimationFrame(()=>setTimeout(()=>{const f=$("cxp");if(f)f.style.width=endPct+"%";},120));
   countUp(document.querySelector("#sheet .celeb .big"),r.xp,"+"," XP",900);haptic(L1>L0||r.medals.length?"success":"light");setTimeout(()=>UIS.play(L1>L0?"levelup":(r.accolades||r.acc||[]).length?"achieve":r.medals.length?"success":"confirm"),180);
-  if(!viewer){const U=unlockItems(r,L0,L1,r.xp,s.date);if(U.length)setTimeout(()=>showUnlocks(U),180);}
+  if(!viewer){const U=gameUnlocks(id).concat(unlockItems(r,L0,L1,r.xp,s.date));if(U.length)setTimeout(()=>showUnlocks(U),180);}
   $("cdone").onclick=closeSheet;$("cview").onclick=()=>openDetail(s);if($("cpr"))$("cpr").onclick=()=>openPRShare(s);if($("csv"))$("csv").onclick=()=>openServiceClaim();
   if($("c-drop"))$("c-drop").onclick=()=>{const b=$("c-drop");if(b.classList.contains("open")){closeSheet();setTimeout(openTitles,250);return;}b.classList.add("open");haptic("success");b.setAttribute("aria-label","Supply drop opened");};
 }
@@ -13846,7 +13863,7 @@ function hwCard(){
   else if(us)n=row(`Your usual ${DOW[parseDate(today).getDay()]}`,esc(us.label),`<button class="btn go" data-tmpl="${us.s.id}">Log</button>`);
   else n=row("Today","Nothing planned",`<button class="btn go" data-act="plan">Start</button>`);
   const e=lgStanding(),tot=[fmtTotalDur(dur),dist>0?fmtDist(Math.round(dist*10)/10):"",sn?`${sn} send${sn===1?"":"s"}`:""].filter(Boolean).join(" · ");
-  return `<div class="hw"><div class="hws">${strip}</div>${n}<div class="hwf"><button data-go="records">${L.length?tot:"No workouts yet this week"}</button>${!S?`<button data-act="wp-set">Plan my week</button>`:e?`<button data-act="league">${ordN(e.rank)} in ${LG_DIVS[e.div][0]}</button>`:""}</div></div>`;}
+  return `<div class="hw"><div class="hws">${strip}</div>${n}${hwBoss()}<div class="hwf"><button data-go="records">${L.length?tot:"No workouts yet this week"}</button>${!S?`<button data-act="wp-set">Plan my week</button>`:e?`<button data-act="league">${ordN(e.rank)} in ${LG_DIVS[e.div][0]}</button>`:""}</div></div>`;}
 /* one compact row per workout: its route (or sport icon), name, and the two numbers that matter */
 function feedRow(s,r){
   const N=cardNums(s).slice(0,2),rt=s.track&&s.track.length>1,lg=logoOf(placeOf(s)),nm=r?r.medals.length:0,ws=workStats(s);
@@ -13859,7 +13876,7 @@ function filterLabel(){return [filter==="all"?"":TYPES[filter],placeFilter?(plac
 function openLogFilter(){const n={};live().forEach(s=>n[s.type]=(n[s.type]||0)+1);const pn={};live().forEach(s=>{if(s.placeId)pn[s.placeId]=(pn[s.placeId]||0)+1;});const P=places().filter(p=>pn[p.id]||placeFilter===p.id).sort((a,b)=>(pn[b.id]||0)-(pn[a.id]||0));
   const row=(at,on,ic,name,c)=>`<button class="trow" ${at}><span class="mdot" style="background:var(--chip)">${ic}</span><div class="tx"><b>${esc(name)}</b><span>${c} workout${c===1?"":"s"}</span></div>${on?`<b style="color:var(--accent)">✓</b>`:""}</button>`;
   openSheet(`<h3>Show</h3><button class="addex" id="lf-s" style="margin:4px 0 12px">Search workouts</button><div class="tlist">${row('data-lf="all"',filter==="all",icon("log"),"All workouts",live().length)}${Object.entries(TYPES).filter(([k])=>n[k]||filter===k).sort((a,b)=>(n[b[0]]||0)-(n[a[0]]||0)).map(([k,v])=>row(`data-lf="${k}"`,filter===k,`<span style="color:${col(k)};display:contents">${icon(k)}</span>`,v,n[k]||0)).join("")}</div>
-    ${P.length?`<h4>Place</h4><div class="tlist">${row('data-lp=""',!placeFilter,icon("pin"),"Anywhere",live().length)}${P.map(p=>row(`data-lp="${p.id}"`,placeFilter===p.id,placeLogo(p)||icon("pin"),p.name,pn[p.id]||0)).join("")}</div>`:""}<div class="row"><button class="btn primary" id="lf-x">Done</button></div>`);
+    ${P.length?`<h4>Place</h4><div class="tlist">${row('data-lp=""',!placeFilter,PIN_I,"Anywhere",live().length)}${P.map(p=>row(`data-lp="${p.id}"`,placeFilter===p.id,placeLogo(p)||PIN_I,p.name,pn[p.id]||0)).join("")}</div>`:""}<div class="row"><button class="btn primary" id="lf-x">Done</button></div>`);
   $("lf-x").onclick=closeSheet;$("lf-s").onclick=()=>{closeSheet();logSearch=true;render();const i=$("lq");if(i)i.focus();};
   document.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{filter=b.dataset.lf;render();const y=$("sheet").scrollTop;openLogFilter();$("sheet").scrollTop=y;});document.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>{placeFilter=b.dataset.lp;render();const y=$("sheet").scrollTop;openLogFilter();$("sheet").scrollTop=y;});}
 
@@ -13912,6 +13929,261 @@ function splitBars(s){if(!s.track||s.track.length<3||!["run","walk","hike","ride
   return `<div class="spb2" style="--c:${col(s.type)}">${R.map((z,i)=>{const w=mx===mn?90:42+58*(1/z.pace-mn)/(mx-mn),part=!z.lab&&z.d<u*.98;return `<div class="${z.pace===f?"fast":""}"><small>${z.lab||(part?(z.d/u).toFixed(1):i+1)}</small><b>${ride?(3600/z.pace).toFixed(1):fmtClock(Math.round(z.pace))}</b><span><i style="width:${w.toFixed(1)}%"></i></span><em>${z.up>=1?"+"+Math.round(toDispElev(z.up))+" "+elevU():""}</em></div>`;}).join("")}</div>`;}
 function climbMarks(s){const S=sends(s);if(!S.length)return "";return `<div class="d2marks${S.length<=5?" few":""}">${S.slice().sort((a,b)=>b.g-a.g).slice(0,28).map(p=>`<span class="${p.res==="flash"?"fl":""}">${p.gc?gm(p.gl,p.gc):`<b>${esc(p.gl||"?")}</b>`}</span>`).join("")}</div>`;}
 function detailTabs(){const T=document.querySelector("#sheet .d2t");if(!T)return;T.querySelectorAll("button").forEach(b=>b.onclick=()=>{T.querySelectorAll("button").forEach(z=>z.setAttribute("aria-selected",z===b));document.querySelectorAll("#sheet .d2p").forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);UIS.play("tick");});}
+
+/* ================= The game: bosses, expedition, territory, character, perks, combos, past you =================
+   Everything is worked out from logged workouts, so it can never drift from the log. Rewards start on GAME_START;
+   the character and the territory map use the whole history. Nothing here ever takes XP away. */
+const GAME_START="2026-12-28";
+const BOSSES=[
+  {id:"bakunawa",n:"Bakunawa",s:"The moon-eater of Philippine legend",c:"#4F9DFF",w:["run","ride","climb"],r:"lift",q:"It swallowed six moons. You are guarding the seventh."},
+  {id:"minotaur",n:"The Minotaur",s:"Keeper of the labyrinth",c:"#E0683C",w:["climb","run","lift"],r:"walk",q:"The only way out of the maze is up the wall."},
+  {id:"hydra",n:"The Hydra",s:"Cut one head, two grow back",c:"#37C08A",w:["lift","climb","run"],r:"run",q:"One big effort won't do it. Keep coming back."},
+  {id:"cyclops",n:"The Cyclops",s:"Shepherd of the far island",c:"#F2B33D",w:["run","hike","climb"],r:"lift",q:"Strong, slow and short on depth perception. Outrun it."},
+  {id:"medusa",n:"Medusa",s:"One look and you stop moving",c:"#8FD14F",w:["climb","ride","lift"],r:"walk",q:"She only wins if you stand still."},
+  {id:"fenrir",n:"Fenrir",s:"The wolf no chain could hold",c:"#8C9BFF",w:["lift","ride","run"],r:"climb",q:"The gods needed a magic ribbon. You need a barbell."},
+  {id:"kraken",n:"The Kraken",s:"It rises from under the ship",c:"#C06BFF",w:["climb","run","lift"],r:"ride",q:"Eight arms. Let's see whose grip goes first."},
+  {id:"lion",n:"The Nemean Lion",s:"No blade can cut its hide",c:"#FFC24A",w:["lift","climb","run"],r:"walk",q:"Heracles used his bare hands. So can you."},
+  {id:"talos",n:"Talos",s:"The bronze giant who circles Crete",c:"#D98A4B",w:["run","ride","lift"],r:"climb",q:"He runs laps of an island three times a day. Match him."},
+  {id:"cerberus",n:"Cerberus",s:"Three heads, one gate",c:"#FF5470",w:["climb","lift","run"],r:"ride",q:"Three heads means three chances to wear it down."}
+];
+const PEAKS=[
+  {id:"pulag",n:"Mount Pulag",h:2928,p:"Luzon, Philippines",c:"#6FBF73",y:[[0,150],[46,128],[92,112],[140,84],[178,62],[204,58],[246,82],[292,112],[340,138]],k:[["Ranger station","Pine trees and cold air. The trail starts gently."],["Mossy forest","Everything drips. Gnarled trees close in over the path."],["Grassland","Out of the trees. Dwarf bamboo rolls away on every side."]],e:"A sea of clouds at sunrise."},
+  {id:"fuji",n:"Mount Fuji",h:3776,p:"Honshu, Japan",c:"#7FA8FF",y:[[0,164],[60,148],[104,116],[138,78],[160,46],[188,46],[212,80],[246,118],[288,148],[340,164]],k:[["Fifth station","Most climbers start here, by headlamp, in the dark."],["Seventh station","Volcanic gravel. Two steps up, one step back."],["Ninth station","The last torii gate stands just above you."]],e:"The crater rim, in time for first light."},
+  {id:"kinabalu",n:"Mount Kinabalu",h:4095,p:"Sabah, Malaysia",c:"#62C6C0",y:[[0,160],[54,136],[98,120],[132,86],[158,70],[170,44],[182,64],[202,50],[222,78],[262,110],[340,156]],k:[["Rainforest","Pitcher plants and a very long staircase of roots."],["Laban Rata","A hut above the clouds. Sleep a little, start at 2 am."],["Granite slabs","Bare rock and a white rope to follow in the dark."]],e:"Low's Peak, with Borneo under your feet."},
+  {id:"matterhorn",n:"The Matterhorn",h:4478,p:"Switzerland and Italy",c:"#FF9F6B",y:[[0,166],[60,150],[112,120],[146,72],[172,28],[186,34],[206,84],[238,124],[290,150],[340,164]],k:[["Hörnli Hut","The ridge starts at the front door."],["Lower Moseley slab","Hands on rock from here."],["Solvay Hut","A tiny shelter at 4,003 metres, for emergencies only."]],e:"A summit ridge as narrow as a pavement."},
+  {id:"kili",n:"Kilimanjaro",h:5895,p:"Tanzania",c:"#C79A5B",y:[[0,154],[56,136],[104,104],[138,72],[164,56],[206,54],[236,70],[272,104],[340,146]],k:[["Rainforest","Monkeys overhead, mud underfoot. Pole pole: slowly, slowly."],["Barranco Wall","A proper scramble with the whole camp watching."],["Barafu Camp","The name means ice. You leave at midnight."]],e:"Uhuru Peak, the roof of Africa."},
+  {id:"denali",n:"Denali",h:6190,p:"Alaska",c:"#9BB8E8",y:[[0,160],[50,132],[92,116],[126,76],[158,40],[176,36],[200,60],[230,72],[262,110],[340,152]],k:[["Kahiltna Glacier","The plane leaves. It gets very quiet."],["Windy Corner","It is well named."],["High Camp","Snow walls around every tent."]],e:"North America's highest point, and nobody else in sight."},
+  {id:"aconcagua",n:"Aconcagua",h:6961,p:"Argentina",c:"#E58F78",y:[[0,158],[44,134],[90,110],[124,88],[154,50],[172,34],[198,48],[222,66],[262,108],[340,150]],k:[["Plaza de Mulas","A small town of tents at the foot of the wall."],["Nido de Cóndores","Condor's Nest. The wind has opinions."],["The Canaleta","Loose rock, thin air, one last gully."]],e:"The highest point outside Asia."},
+  {id:"everest",n:"Mount Everest",h:8849,p:"Nepal and Tibet",c:"#E6EAF2",y:[[0,162],[52,140],[94,112],[122,92],[150,58],[176,22],[200,48],[226,60],[258,96],[340,150]],k:[["Khumbu Icefall","Ladders over blue gaps. Move before the sun does."],["Lhotse Face","A wall of ice, one step at a time."],["South Col","The death zone. Tonight you go for it."]],e:"There is nothing higher."}
+];
+const PERKS=[
+  {b:"Fighter",c:"#FF5470",l:[["f1",1,"Weak spot","Hits on a boss's weakness do 1.75× damage instead of 1.5×."],["f2",1,"First strike","Your first workout each week does 25% more damage."],["f3",2,"Finisher","A boss falls as soon as it drops under 10% health."],["f4",3,"Bounty hunter","Boss rewards are 50% bigger."]]},
+  {b:"Explorer",c:"#37C08A",l:[["e1",1,"Sure-footed","Every workout climbs 10% higher."],["e2",1,"Long memory","You hold territory for 120 days instead of 90."],["e3",2,"Rope team","You can be away 21 days before slipping, not 10."],["e4",3,"Cartographer","New tiles pay double XP."]]},
+  {b:"Keeper",c:"#8C9BFF",l:[["k1",1,"Good sleeper","Rest days take 14% off a boss instead of 8%."],["k2",1,"Combo artist","Combos pay 50% more XP."],["k3",2,"Lucky dip","An Epic drop is guaranteed after 6 plain ones, not 9."],["k4",3,"Old rival","Beating past you pays 250 XP instead of 150."]]}
+];
+const perkOn=(id,d)=>{const p=(settings.perks||{})[id];return !!p&&(d||keyOf(new Date()))>=p;};
+const dayPlus=(k,n)=>keyOf(addDays(parseDate(k),n)),dayGap=(a,b)=>Math.round((parseDate(b)-parseDate(a))/864e5);
+const gLoad=s=>Math.min(900,loadOf(s)||0),bossGrp=t=>t==="hang"?"climb":t;
+const CARDIO=["run","ride","walk","hike","stair","hoops","pickle"],STR=["lift","climb","hang"];
+const COMBOS=[
+  {id:"weekend",n:"Weekend double",t:"Two different sports over Saturday and Sunday",xp:60,ok:W=>new Set(W.filter(s=>[0,6].includes(parseDate(s.date).getDay())).map(s=>bossGrp(s.type))).size>1},
+  {id:"triple",n:"Triple threat",t:"Three different sports in one week",xp:75,ok:W=>new Set(W.map(s=>bossGrp(s.type))).size>2},
+  {id:"engine",n:"Engine and iron",t:"Cardio and strength on back-to-back days",xp:50,ok:(W,s,A)=>A.some(z=>dayGap(z.date,s.date)===1&&(CARDIO.includes(z.type)&&STR.includes(s.type)||STR.includes(z.type)&&CARDIO.includes(s.type)))},
+  {id:"fresh",n:"Fresh fingers",t:"Climb or hang after a full day off",xp:40,ok:(W,s,A)=>bossGrp(s.type)==="climb"&&A.length>0&&dayGap(A[A.length-1].date,s.date)>=2&&dayGap(A[A.length-1].date,s.date)<=6},
+  {id:"easy",n:"Hard, then easy",t:"Rate a workout 8 or more, then the next one 4 or less",xp:50,ok:(W,s,A)=>s.rpe>0&&s.rpe<=4&&A.length>0&&A[A.length-1].rpe>=8},
+  {id:"ground",n:"New ground",t:"Claim 5 new tiles on one route",xp:50,ok:(W,s,A,nt)=>nt>=5}
+];
+
+/* ---- territory: every GPS route claims the map tiles it crosses, and a closed loop claims what's inside ---- */
+const TZ=17,TN=2**TZ,tileX=lo=>(lo+180)/360*TN,tileY=la=>{const r=la*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*TN;};
+const tileLL=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*y/TN)))*180/Math.PI,x/TN*360-180],TCACHE=new Map();
+function sessTiles(s){
+  if(!s.track||s.track.length<2)return [];const key=s.id+"|"+(s.updatedAt||0)+"|"+s.track.length;if(TCACHE.has(key))return TCACHE.get(key);
+  const S=new Set(),P=s.track.map(p=>[tileX(p[1]),tileY(p[0])]).filter(p=>isFinite(p[0])&&isFinite(p[1]));let px=null;
+  for(const p of P){if(px){const d=Math.hypot(p[0]-px[0],p[1]-px[1]);if(d<20){const n=Math.ceil(d*3);for(let i=1;i<n;i++)S.add(Math.floor(px[0]+(p[0]-px[0])*i/n)+","+Math.floor(px[1]+(p[1]-px[1])*i/n));}}S.add(Math.floor(p[0])+","+Math.floor(p[1]));px=p;}
+  const a=P[0],b=P[P.length-1];
+  if(P.length>8&&Math.hypot(a[0]-b[0],a[1]-b[1])<.8){const T=[...S].map(k=>k.split(",").map(Number)),x0=Math.min(...T.map(t=>t[0]))-1,x1=Math.max(...T.map(t=>t[0]))+1,y0=Math.min(...T.map(t=>t[1]))-1,y1=Math.max(...T.map(t=>t[1]))+1;
+    if((x1-x0)*(y1-y0)<40000){const seen=new Set([x0+","+y0]),Q=[[x0,y0]];while(Q.length){const [x,y]=Q.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,k=X+","+Y;if(X<x0||X>x1||Y<y0||Y>y1||seen.has(k)||S.has(k))continue;seen.add(k);Q.push([X,Y]);}}
+      for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=x+","+y;if(!seen.has(k))S.add(k);}}}
+  const out=[...S];TCACHE.set(key,out);return out;
+}
+function tileBook(list){const M=new Map(),nw={};for(const s of list){const T=sessTiles(s);if(!T.length)continue;let n=0;for(const k of T){const e=M.get(k);if(!e){n++;M.set(k,{d:s.date,n:1,f:s.date});}else if(e.d!==s.date){e.n++;e.d=s.date;}}nw[s.id]=n;}return {M,nw};}
+const holdDays=()=>perkOn("e2")?120:90;
+
+/* ---- what one workout adds to the character ---- */
+const STATS=[["pow","Power","#4FC3E8"],["fin","Fingers","#FF5C93"],["spd","Speed","#FFB340"],["end","Endurance","#4F8DFF"],["rec","Recovery","#37C08A"]];
+function statPts(s){
+  const p=gLoad(s)/10,o={pow:0,fin:0,spd:0,end:0,rec:0},t=s.type,hard=effortOf(s).v>=7;if(!p)return o;
+  if(t==="lift"){o.pow=p;o.fin=p*.1;o.end=p*.1;}else if(t==="climb"){o.fin=p*.8;o.pow=p*.35;o.end=p*.1;}else if(t==="hang"){o.fin=p*1.3;o.pow=p*.1;}
+  else if(t==="run"){const q=s.dist&&s.dur?s.dur/s.dist:999;o.end=p*.9;o.spd=p*(hard||workStats(s)?.7:q<330?.5:.2);}
+  else if(t==="ride"){o.end=p*.9;o.spd=p*(hard?.5:.15);o.pow=p*.1;}else if(t==="hoops"||t==="pickle"){o.spd=p*.7;o.end=p*.5;}
+  else if(t==="hike"||t==="stair"){o.end=p*.9;o.pow=p*.25;}else if(t==="walk"){o.end=p*.5;o.rec=p*.3;}else o.end=p*.5;
+  return o;
+}
+const statLv=v=>Math.min(99,1+Math.floor(Math.sqrt(v/1.5)));
+function heroStats(until){
+  const u=until||keyOf(new Date()),L=live().filter(s=>s.date<=u),t={pow:0,fin:0,spd:0,end:0,rec:0},D=new Set(L.map(s=>s.date)),W={};
+  for(const s of L){const p=statPts(s);for(const k in t)t[k]+=p[k];(W[weekKey(s.date)]=W[weekKey(s.date)]||new Set()).add(s.date);}
+  // recovery: weeks that had both training and at least a day off, plus rest days and check-ins you logged
+  for(const k in W){const n=W[k].size;if(n>=2&&n<=6)t.rec+=14+4*Math.min(3,7-n);}
+  for(const [d,v] of Object.entries(restLog()))if(d<=u&&v.rest&&!D.has(d))t.rec+=6;t.rec+=Object.keys(settings.checkins||{}).filter(d=>d<=u).length*2;
+  const lv={};for(const k in t)lv[k]=statLv(t[k]);return {t,lv};
+}
+const CLASSES={"fin+pow":["Wall Breaker","Strong hands and the pull to match."],"end+pow":["Iron Nomad","Carries heavy things a long way."],"pow+spd":["Thunder Guard","Short, loud and very effective."],"end+fin":["Ridge Walker","At home on the approach and on the rock."],"fin+spd":["Quicksilver","Moves before the holds notice."],"end+spd":["Wind Chaser","Built for distance, dressed for pace."],"pow+rec":["Patient Titan","Lifts big because the rest was real."],"fin+rec":["Stone Sage","Looks after the tendons, so they last."],"end+rec":["Long Hauler","Never in a hurry, never stops."],"rec+spd":["Coiled Spring","Fresh legs, sharp turns."]};
+function heroClass(lv){const S=Object.entries(lv).sort((a,b)=>b[1]-a[1]);if(S[0][1]-S[4][1]<=6&&S[0][1]>8)return ["All-Rounder","No weak side. Annoying to play against."];return CLASSES[[S[0][0],S[1][0]].sort().join("+")]||["Newcomer","Your first workouts decide who you become."];}
+
+/* ---- the run-through: bosses week by week, the climb day by day, combos, past you ---- */
+function gameRun(by,list){
+  const G={xp:0,ev:{},bosses:[],peaks:[],combos:{},ghost:[]},today=keyOf(new Date());if(today<GAME_START)return G;
+  const ev=(s,o)=>{if(s)(G.ev[s.id]=G.ev[s.id]||[]).push(o);},RL=restLog(),FZ=new Set(settings.freezes||[]),byDay={};for(const s of list)(byDay[s.date]=byDay[s.date]||[]).push(s);
+  const book=tileBook(list);G.book=book;
+  const pays=(x,s,o)=>{G.xp+=x;ev(s,{...o,xp:x});};
+  // bosses
+  let wk=weekKey(GAME_START),wi=0,run=0;const twk=weekKey(today);
+  while(wk<=twk){
+    const B=BOSSES[wi%BOSSES.length],p0=dayPlus(wk,-28),prior=list.filter(s=>s.date>=p0&&s.date<wk),base=prior.reduce((a,s)=>a+gLoad(s),0)/4,ty=new Set(list.filter(s=>s.date>=dayPlus(wk,-60)&&s.date<wk).map(s=>bossGrp(s.type)));
+    const weak=B.w.find(t=>ty.has(t))||B.w[0],res=ty.size>2&&B.r!==weak?B.r:null,hp=Math.round(Math.max(240,Math.min(6000,base*1.05))/10)*10,b={wk,B,weak,res,hp,left:hp,hits:[],dead:null,rests:0};
+    for(let i=0;i<7&&!b.dead;i++){const d=dayPlus(wk,i);if(d>today)break;const S=byDay[d]||[];let room=hp*.45;
+      for(const s of S){const g=bossGrp(s.type);let m=g===weak?(perkOn("f1",d)?1.75:1.5):g===res?.75:1;if(!b.hits.some(h=>h.s)&&perkOn("f2",d))m*=1.25;
+        const x=Math.min(room,Math.round(gLoad(s)*m));if(x<=0)continue;room-=x;const real=Math.min(b.left,x);b.left-=real;b.hits.push({d,s:s.id,x:real,k:g===weak?"weak":g===res?"res":""});ev(s,{k:"hit",b:B,x:real,weak:g===weak});
+        if(b.left<=0||(b.left<hp*.1&&perkOn("f3",d))){b.left=0;b.dead=d;b.sid=s.id;break;}}
+      if(!S.length&&!b.dead&&b.rests<2&&((RL[d]&&RL[d].rest)||(d<today&&[1,2,3].some(n=>byDay[dayPlus(d,-n)])))){const x=Math.min(b.left,Math.round(hp*(perkOn("k1",d)?.14:.08)));b.rests++;b.left-=x;b.hits.push({d,x,k:"rest"});if(b.left<=0||(b.left<hp*.1&&perkOn("f3",d))){b.left=0;b.dead=d;}}}
+    if(b.dead){run++;b.xp=Math.round((200+25*Math.min(4,run-1))*(perkOn("f4",b.dead)?1.5:1));pays(b.xp,b.sid?{id:b.sid}:null,{k:"boss",b:B});}else if(wk<twk)run=0;
+    b.run=run;G.bosses.push(b);wk=dayPlus(wk,7);wi++;}
+  G.boss=G.bosses[G.bosses.length-1];
+  // expedition
+  let pi=0,alt=0,best=0,last=null,slipped=false;const camps=P=>[.25,.5,.75].map(f=>Math.round(P.h*f));
+  for(let d=GAME_START;d<=today;d=dayPlus(d,1)){
+    const S=byDay[d]||[],act=S.length||(RL[d]&&(RL[d].rest||RL[d].mob))||FZ.has(weekKey(d))||(settings.checkins||{})[d];if(act){last=d;slipped=false;}
+    else if(!slipped&&dayGap(last||GAME_START,d)>(perkOn("e3",d)?21:10)){const c=[0,...camps(PEAKS[pi]||PEAKS[0])].filter(c=>c<=alt).pop();if(alt>c){G.slip={d,from:alt,to:c};alt=c;}slipped=true;}
+    for(const s of S){let m=Math.round((gLoad(s)*.35+Math.min(1500,s.elev||0))*(perkOn("e1",d)?1.1:1));if(m<=0||pi>=PEAKS.length)continue;ev(s,{k:"up",m,p:PEAKS[pi]});
+      while(m>0&&pi<PEAKS.length){const P=PEAKS[pi],n=Math.min(P.h-alt,m);alt+=n;m-=n;camps(P).forEach((c,i)=>{if(best<c&&alt>=c)pays(60,s,{k:"camp",p:P,i});});best=Math.max(best,alt);
+        if(alt>=P.h){G.peaks.push({P,d});pays(300,s,{k:"peak",p:P});pi++;alt=0;best=0;}else break;}}}
+  G.climb={pi,alt,P:PEAKS[pi]||null,best,last:last||GAME_START,lim:perkOn("e3")?21:10};
+  // combos (once a week each) and new tiles
+  for(const s of list){if(s.date<GAME_START)continue;const nt=book.nw[s.id]||0,w=weekKey(s.date),C=G.combos[w]=G.combos[w]||{},W=list.filter(z=>weekKey(z.date)===w&&chrono(z,s)<=0),A=list.filter(z=>z.date>=dayPlus(s.date,-10)&&z!==s&&chrono(z,s)<0);
+    if(nt){const x=Math.min(60,nt)*2*(perkOn("e4",s.date)?2:1);G.tileXP=(G.tileXP||0)+x;pays(x,s,{k:"tile",n:nt});}
+    for(const c of COMBOS)if(!C[c.id]&&c.ok(W,s,A,nt)){C[c.id]=s.date;G.comboN=(G.comboN||0)+1;pays(Math.round(c.xp*(perkOn("k2",s.date)?1.5:1)),s,{k:"combo",c});}}
+  // past you: training time this month against last month, settled when the month ends
+  const mins=m=>list.filter(s=>s.date.startsWith(m)).reduce((a,s)=>a+(s.dur||0),0)/60,cnt=m=>list.filter(s=>s.date.startsWith(m)).length,prevM=m=>keyOf(addDays(parseDate(m+"-01"),-1)).slice(0,7);
+  for(let m=GAME_START.slice(0,7);m<today.slice(0,7);m=keyOf(addDays(parseDate(m+"-01"),32)).slice(0,7)){const p=prevM(m);if(cnt(p)<4)continue;const win=mins(m)>=mins(p),x=win?(perkOn("k4",m+"-28")?250:150):0;G.ghost.push({m,win,x,a:mins(m),b:mins(p)});G.xp+=x;}
+  G.kills=G.bosses.filter(b=>b.dead);return G;
+}
+const perkPts=()=>{const c=getC(),G=c.game,tot=Math.floor(levelOf(c.xpTotal)/3)+Math.floor(G.kills?G.kills.length/3:0)+G.peaks.length,used=PERKS.flatMap(b=>b.l).filter(p=>(settings.perks||{})[p[0]]).reduce((a,p)=>a+p[1],0);return {tot,left:tot-used};};
+
+/* ---- drawings ---- */
+const mirH=(p,w=120)=>`${p}<g transform="translate(${w} 0) scale(-1 1)">${p}</g>`;
+function bossSVG(id,px=96,dead){
+  const B=BOSSES.find(b=>b.id===id),c=B.c,k="#0B0C0F",sh=`fill="#000" opacity=".28"`,ey="#FFF3C9",st=(d,w,o="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${o}/>`;
+  const dog=(x,y,s,o=1)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><path d="M-22 -14L-26 -40L-9 -26L9 -26L26 -40L22 -14L17 8L8 28L-8 28L-17 8Z" fill="${c}"/><path d="M-8 28L-5 6L5 6L8 28Z" ${sh}/><path d="M-16 -8L-5 -2L-14 1Z M16 -8L5 -2L14 1Z" fill="${ey}"/><path d="M-6 17L0 22L6 17Z" fill="${k}"/><path d="M-7 28L-5 34L-3 28M7 28L5 34L3 28" fill="#fff" stroke="#fff" stroke-width="1"/></g>`;
+  const A={
+    minotaur:()=>`${mirH(`<path d="M42 44C22 46 8 32 12 8C20 24 32 28 50 30Z" fill="#F3E4C8"/><path d="M40 50L22 54L36 62Z" fill="${c}"/><path d="M61 28C44 28 34 38 37 54L45 82C47 96 53 102 61 102Z" fill="${c}"/><path d="M61 74C52 74 46 80 47 88C49 98 54 102 61 102Z" ${sh}/><path d="M42 56L55 62L45 66Z" fill="${ey}"/><circle cx="54" cy="88" r="3" fill="${k}"/>`)}<path d="M52 95a8 8 0 1 0 16 0" fill="none" stroke="#FFD66B" stroke-width="4"/>`,
+    medusa:()=>`${mirH(st("M50 38C40 20 24 30 28 14",7)+st("M44 48C26 38 18 52 8 40",7)+st("M42 62C26 60 22 76 10 70",7)+st("M46 78C32 84 34 98 20 98",7)+`<circle cx="28" cy="13" r="6" fill="${c}"/><circle cx="8" cy="39" r="6" fill="${c}"/><circle cx="9" cy="70" r="6" fill="${c}"/><circle cx="19" cy="99" r="6" fill="${c}"/>`)}${st("M60 34C54 22 66 16 60 6",7)}<path d="M60 32C42 32 38 48 41 64C44 84 54 98 60 98C66 98 76 84 79 64C82 48 78 32 60 32Z" fill="#E9F3D8"/>${mirH(`<path d="M60 32C42 32 38 48 41 64C46 48 52 42 60 40Z" fill="${c}"/><path d="M46 58L57 62L48 67Z" fill="#D92B4B"/>`)}<path d="M53 84Q60 80 67 84Q60 90 53 84Z" fill="${k}"/>`,
+    hydra:()=>`${st("M60 112C58 84 60 64 60 42",15)}${mirH(st("M58 108C40 92 24 84 28 56",13)+st("M56 114C34 112 14 108 10 88",10)+`<path d="M28 60C14 58 10 46 16 38L34 40L40 52Z" fill="${c}"/><path d="M18 46L27 47L20 51Z" fill="${ey}"/><path d="M10 92C0 90 -2 80 4 74L17 78L18 88Z" fill="${c}"/><path d="M5 80L11 81L6 84Z" fill="${ey}"/>`)}<path d="M60 10L46 24L42 40L52 54L68 54L78 40L74 24Z" fill="${c}"/>${mirH(`<path d="M46 34L56 39L48 42Z" fill="${ey}"/><path d="M46 24L38 12L54 17Z" fill="${c}"/><path d="M55 54L57 61L59 54Z" fill="#fff"/>`)}<path d="M54 90H66M54 100H66M55 80H65M55 70H65" stroke="#000" stroke-opacity=".3" stroke-width="3"/>`,
+    cyclops:()=>`<path d="M60 8L52 30H68Z" fill="#F3E4C8"/><path d="M60 24C34 24 22 44 24 68C26 92 42 106 60 106C78 106 94 92 96 68C98 44 86 24 60 24Z" fill="${c}"/>${mirH(`<path d="M24 58L10 54L16 74L26 76Z" fill="${c}"/>`)}<path d="M32 46Q60 30 88 46" stroke="#000" stroke-opacity=".4" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="60" rx="21" ry="17" fill="#fff"/><circle cx="60" cy="60" r="10" fill="#C2331F"/><circle cx="60" cy="60" r="4.5" fill="${k}"/><path d="M38 86Q60 96 82 86Q60 102 38 86Z" fill="${k}"/><path d="M46 89L49 81L53 91ZM74 89L71 81L67 91Z" fill="#fff"/>`,
+    kraken:()=>`${mirH(st("M48 70C30 74 26 92 12 88C2 84 8 70 18 74",9)+st("M52 76C42 90 44 108 28 110C18 110 18 100 26 98",9)+st("M56 78C54 92 58 102 50 114",9))}<path d="M60 4C34 8 30 40 36 60C42 78 50 84 60 84C70 84 78 78 84 60C90 40 86 8 60 4Z" fill="${c}"/><path d="M60 4C74 14 80 40 72 82C80 78 82 70 84 60C90 40 86 8 60 4Z" ${sh}/>${mirH(`<circle cx="47" cy="54" r="9" fill="${ey}"/><rect x="38" y="52" width="18" height="4" rx="2" fill="${k}"/><circle cx="49" cy="26" r="3" fill="#000" opacity=".2"/><circle cx="44" cy="36" r="2" fill="#000" opacity=".2"/>`)}`,
+    bakunawa:()=>`<circle cx="62" cy="62" r="25" fill="#FFE9A8"/><circle cx="71" cy="55" r="21" fill="#0E1320"/><path d="M84 98C48 116 12 92 14 56C16 24 46 8 76 16" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round"/><path d="M84 98C96 94 104 86 108 74" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M108 76L118 62L102 64Z" fill="${c}"/><path d="M16 40L2 32L14 58ZM22 82L6 84L28 94ZM46 104L38 118L60 108ZM34 20L26 6L48 14Z" fill="${c}"/><path d="M68 6L82 2L88 -2L92 8C106 12 114 22 116 30L98 32L112 38C104 48 92 46 84 38L70 26Z" fill="${c}"/><path d="M92 17L102 21L93 24Z" fill="${ey}"/><path d="M100 32L103 38L106 32M92 32L95 38L98 32" fill="#fff"/>`,
+    lion:()=>{const n=18,P=[];for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,r=i%2?42:57;P.push((60+Math.cos(a)*r).toFixed(1)+" "+(60+Math.sin(a)*r).toFixed(1));}return `<path d="M${P.join("L")}Z" fill="#B8651B"/>${mirH(`<circle cx="34" cy="34" r="9" fill="${c}"/>`)}<path d="M60 28C40 28 32 42 34 58C36 78 48 94 60 94C72 94 84 78 86 58C88 42 80 28 60 28Z" fill="${c}"/><path d="M52 44H68L72 78H48Z" fill="#fff" opacity=".18"/>${mirH(`<path d="M39 52L53 58L42 62Z" fill="${k}"/><path d="M60 82Q52 90 46 84" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/><path d="M50 87L53 95L56 87Z" fill="#fff"/>`)}<path d="M50 70H70L60 81Z" fill="${k}"/>`;},
+    talos:()=>`<path d="M54 2H66V34H54Z" fill="#C2331F"/><path d="M40 10Q60 -6 80 10L72 26H48Z" fill="#C2331F"/><path d="M60 18C34 18 24 38 26 62L30 100L48 110V74H72V110L90 100L94 62C96 38 86 18 60 18Z" fill="${c}"/><path d="M60 18C86 18 96 38 94 62L90 100L72 110V74H60Z" ${sh}/><path d="M32 54H55V104L48 110V74L36 68ZM88 54H65V104L72 110V74L84 68Z" fill="${k}"/>${mirH(`<circle cx="45" cy="61" r="4.5" fill="#FF7A2E"/><circle cx="34" cy="86" r="2.4" fill="#fff" opacity=".6"/><circle cx="38" cy="38" r="2.4" fill="#fff" opacity=".6"/>`)}<path d="M57 22H63V72H57Z" fill="#fff" opacity=".22"/>`,
+    fenrir:()=>`${mirH(`<path d="M61 26L44 30L26 2L24 44L10 66L28 72L40 92L61 112Z" fill="${c}"/><path d="M30 14L40 34L30 42Z" ${sh}/><path d="M61 60L46 64L40 92L61 112Z" fill="#fff" opacity=".25"/><path d="M30 54L50 62L36 65Z" fill="${ey}"/><path d="M44 92L48 100L51 93Z" fill="#fff"/>`)}<path d="M52 80H68L60 90Z" fill="${k}"/><path d="M60 90V98M60 98L50 94M60 98L70 94" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`,
+    cerberus:()=>`${dog(28,66,1,.78)}${dog(92,66,1,.78)}<path d="M36 112L44 84H76L84 112Z" fill="${c}"/>${dog(60,52,1.28)}<path d="M40 100H80" stroke="${k}" stroke-width="7"/><path d="M46 100l3 5 3-5M57 100l3 5 3-5M68 100l3 5 3-5" stroke="#FFD66B" stroke-width="2.5" fill="none"/>`
+  };
+  return `<svg class="boss${dead?" dead":""}" width="${px}" height="${px}" viewBox="-4 -4 128 128" aria-hidden="true">${A[id]()}</svg>`;
+}
+function peakSVG(P,alt,o={}){
+  const W=340,H=180,top=Math.min(...P.y.map(p=>p[1])),si=P.y.findIndex(p=>p[1]===top),up=P.y.slice(0,si+1),L=[0];for(let i=1;i<up.length;i++)L.push(L[i-1]+Math.hypot(up[i][0]-up[i-1][0],up[i][1]-up[i-1][1]));
+  const at=f=>{const d=Math.max(0,Math.min(1,f))*L[L.length-1];let i=1;while(i<L.length-1&&L[i]<d)i++;const q=(d-L[i-1])/(L[i]-L[i-1]||1);return [up[i-1][0]+(up[i][0]-up[i-1][0])*q,up[i-1][1]+(up[i][1]-up[i-1][1])*q];};
+  const fr=alt/P.h,pts=[...Array(41)].map((_,i)=>at(i/40)),S=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(" ")).join("L"),r=seeded("pk"+P.id),far=[...Array(9)].map((_,i)=>[i*42.5,96+r()*38]),me=at(fr),n=Math.round(fr*40),ridge=`M${S(P.y)}L340 ${H}L0 ${H}Z`,id="pk"+P.id+(o.k||"");
+  return `<svg class="peak" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${esc(P.n)}, ${Math.round(fr*100)}% climbed"><defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1020"/><stop offset="1" stop-color="${P.c}" stop-opacity=".5"/></linearGradient><clipPath id="${id}c"><path d="${ridge}"/></clipPath></defs><rect width="${W}" height="${H}" fill="#0B1020"/><rect width="${W}" height="${H}" fill="url(#${id}s)"/>
+    ${[...Array(18)].map(()=>`<circle cx="${(r()*W).toFixed(0)}" cy="${(r()*70).toFixed(0)}" r="${(.5+r()*.8).toFixed(1)}" fill="#fff" opacity="${(.25+r()*.5).toFixed(2)}"/>`).join("")}<path d="M${S(far)}L340 180L0 180Z" fill="${P.c}" opacity=".22"/><path d="${ridge}" fill="#1B2230"/>
+    <g clip-path="url(#${id}c)"><path d="M${P.y[si][0]} ${top}L${P.y[si][0]+16} 80L${P.y[si][0]-6} 118L${P.y[si][0]+26} 180H340V0H${P.y[si][0]}Z" fill="#000" opacity=".3"/>${P.h>3700?`<path d="M0 0H340V${top+16}L${[...Array(18)].map((_,i)=>`${340-i*20} ${(top+16+(i%2?13:0)+r()*7).toFixed(0)}`).join("L")}L0 ${top+18}Z" fill="#F2F6FF" opacity=".92"/>`:""}</g>
+    <path d="M${S(pts)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>${n?`<path d="M${S([...pts.slice(0,n+1),me])}" fill="none" stroke="#CDF54A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`:""}
+    ${[.25,.5,.75].map(f=>{const [x,y]=at(f),on=fr>=f;return `<path d="M${x-7} ${y}L${x} ${y-10}L${x+7} ${y}Z" fill="${on?"#CDF54A":"#8A93A3"}" stroke="#1B2230" stroke-width="1.5"/>`;}).join("")}<path d="M${P.y[si][0]} ${top}V${top-15}L${P.y[si][0]+11} ${top-11}L${P.y[si][0]} ${top-7}" fill="#FF5470" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="${me[0].toFixed(1)}" cy="${me[1].toFixed(1)}" r="9" fill="#CDF54A" opacity=".25"/><circle cx="${me[0].toFixed(1)}" cy="${me[1].toFixed(1)}" r="5" fill="#fff" stroke="#0B0C0F" stroke-width="2"/></svg>`;
+}
+function heroSVG(now,old,px=0){
+  const mx=Math.max(20,...Object.values(now))*1.08,R=88,cx=170,cy=112,pt=(i,f)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f];},pl=v=>STATS.map(([k],i)=>pt(i,Math.max(.05,v[k]/mx)).map(q=>q.toFixed(1)).join(",")).join(" ");
+  return `<svg class="hero5" viewBox="0 -12 340 240" role="img" aria-label="${STATS.map(([k,n])=>n+" "+now[k]).join(", ")}">${[1,.66,.33].map(f=>`<polygon points="${STATS.map((_,i)=>pt(i,f).map(q=>q.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#fff" stroke-opacity="${f===1?.2:.09}"/>`).join("")}${STATS.map((_,i)=>`<path d="M${cx} ${cy}L${pt(i,1).join(" ")}" stroke="#fff" stroke-opacity=".08"/>`).join("")}
+    ${old?`<polygon points="${pl(old)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 4" stroke-width="1.5"/>`:""}<polygon points="${pl(now)}" fill="#CDF54A" fill-opacity=".24" stroke="#CDF54A" stroke-width="2.5" stroke-linejoin="round"/>
+    ${STATS.map(([k,n,c],i)=>{const [x,y]=pt(i,1.15),an=i===0?"middle":i<3?"start":"end",dy=i===0?-6:i===2||i===3?14:0;return `<circle cx="${pt(i,Math.max(.05,now[k]/mx))[0]}" cy="${pt(i,Math.max(.05,now[k]/mx))[1]}" r="4" fill="${c}"/><text x="${x}" y="${y+dy}" text-anchor="${an}" fill="#A5A5AC" font-size="12">${n} <tspan fill="#fff" font-weight="700" font-size="14">${now[k]}</tspan></text>`;}).join("")}</svg>`;
+}
+/* past you: running total through the month, this one against the one you pick */
+const GH_M=[["dur","Time",v=>fmtTotalDur(v)],["dist","Distance",v=>fmtDist(Math.round(v*10)/10)],["sends","Sends",v=>Math.round(v)+" sends"]];let ghM="dur",ghV="month";
+function ghostData(){const t=keyOf(new Date()),m=t.slice(0,7),p=ghV==="year"?`${+m.slice(0,4)-1}${m.slice(4)}`:keyOf(addDays(parseDate(m+"-01"),-1)).slice(0,7),val=s=>ghM==="dur"?s.dur||0:ghM==="dist"?(DIST_TYPES.includes(s.type)?s.dist||0:0):s.type==="climb"?sends(s).length:0,day=+t.slice(8);
+  const cum=(k,n)=>{const o=[];let a=0;const L=live().filter(s=>s.date.startsWith(k));for(let i=1;i<=n;i++){const d=k+"-"+pad(i);a+=L.filter(s=>s.date===d).reduce((q,s)=>q+val(s),0);o.push(a);}return o;},len=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate();
+  const A=cum(m,day),B=cum(p,len(p));return {m,p,day,A,B,me:A[day-1],then:B[Math.min(B.length,day)-1],end:B[B.length-1],n:len(m)};}
+function ghostSVG(g){const W=330,H=118,mx=Math.max(g.end,g.me,1),X=i=>4+i*(W-12)/30,Y=v=>H-6-v/mx*(H-22),P=a=>"M"+a.map((v,i)=>`${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("L");
+  return `<svg class="rcv" viewBox="0 0 ${W} ${H}" role="img" aria-label="This month against past you"><path d="${P(g.B)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/><circle cx="${X(Math.min(g.B.length,g.day)-1)}" cy="${Y(g.then)}" r="4" fill="#0B0C0F" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="${P(g.A)}" fill="none" stroke="#CDF54A" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(g.day-1)}" cy="${Y(g.me)}" r="5.5" fill="#CDF54A"/></svg>`;}
+const mName=(m,y)=>fmtDate(m+"-01",y?{month:"long",year:"numeric"}:{month:"long"});
+
+/* ---- the Play tab ---- */
+const bossDaysLeft=b=>7-dayGap(b.wk,keyOf(new Date()));
+const spName=t=>t==="climb"?"climbing":t==="run"?"running":t==="ride"?"riding":t==="lift"?"lifting":t==="hike"?"hiking":t==="walk"?"walking":(TYPES[t]||t).toLowerCase();
+function hpBar(b){return `<div class="hpb" style="--c:${b.B.c}"><i style="width:${b.left/b.hp*100}%"></i></div>`;}
+function playTab(c){
+  const G=c.game;if(!G||!G.boss)return `<div class="empty">The game starts on ${fmtDate(GAME_START)}.</div>`;const b=G.boss,cl=G.climb,H=heroStats(),k=heroClass(H.lv),g=(ghM="dur",ghV="month",ghostData()),wk=weekKey(keyOf(new Date())),CB=G.combos[wk]||{},pp=perkPts(),dl=bossDaysLeft(b),held=[...G.book.M.values()].filter(t=>dayGap(t.d,keyOf(new Date()))<=holdDays()).length;
+  const next=cl.P?[.25,.5,.75,1].map(f=>Math.round(cl.P.h*f)).find(m=>m>cl.alt):0,ci=cl.P?[.25,.5,.75].filter(f=>cl.alt>=cl.P.h*f).length:0;
+  return `<button class="gc boss-c" style="--c:${b.B.c}" data-act="g-boss"><div class="bc-t"><small>${b.dead?`Defeated ${fmtDate(b.dead,{weekday:"long"})}`:`Boss of the week, ${dl===1?"last day":dl+" days left"}`}</small><b>${b.B.n}</b><span>${b.dead?`+${b.xp} XP. A new one arrives Monday.`:`Weak to ${spName(b.weak)}`}</span></div>${bossSVG(b.B.id,110,!!b.dead)}${b.dead?"":`${hpBar(b)}<div class="bc-n"><span>${b.left.toLocaleString()} of ${b.hp.toLocaleString()} health</span><span>${b.hits.length?`${b.hits.length} hit${b.hits.length===1?"":"s"}`:"No hits yet"}</span></div>`}</button>
+  ${cl.P?`<button class="gc pk-c" data-act="g-climb">${peakSVG(cl.P,cl.alt)}<div class="pk-b"><div><b>${cl.P.n}</b><span>${ci?`At ${cl.P.k[ci-1][0]}`:"Starting out"}. ${fmtElev(next-cl.alt)} to ${ci<3?cl.P.k[ci][0]:"the summit"}</span></div><em>${fmtElev(cl.alt)}</em></div></button>`:`<div class="gc"><b>Every summit climbed</b></div>`}
+  <div class="g2"><button class="gc g-s" data-act="g-hero"><small>Character</small><b>${k[0]}</b><div class="mst">${STATS.map(([q,n,cc])=>`<i style="--c:${cc};height:${Math.max(6,H.lv[q]/Math.max(...Object.values(H.lv))*100)}%"></i>`).join("")}</div><span>Best: ${STATS.slice().sort((x,y)=>H.lv[y[0]]-H.lv[x[0]])[0][1]} ${Math.max(...Object.values(H.lv))}</span></button>
+    <button class="gc g-s" data-act="g-terr"><small>Territory</small><b>${held.toLocaleString()} tile${held===1?"":"s"}</b><div class="mtl">${terrMini(G)}</div><span>${G.book.M.size?`${G.book.M.size.toLocaleString()} explored`:"Import a GPX route"}</span></button></div>
+  <button class="gc" data-act="g-ghost"><div class="rch"><span>Racing ${mName(g.p)}</span><em style="color:${g.me>=g.then?"var(--ride)":"var(--muted)"}">${g.then||g.me?`${fmtTotalDur(Math.abs(g.me-g.then))} ${g.me>=g.then?"ahead":"behind"}`:"No data yet"}</em></div>${ghostSVG(g)}</button>
+  <h2 class="sec">Combos this week</h2><div class="tlist cbl">${COMBOS.map(q=>`<div class="trow${CB[q.id]?" on":""}"><div class="tx"><b>${q.n}</b><span>${q.t}</span></div><span class="tv">${CB[q.id]?"✓":"+"+Math.round(q.xp*(perkOn("k2")?1.5:1))}</span></div>`).join("")}</div>
+  <button class="gc g-pk" data-act="g-perks"><div><b>Skill tree</b><span>${Object.keys(settings.perks||{}).length} of 12 skills learned</span></div><em class="${pp.left?"on":""}">${pp.left} point${pp.left===1?"":"s"}</em></button>
+  <p class="hint">Boss health is set from your last four weeks, so a normal week with rest days is enough. Rest days hurt the boss too, and nothing here ever takes XP away.</p>`;
+}
+function terrRegions(M){const R={};for(const [k,v] of M){const [x,y]=k.split(",").map(Number),q=Math.floor(x/64)+","+Math.floor(y/64);(R[q]=R[q]||[]).push([x,y,v]);}
+  const out=[],seen=new Set();for(const q of Object.keys(R)){if(seen.has(q))continue;const g=[],Q=[q];seen.add(q);while(Q.length){const c=Q.pop();g.push(...R[c]);const [x,y]=c.split(",").map(Number);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const n=(x+a)+","+(y+b);if(R[n]&&!seen.has(n)){seen.add(n);Q.push(n);}}}out.push(g);}return out.sort((a,b)=>b.length-a.length);}
+const tileFill=v=>{const old=dayGap(v.d,keyOf(new Date()))>holdDays();return old?["#7A808C",.35]:["#CDF54A",.5+.1*Math.min(5,v.n)];};
+function terrSVG(g,cls,pd=2){if(!g||!g.length)return "";let x0=1e9,x1=0,y0=1e9,y1=0;for(const [x,y] of g){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}const w=x1-x0+1+pd*2,h=y1-y0+1+pd*2;
+  return `<svg class="${cls}" viewBox="${x0-pd} ${y0-pd} ${w} ${h}" role="img" aria-label="${g.length} tiles">${g.map(([x,y,v])=>{const [f,o]=tileFill(v);return `<rect x="${x+.04}" y="${y+.04}" width=".92" height=".92" rx=".16" fill="${f}" opacity="${o}"/>`;}).join("")}</svg>`;}
+function terrMini(G){const R=terrRegions(G.book.M);return R.length?terrSVG(R[0],"mtm",1):`<span class="mt0">${"<i></i>".repeat(15)}</span>`;}
+
+/* ---- sheets ---- */
+function openBoss(){
+  const G=getC().game,b=G.boss,W=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],K={};G.kills.forEach(z=>K[z.B.id]=(K[z.B.id]||0)+1);const past=G.bosses.slice(0,-1).reverse().slice(0,8);
+  openSheet(`<div class="bs-h" style="--c:${b.B.c}">${bossSVG(b.B.id,190,!!b.dead)}<h3>${b.B.n}</h3><p class="sub">${b.B.s}</p></div>
+    ${b.dead?`<p class="bs-q">Defeated on ${fmtDate(b.dead,{weekday:"long",month:"short",day:"numeric"})} for +${b.xp} XP.</p>`:`<p class="bs-q">${b.B.q}</p>`}
+    ${hpBar(b)}<div class="bc-n"><span>${b.left.toLocaleString()} of ${b.hp.toLocaleString()} health</span><span>${b.dead?"Down":bossDaysLeft(b)===1?"Last day":bossDaysLeft(b)+" days left"}</span></div>
+    <div class="tlist" style="margin-top:14px"><div class="trow"><div class="tx"><b>Weak to ${spName(b.weak)}</b><span>${perkOn("f1")?"1.75":"1.5"}× damage</span></div></div>${b.res?`<div class="trow"><div class="tx"><b>Shrugs off ${spName(b.res)}</b><span>0.75× damage</span></div></div>`:""}<div class="trow"><div class="tx"><b>Rest days count</b><span>Up to two a week, ${perkOn("k1")?14:8}% each. You've had ${b.rests}.</span></div></div></div>
+    <h4>This week's hits</h4>${b.hits.length?`<div class="tlist">${b.hits.map(h=>{const s=h.s&&sessions[h.s];return `<${s?`button data-open="${s.id}"`:"div"} class="trow"><div class="tx"><b>${s?esc(titleOf(s)):"Rest day"}</b><span>${W[dayGap(b.wk,h.d)]}${h.k==="weak"?", hit the weak spot":h.k==="res"?", resisted":""}</span></div><span class="tv" style="color:${b.B.c}">−${h.x}</span></${s?"button":"div"}>`;}).join("")}</div>`:`<p class="hint">None yet. Damage is your minutes times how hard you rated it, the same way the app measures training load. One day can do at most 45% of its health, so spread the week out.</p>`}
+    <h4>Bestiary</h4><div class="bst">${BOSSES.map(z=>`<div class="${K[z.id]?"":"no"}">${bossSVG(z.id,58)}<small>${K[z.id]?`${z.n.replace(/^The /,"")}${K[z.id]>1?` ×${K[z.id]}`:""}`:"Undefeated"}</small></div>`).join("")}</div>
+    ${past.length?`<h4>Past weeks</h4><div class="tlist">${past.map(z=>`<div class="trow"><div class="tx"><b>${z.B.n}</b><span>Week of ${fmtDate(z.wk)}</span></div><span class="tv">${z.dead?"+"+z.xp+" XP":"Escaped"}</span></div>`).join("")}</div>`:""}
+    <p class="hint">If a boss is still standing on Sunday night it escapes. You lose nothing except the bonus.</p><div class="row"><button class="btn" id="g-x">Close</button></div>`);$("g-x").onclick=closeSheet;
+}
+function openClimb(){
+  const G=getC().game,cl=G.climb,P=cl.P;if(!P)return;const done=new Set(G.peaks.map(z=>z.P.id)),away=dayGap(cl.last,keyOf(new Date())),cp=[0,.25,.5,.75].map(f=>Math.round(P.h*f)).filter(c=>c<=cl.alt).pop(),safe=dayPlus(cl.last,cl.lim+1);
+  openSheet(`<div class="cl-h">${peakSVG(P,cl.alt,{k:"b"})}</div><h3>${P.n}</h3><p class="sub">${P.p}, ${fmtElev(P.h)}</p><div class="d2trio"><div class="sm"><b>${fmtElev(cl.alt)}</b><span>Climbed</span></div><div class="sm"><b>${fmtElev(P.h-cl.alt)}</b><span>To the summit</span></div><div class="sm"><b>${Math.round(cl.alt/P.h*100)}%</b><span>Done</span></div></div>
+    ${G.slip&&dayGap(G.slip.d,keyOf(new Date()))<14?`<p class="bs-q">Bad weather pushed you back to camp on ${fmtDate(G.slip.d)}. Your XP is safe.</p>`:cl.alt>cp?`<p class="hint">Train, check in or log a rest day before ${fmtDate(safe)} to hold your spot. After that you slip back to the last camp.</p>`:""}
+    <div class="tlist">${P.k.map(([n,t],i)=>{const m=Math.round(P.h*(i+1)/4),on=cl.best>=m;return `<div class="trow${on?" on":" off"}"><div class="tx"><b>${n}</b><span>${on?t:fmtElev(m)}</span></div><span class="tv">${on?"✓":"+60"}</span></div>`;}).join("")}<div class="trow off"><div class="tx"><b>Summit</b><span>${fmtElev(P.h)}</span></div><span class="tv">+300</span></div></div>
+    <h4>The eight summits</h4><div class="pkl">${PEAKS.map((z,i)=>`<div class="${done.has(z.id)?"ok":i===cl.pi?"now":""}">${peakSVG(z,done.has(z.id)?z.h:i===cl.pi?cl.alt:0,{k:"l"})}<b>${z.n}</b><small>${done.has(z.id)?z.e:fmtElev(z.h)}</small></div>`).join("")}</div>
+    <p class="hint">Every workout climbs. Effort does most of it, about 125 m for a steady hour, and real elevation from a route adds on top.</p><div class="row"><button class="btn" id="g-x">Close</button></div>`);$("g-x").onclick=closeSheet;
+}
+function openHero(){
+  const n=heroStats(),o=heroStats(dayPlus(keyOf(new Date()),-90)),k=heroClass(n.lv),F={pow:"Lifting, and the pulling in climbs",fin:"Climbing and hangboarding",spd:"Hard runs, intervals and court games",end:"Runs, rides, hikes and long sessions",rec:"Weeks with days off, logged rest, check-ins"};
+  openSheet(`<h3>${k[0]}</h3><p class="sub">${k[1]}</p>${heroSVG(n.lv,live().some(s=>s.date<=dayPlus(keyOf(new Date()),-90))?o.lv:null)}<p class="hint" style="text-align:center">Dashed line: you, 90 days ago.</p>
+    <div class="tlist">${STATS.map(([q,nm,c])=>{const v=n.lv[q],a=1.5*(v-1)**2,b=1.5*v**2,d=v-o.lv[q];return `<div class="trow stt" style="--c:${c}"><div class="tx"><b>${nm}</b><span>${F[q]}</span><div class="hpb"><i style="width:${v>=99?100:Math.max(2,(n.t[q]-a)/(b-a)*100)}%"></i></div></div><span class="tv">${v}${d>0?`<small>+${d}</small>`:""}</span></div>`;}).join("")}</div>
+    <p class="hint">Stats come from your whole log and only go up, to 99. Your two strongest decide your class.</p><div class="row"><button class="btn" id="g-x">Close</button></div>`);$("g-x").onclick=closeSheet;
+}
+function openTerr(ri=0){
+  const G=getC().game,M=G.book.M,R=terrRegions(M),g=R[ri],t=keyOf(new Date());
+  if(!g){openSheet(`<h3>Territory</h3><p class="sub">Run, ride, hike or walk with GPS and the map tiles you cross become yours. Close a loop and you take everything inside it.</p><p class="hint">Import a GPX file from Strava, Garmin or Nike Run Club when you add a workout. Friends you share with don't see your map.</p><div class="row"><button class="btn" id="g-x">Close</button></div>`);$("g-x").onclick=closeSheet;return;}
+  const V=[...M.values()],held=V.filter(v=>dayGap(v.d,t)<=holdDays()),soon=held.filter(v=>holdDays()-dayGap(v.d,t)<=14).length,la=tileLL(g[0][0],g[0][1])[0],side=40075.016*Math.cos(la*Math.PI/180)/TN;
+  let sq=0;{const D={};for(const [x,y] of g.map(q=>q).sort((a,b)=>a[0]-b[0]||a[1]-b[1])){const v=1+Math.min(D[(x-1)+","+y]||0,D[x+","+(y-1)]||0,D[(x-1)+","+(y-1)]||0);D[x+","+y]=v;sq=Math.max(sq,v);}}
+  const km2=held.length*side*side,area=dU()==="mi"?`${(km2*.386).toFixed(1)} mi²`:`${km2.toFixed(1)} km²`;
+  openSheet(`<h3>Territory</h3><div class="terr" id="tr-m">${terrSVG(g,"trs")}</div>${R.length>1?`<div class="chips" style="margin:10px 0 0">${R.slice(0,8).map((q,i)=>`<button class="chip" data-tr="${i}" aria-pressed="${i===ri}">Area ${i+1}, ${q.length} tiles</button>`).join("")}</div>`:""}
+    <div class="d2trio"><div class="sm"><b>${held.length.toLocaleString()}</b><span>Tiles held</span></div><div class="sm"><b>${area}</b><span>Area held</span></div><div class="sm"><b>${sq}×${sq}</b><span>Biggest square</span></div></div>
+    <p class="hint">${soon?`${soon} tile${soon===1?"":"s"} will slip away in the next two weeks. Pass through again to keep ${soon===1?"it":"them"}. `:""}Brighter tiles are ones you visit often. Grey ones have gone wild after ${holdDays()} days, and one visit wins them back.</p>
+    <p class="hint">New tiles earn ${perkOn("e4")?4:2} XP each. A tile is about ${Math.round(side*1000)} m wide. Friends you share with don't see this map.</p><div class="row"><button class="btn" id="g-x">Close</button></div>`);
+  $("g-x").onclick=closeSheet;document.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>openTerr(+b.dataset.tr));if(window.STANDALONE&&navigator.onLine)terrMap(g);
+}
+async function terrMap(g){try{const L=await loadLeaflet(),el=$("tr-m");if(!el)return;el.innerHTML="";const m=L.map(el,{zoomControl:false,attributionControl:false,preferCanvas:true,scrollWheelZoom:false});L.control.attribution({position:"bottomleft"}).addTo(m);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);const B=L.latLngBounds([]);for(const [x,y,v] of g){const [f,o]=tileFill(v),b=[tileLL(x,y),tileLL(x+1,y+1)];L.rectangle(b,{color:f,weight:.6,opacity:.7,fillColor:f,fillOpacity:o*.62}).addTo(m);B.extend(b);}m.fitBounds(B,{padding:[14,14]});}catch(e){}}
+function openGhost(){
+  const g=ghostData(),f=GH_M.find(z=>z[0]===ghM)[2],G=getC().game,ok=g.me>=g.then;
+  openSheet(`<h3>Past you</h3><p class="sub">${mName(g.m)} against ${mName(g.p,ghV==="year")}, day by day.</p><div class="seg" style="margin:12px 0">${[["month","Last month"],["year","Last year"]].map(([k,n])=>`<button data-gv="${k}" aria-pressed="${ghV===k}">${n}</button>`).join("")}</div>
+    <div class="chart rcard"><div class="rch"><span>${g.end?(ok?"Ahead by":"Behind by"):"No workouts in that month"}</span><em style="color:var(--muted)">Day ${g.day} of ${g.n}</em></div><div class="rcb">${big(f(Math.abs(g.me-g.then)))}</div>${ghostSVG(g)}</div>
+    <div class="chips" style="margin:12px 0">${GH_M.map(([k,n])=>`<button class="chip" data-gm="${k}" aria-pressed="${ghM===k}">${n}</button>`).join("")}</div>
+    <div class="tlist"><div class="trow"><div class="tx"><b>You, now</b></div><span class="tv">${f(g.me)}</span></div><div class="trow"><div class="tx"><b>Past you, same day</b></div><span class="tv">${f(g.then)}</span></div><div class="trow"><div class="tx"><b>Past you, full month</b></div><span class="tv">${f(g.end)}</span></div></div>
+    <p class="hint">Match last month's training time by the end of the month for +${perkOn("k4")?250:150} XP. Matching it is enough. Going far past it pays nothing extra.</p>${G.ghost.length?`<h4>Results</h4><div class="tlist">${G.ghost.slice().reverse().map(z=>`<div class="trow"><div class="tx"><b>${mName(z.m,1)}</b><span>${fmtTotalDur(z.a*60)} against ${fmtTotalDur(z.b*60)}</span></div><span class="tv">${z.win?"+"+z.x+" XP":"Past you won"}</span></div>`).join("")}</div>`:""}<div class="row"><button class="btn" id="g-x">Close</button></div>`);
+  $("g-x").onclick=closeSheet;const re=()=>{const y=$("sheet").scrollTop;openGhost();$("sheet").scrollTop=y;UIS.play("tick");};document.querySelectorAll("[data-gv]").forEach(b=>b.onclick=()=>{ghV=b.dataset.gv;re();});document.querySelectorAll("[data-gm]").forEach(b=>b.onclick=()=>{ghM=b.dataset.gm;re();});
+}
+function openPerks(sel){
+  const p=perkPts(),own=settings.perks||{},A=PERKS.flatMap(b=>b.l.map((l,i)=>({b,l,i}))),S=sel&&A.find(z=>z.l[0]===sel),can=z=>!own[z.l[0]]&&(z.i===0||own[z.b.l[z.i-1][0]])&&p.left>=z.l[1];
+  openSheet(`<h3>Skill tree</h3><p class="sub">${p.left} point${p.left===1?"":"s"} to spend. You get one every 3 levels, every 3 bosses and every summit.</p>
+    <div class="ptr">${PERKS.map(b=>`<div style="--c:${b.c}"><small>${b.b}</small>${b.l.map((l,i)=>`<button data-pk="${l[0]}" class="${own[l[0]]?"own":can({b,l,i})?"can":""}${sel===l[0]?" sel":""}"><b>${l[2]}</b><span>${own[l[0]]?"Learned":l[1]+" pt"+(l[1]>1?"s":"")}</span></button>`).join("")}</div>`).join("")}</div>
+    <div class="pkd">${S?`<b>${S.l[2]}</b><p>${S.l[3]}</p>${own[sel]?`<span class="hint">Learned ${fmtDate(own[sel])}</span>`:can(S)?`<button class="btn primary" id="pk-buy">Learn for ${S.l[1]} point${S.l[1]>1?"s":""}</button><span class="hint">This is permanent, so choose carefully.</span>`:`<span class="hint">${S.i&&!own[S.b.l[S.i-1][0]]?`Learn ${S.b.l[S.i-1][2]} first.`:`You need ${S.l[1]-p.left} more point${S.l[1]-p.left===1?"":"s"}.`}</span>`}`:`<p>Tap a skill to see what it does.</p>`}</div><div class="row"><button class="btn" id="g-x">Close</button></div>`);
+  $("g-x").onclick=closeSheet;document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const y=$("sheet").scrollTop;openPerks(b.dataset.pk);$("sheet").scrollTop=y;});
+  if($("pk-buy"))$("pk-buy").onclick=()=>{if(!can(S))return;settings.perks={...own,[sel]:keyOf(new Date())};settings.updatedAt=Date.now();invalidate();saveLocal();pushSettings();render();haptic("success");UIS.play("achieve");openPerks(sel);};
+}
+/* ---- after a workout ---- */
+const PIN_I=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg>`;
+function gameLines(id){
+  const G=getC().game,E=(G&&G.ev[id])||[],s=sessions[id];if(!E.length||viewer)return "";const row=(ic,b,t,v)=>`<div class="trow">${ic}<div class="tx"><b>${b}</b>${t?`<span>${t}</span>`:""}</div><span class="tv">${v}</span></div>`,dot=(c,t)=>`<span class="mdot" style="background:color-mix(in srgb,${c} 22%,transparent);color:${c}">${t}</span>`,p=statPts(s),top=STATS.map(([k,n,c])=>({n,c,v:Math.round(p[k])})).filter(z=>z.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
+  return `<h4>In the game</h4><div class="tlist" style="text-align:left">${E.map(e=>e.k==="hit"?row(bossSVG(e.b.id,34),e.b.n,e.weak?"Hit the weak spot":G.boss&&G.boss.B===e.b&&!G.boss.dead?`${G.boss.left.toLocaleString()} health left`:"","−"+e.x):e.k==="boss"?row(bossSVG(e.b.id,34,1),`${e.b.n} defeated`,"","+"+e.xp+" XP"):e.k==="up"?row(dot(e.p.c,icon("hike")),e.p.n,"Climbed","+"+fmtElev(e.m)):e.k==="camp"?row(dot(e.p.c,PIN_I),"Reached "+e.p.k[e.i][0],e.p.k[e.i][1],"+"+e.xp+" XP"):e.k==="peak"?row(dot("#FFC24A",icon("hike")),e.p.n+" summit",e.p.e,"+"+e.xp+" XP"):e.k==="tile"?row(dot("#CDF54A",PIN_I),`${e.n} new tile${e.n===1?"":"s"}`,"Added to your territory","+"+e.xp+" XP"):e.k==="combo"?row(dot("#FFB340","×2"),e.c.n,e.c.t,"+"+e.xp+" XP"):"").join("")}${top.length?row(dot(top[0].c,"↑"),top.map(z=>z.n).join(" and "),"Added to your character",top.map(z=>"+"+z.v).join(", ")):""}</div>`;
+}
+function gameUnlocks(id){const E=((getC().game||{}).ev||{})[id]||[],d=sessions[id]?fmtDate(sessions[id].date):"";return E.filter(e=>e.k==="boss"||e.k==="peak").map(e=>e.k==="boss"?{eyebrow:"Boss defeated",title:e.b.n,desc:e.b.s+". It won't be back for a while.",icon:bossSVG(e.b.id,120),c1:"#2A2E38",c2:"#0E1016",back:`${esc(e.b.n)}<br><span>${d}</span>`,chip:`+${e.xp} XP`,chipBg:e.b.c}:{eyebrow:"Summit",title:e.p.n,desc:e.p.e,icon:`<svg width="110" height="110" viewBox="0 0 100 100"><path d="M6 82L40 24L54 46L64 34L94 82Z" fill="${e.p.c}"/><path d="M40 24L52 43L44 48L38 42L30 46Z" fill="#fff"/></svg>`,c1:"#2A2E38",c2:"#0E1016",back:`${esc(e.p.n)}<br><span>${fmtElev(e.p.h)}</span>`,chip:`+${e.xp} XP`,chipBg:"rgba(244,182,63,.3)"});}
+function hwBoss(){const G=getC().game,b=G&&G.boss;if(!b)return "";return `<button class="hwb" data-act="g-play" style="--c:${b.B.c}">${bossSVG(b.B.id,30,!!b.dead)}<span>${b.dead?`${b.B.n} defeated`:b.B.n}</span>${b.dead?"":hpBar(b)}</button>`;}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(a==="g-boss")openBoss();else if(a==="g-climb")openClimb();else if(a==="g-hero")openHero();else if(a==="g-terr")openTerr();else if(a==="g-ghost")openGhost();else if(a==="g-perks")openPerks();else if(a==="g-play"){TROPHY_TAB="play";view="trophies";render();scrollTo(0,0);}});
 
 /* ================= Debate log: rounds (training or tournament), grouped by tournament like sends in a session.
    Kept in settings.debate, apart from the workout log: no XP, no streaks, never in the feed. ================= */
