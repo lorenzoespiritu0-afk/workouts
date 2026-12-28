@@ -343,6 +343,14 @@ h2.sec i{width:12px;height:12px;border-radius:3px;background:var(--c)}
 .medal{background:var(--surface);border-radius:14px;padding:12px;text-align:center}
 .medal b{font-family:var(--num);font-weight:800;font-size:2rem;display:block;line-height:1;margin-top:4px}
 .medal span{font-size:.78rem;color:var(--muted)}
+.mdimg{flex:none;display:block;object-fit:contain;margin:-6px 0 -2px}
+.insig{position:relative;display:inline-block;flex:none}.insig img{display:block;width:100%;height:100%}
+.insig.holo::after{content:"";position:absolute;inset:0;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;background:linear-gradient(115deg,transparent 25%,rgba(255,110,200,.55) 38%,rgba(110,220,255,.55) 48%,rgba(255,236,130,.55) 58%,transparent 72%);background-size:260% 260%;mix-blend-mode:color-dodge;animation:holo 7s ease-in-out infinite alternate;pointer-events:none}
+.tiltok .insig.holo::after{animation:none;background-position:var(--hx,50%) var(--hy,50%);transition:background-position .2s linear}
+@keyframes holo{from{background-position:0% 10%}to{background-position:100% 90%}}
+@media (prefers-reduced-motion:reduce){.insig.holo::after{animation:none;background-position:40% 40%}}
+.medal .mdimg{margin:0 auto 4px}
+.moshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:10px}.mo{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:.78rem;padding:4px 0}.mo img{display:block}.mo.cur img{opacity:.6}
 .mdot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-family:var(--num);font-weight:800;font-size:1rem;flex:none}
 .m1{background:var(--gold)}.m2{background:var(--silver)}.m3{background:var(--bronze)}
 .tlist{background:var(--surface);border-radius:14px;padding:4px 14px;margin-top:10px}
@@ -3557,7 +3565,7 @@ function medalSummary(r){
   if(!r)return "";
   const c=[0,0,0];r.medals.forEach(m=>c[m.rank-1]++);
   let h=`<div class="aw">`;
-  c.forEach((n,i)=>{if(n)h+=`<span><span class="mdot m${i+1}" style="width:20px;height:20px;font-size:.78rem">${i+1}</span> ×${n}</span>`;});
+  c.forEach((n,i)=>{if(n)h+=`<span style="display:inline-flex;align-items:center;gap:3px">${mdImg(null,i+1,18)} ×${n}</span>`;});
   if(r.acc.length)h+=`<span>🏆 ×${r.acc.length}</span>`;
   return h+`<span class="xp">+${r.xp} XP</span></div>`;
 }
@@ -3588,7 +3596,7 @@ function renderLog(){
   const qq=logQ.trim().toLowerCase(),list=live().filter(s=>(filter==="all"||s.type===filter)&&(!placeFilter||s.placeId===placeFilter)&&(!qq||searchText(s).includes(qq))).sort((a,b)=>chrono(b,a));
   let html=viewer?`<div class="top"><h1>${esc(viewer.name?viewer.name+"'s":"Shared")} workouts</h1><div class="topr"><button class="lvpill" data-go="trophies">Level ${L}</button></div></div>
   <div class="banner">${viewer.shared?"You're viewing a shared workout log. It's read-only. Refresh the page to see anything new they've logged.":"Nothing has been shared here yet. The owner can turn on sharing in Settings."}</div>`
-  :`<div class="top"><h1>Workouts</h1><div class="topr"><button class="lvpill" data-go="trophies" style="display:flex;align-items:center;gap:4px">${svcList().length?serviceMedalSVG(svcList()[svcList().length-1].year,svcIndexInYear(svcList().length-1),22):""}<span class="lvk">Lv</span> ${L}${L>=SVC_LV?" ★":""}</button>${live().length?`<button class="iconbtn" data-logmode="${logMode==="cal"?"list":"cal"}" aria-label="${logMode==="cal"?"Show list":"Show calendar"}">${icon(logMode==="cal"?"log":"calendar")}</button>`:""}<button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div></div>
+  :`<div class="top"><h1>Workouts</h1><div class="topr"><button class="lvpill" data-go="trophies" style="display:flex;align-items:center;gap:4px">${svcList().length?serviceMedalSVG(svcList()[svcList().length-1].year,svcIndexInYear(svcList().length-1),22):""}<span class="lvk">Lv</span> ${L}<img src="${insigniaURL(L,22)}" width="22" height="22" alt="" style="margin:-3px -4px -3px 0"></button>${live().length?`<button class="iconbtn" data-logmode="${logMode==="cal"?"list":"cal"}" aria-label="${logMode==="cal"?"Show list":"Show calendar"}">${icon(logMode==="cal"?"log":"calendar")}</button>`:""}<button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div></div>
   ${!viewer&&logMode!=="cal"&&!logSearch?homeTop():""}${live().length&&logMode!=="cal"&&settings.homeLayout!=="focus"?weekStrip():""}${!viewer&&logMode!=="cal"&&!logSearch?leagueStrip():""}
   ${logSearch?`<div class="lsearch"><span class="lsi">${icon("search")}</span><input id="lq" type="search" placeholder="Search titles, places, lifts, problems" value="${esc(logQ)}" autocomplete="off" enterkeyhint="search" aria-label="Search workouts"><button class="lsx" data-act="lsclose" aria-label="Close search">${icon("close")}</button></div>${qq?`<p class="lscount">${list.length} ${list.length===1?"workout":"workouts"} match</p>`:""}`:""}
   <div class="chips">${!viewer&&!logSearch&&live().length>4?`<button class="chip lsbtn" data-act="lsopen" aria-label="Search workouts">${icon("search")}</button>`:""}${[["all","All"],...Object.entries(TYPES)].map(([k,v])=>`<button class="chip" data-filter="${k}" aria-pressed="${filter===k}">${k==="all"?"":`<i class="fdot" style="--d:${col(k)}"></i>`}${v}</button>`).join("")}</div>`;
@@ -3725,7 +3733,7 @@ function renderChart(all){
 
 function levelBlock(xp){
   const L=levelOf(xp),a=xpForLevel(L),b=xpForLevel(L+1),pct=Math.min(100,(xp-a)/(b-a)*100),c=getC(),sv=svcList();
-  return `<div class="level"><div class="lvcoin">${medal3D({num:L,c1:LV_METAL[0],c2:LV_METAL[1],size:92,cls:"k3sm",ink:"#2A1B00",label:"Level "+L,back:`${esc(rankOf(L))}`})}<span>Level</span></div>
+  return `<div class="level"><div class="lvcoin">${insigniaHTML(L,96)}<span>Level</span></div>
     <div><div class="rank" style="display:flex;align-items:center;gap:8px">${rankOf(L)}${viewer?"":wornBadge(24)}</div>${(()=>{const T=allTitles(c),t=settings.title&&T.some(x=>x.t===settings.title)?settings.title:null;return T.length||(c.ctx.drops||[]).length?`<button class="ttl" data-act="titles">${t?`🎖 ${esc(t)}`:`🎖 ${T.length} title${T.length===1?"":"s"} · pick one`}</button>`:"";})()}<div class="xpbar"><span id="xpfill" style="width:${pct}%"></span></div>
     <div class="xpinfo">${(b-xp).toLocaleString()} XP to level ${L+1}. ${c.xpTotal.toLocaleString()} lifetime XP.</div></div></div>
     ${viewer?"":(()=>{const WG=+(settings.wkGoalXP||0),wk=weekKey(keyOf(new Date())),lw=keyOf(addDays(parseDate(wk),-7)),now=(c.ctx.wkXP||{})[wk]||0,H=c.ctx.wkHit||{},run=H[wk]||H[lw]?c.ctx.wkRun||0:0;
@@ -3777,11 +3785,12 @@ function renderTrophies(){
   if(TROPHY_TAB==="league"&&!viewer){html+=leagueCard()+seasonCard();}
   if(TROPHY_TAB==="trophies"){
   html+=LBsvc+`<div class="medals">
-    <div class="medal"><span class="mdot m1">1</span><b>${c.ctx.gold}</b><span>Gold</span></div>
-    <div class="medal"><span class="mdot m2">2</span><b>${c.ctx.silver}</b><span>Silver</span></div>
-    <div class="medal"><span class="mdot m3">3</span><b>${c.ctx.bronze}</b><span>Bronze</span></div>
+    <div class="medal">${mdImg(null,1,34)}<b>${c.ctx.gold}</b><span>Gold</span></div>
+    <div class="medal">${mdImg(null,2,34)}<b>${c.ctx.silver}</b><span>Silver</span></div>
+    <div class="medal">${mdImg(null,3,34)}<b>${c.ctx.bronze}</b><span>Bronze</span></div>
   </div>
   <p class="hint">Gold is a new best, silver your 2nd best, bronze your 3rd best, judged against everything you'd logged up to that day. Medals start once there's something to beat, so your first workout of each kind sets the bar. ${c.curStreak?`You're on a ${c.curStreak}-week streak.`:""}</p>`;
+  html+=monthShelf();
   if(c.ctx.monthBadges.length||c.ltDone.length){
     html+=`<h2 class="sec">Badge shelf</h2><div class="badges">${c.ltDone.map(g=>`<button class="badge" data-lg="${g.id}"><div class="ic" style="background:${tierBg(500)}">${LT_KINDS[g.kind].icon}</div><b>${esc(ltTitle(g))}</b><span>Goal achieved ${fmtDate(g.done,{month:"short",year:"numeric"})}</span><span style="color:${tierOf(500)[2]};font-weight:700;font-size:.66rem;margin-top:4px">Legendary, 500 XP</span></button>`).join("")}${c.ctx.monthBadges.slice().reverse().map(k=>{const d=parseDate(k+"-01");return `<div class="badge"><div class="ic" style="background:linear-gradient(145deg,${MONTH_HUES[d.getMonth()]}aa,${MONTH_HUES[d.getMonth()]});color:#fff;font-family:var(--num);font-weight:800;font-size:1.1rem">${d.toLocaleDateString(undefined,{month:"short"}).toUpperCase()}</div><b>Perfect ${d.toLocaleDateString(undefined,{month:"long"})}</b><span>${d.getFullYear()}</span></div>`;}).join("")}</div>`;
   }
@@ -3798,7 +3807,7 @@ function renderTrophies(){
     const rows=[];
     for(const {s,r} of c.timeline){
       for(const A of r.acc)rows.push(`<button class="trow" data-open="${s.id}"><span class="mdot" style="background:${tierBg(A.xp)};font-size:.95rem">${A.icon}</span><div class="tx"><b>${esc(A.name)}</b><span>${esc(titleOf(s))}, ${fmtDate(s.date)}</span></div></button>`);
-      for(const m of r.medals)rows.push(`<button class="trow" data-open="${s.id}"><span class="mdot m${m.rank}">${m.rank}</span><div class="tx"><b>${esc(m.label)}</b><span>${esc(titleOf(s))}, ${fmtDate(s.date)}</span></div><span class="tv">${big(m.value)}</span></button>`);
+      for(const m of r.medals)rows.push(`<button class="trow" data-open="${s.id}">${mdImg(m,m.rank,30)}<div class="tx"><b>${esc(m.label)}</b><span>${esc(titleOf(s))}, ${fmtDate(s.date)}</span></div><span class="tv">${big(m.value)}</span></button>`);
       if(rows.length>=12)break;
     }
     html+=`<div class="tlist">${rows.slice(0,12).join("")}</div>`;
@@ -3957,6 +3966,7 @@ $("app").addEventListener("click",e=>{
   else if(d.act==="wkgoal")openWkGoal();
   else if(d.act&&d.act.startsWith("trtab-")){TROPHY_TAB=d.act.slice(6);UIS.play("tick");render();const tb=document.querySelector(".trtabs");if(tb){const y=tb.getBoundingClientRect().top+scrollY-70;if(scrollY>y)scrollTo({top:y});}}
   else if(d.act==="season")openSeason();
+  else if(d.act==="momedal")openMonthMedal(d.mo);
   else if(d.act==="qreroll")rerollQuest(+t.dataset.t);
   else if(d.act==="league")openLeague();
   else if(d.act==="titles")openTitles();
@@ -5484,8 +5494,8 @@ function unlockItems(r,L0,L1,xpGained,dk){
 
 /* ---------- celebration ---------- */
 function medalRows(r){
-  return r.medals.map(m=>`<div class="trow"><span class="mdot m${m.rank}">${m.rank}</span><div class="tx"><b>${esc(m.label)}</b>${m.sub?`<span>${esc(m.sub)}</span>`:""}</div><span class="tv">${big(m.value)}</span></div>`).join("")
-   +(r.ymedals||[]).map(m=>`<div class="trow"><span class="mdot m${m.rank}" style="opacity:.55">${m.rank}</span><div class="tx"><b>${esc(m.label)}</b>${m.sub?`<span>${esc(m.sub)}</span>`:""}</div><span class="tv">${big(m.value)}</span></div>`).join("");
+  return r.medals.map(m=>`<div class="trow">${mdImg(m,m.rank,30)}<div class="tx"><b>${esc(m.label)}</b>${m.sub?`<span>${esc(m.sub)}</span>`:""}</div><span class="tv">${big(m.value)}</span></div>`).join("")
+   +(r.ymedals||[]).map(m=>`<div class="trow">${mdImg(m,m.rank,30,' style="opacity:.55"')}<div class="tx"><b>${esc(m.label)}</b>${m.sub?`<span>${esc(m.sub)}</span>`:""}</div><span class="tv">${big(m.value)}</span></div>`).join("");
 }
 function celebrate(id,beforeXP){
   const c=getC(),r=c.by[id],s=sessions[id];if(!r){closeSheet();return;}
@@ -5494,7 +5504,7 @@ function celebrate(id,beforeXP){
   openSheet(`<div class="celeb" style="--c:${col(s.type)}">
     <p class="sub" style="margin:0">${esc(titleOf(s))} saved</p>
     <div class="big">+${r.xp} XP</div>
-    <div class="rank" style="font-size:1.4rem">Level ${L1}, ${rankOf(L1)}</div>
+    ${L1>L0?`<div style="margin:6px 0 2px">${insigniaHTML(L1,110)}</div>`:""}<div class="rank" style="font-size:1.4rem">Level ${L1}, ${rankOf(L1)}</div>
     <div class="xpbar" style="max-width:340px;margin:10px auto 6px"><span id="cxp" style="width:${startPct}%"></span></div>
     <div class="xpinfo">${(b-c.xp).toLocaleString()} XP to level ${L1+1}</div>
     ${L1>L0?`<div class="lvup">Level up! You reached level ${L1}</div>`:""}
@@ -5613,7 +5623,7 @@ function openDetail(s){
     html+=`<h4>Best efforts</h4><table><thead><tr><th>Distance</th><th>Time</th><th>Pace</th></tr></thead><tbody>${E.filter(([D])=>s.efforts[String(D)]).map(([D,name])=>{const t=s.efforts[String(D)];return `<tr><td>${name}</td><td>${fmtClock(t)}</td><td>${s.type==="ride"?fmtSpeed(D/1000,t):fmtPace(t/(D/1000))}</td></tr>`}).join("")}</tbody></table>`;
   }
   const segRows=liveSegs().map(g=>{const t=segTime(g,s);if(!t)return null;const ef=segEfforts(g);const rank=ef.findIndex(x=>x.s.id===s.id)+1;return {g,t,rank,n:ef.length};}).filter(Boolean);
-  if(segRows.length)html+=`<h4>Segments</h4><div class="tlist">${segRows.map(x=>`<button class="trow" data-seg2="${x.g.id}">${x.rank<=3?`<span class="mdot m${x.rank}">${x.rank}</span>`:`<span class="mdot" style="background:var(--chip);color:var(--muted)">${x.rank}</span>`}<div class="tx"><b>${esc(x.g.name)}</b><span>Ranked ${x.rank} of ${x.n} all-time</span></div><span class="tv">${fmtClock(x.t)}</span></button>`).join("")}</div>`;
+  if(segRows.length)html+=`<h4>Segments</h4><div class="tlist">${segRows.map(x=>`<button class="trow" data-seg2="${x.g.id}">${x.rank<=3?mdImg(null,x.rank,30):`<span class="mdot" style="background:var(--chip);color:var(--muted)">${x.rank}</span>`}<div class="tx"><b>${esc(x.g.name)}</b><span>Ranked ${x.rank} of ${x.n} all-time</span></div><span class="tv">${fmtClock(x.t)}</span></button>`).join("")}</div>`;
   if(s.type==="lift"&&s.ex&&s.ex.length){const mv=musLoad(s),mt=musTop(mv,6);if(mt.length)html+=`<h4>Muscles worked</h4><div class="musbox">${muscleSVG(mv)}<div class="muslist">${mt.map(([m,n])=>`<div><b>${esc(m)}</b><span>${Math.round(n)} set${Math.round(n)===1?"":"s"}</span></div>`).join("")}</div></div>`;}
   if(s.type==="lift"&&s.ex&&s.ex.length)html+=`<h4>Exercises</h4><table><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Weight</th><th>Est. 1RM</th></tr></thead><tbody>${s.ex.map(e=>inU(e.wu,()=>`<tr><td>${esc(e.name||"Exercise")}${e.mus&&e.mus.length?`<br><small style="color:var(--muted)">${esc(e.mus.join(", "))}</small>`:""}</td><td>${e.sets||"–"} × ${e.reps||"–"}${isHoldEx(e)&&e.reps?" s":""}${isUni(e)?" / side":""}</td><td>${wsLabel(e)}${isPairDB(e)&&e.w?`<br><small style="color:var(--muted)">each</small>`:""}</td><td>${!isBW(e)&&e1rm(e)?fmtWt(e1rm(e)):"–"}</td></tr>`)).join("")}</tbody></table>`;
   if(s.type==="climb"&&s.probs&&s.probs.length)html+=`<h4>Problems${s.probs.length>24?` <span class="hint" style="font-weight:500">${s.probs.length}</span>`:""}</h4><p class="hint" style="margin:-4px 0 8px">Tap a problem to share it as a sticker for your send video.</p><div class="tlist${s.probs.length>24?" probs-long":""}">${s.probs.map((p,i)=>`<button class="trow sendrow${i>=24?" pmore":""}" data-ss="${i}" aria-label="Share ${esc(p.gl)}, ${RESULTS[p.res]}">${p.gc?`<span class="mdot gmd">${gm(p.gl,p.gc)}</span>`:`<span class="mdot" style="background:var(--climb);font-size:.8rem;width:auto;min-width:28px;padding:0 6px;border-radius:8px">${esc(p.gl)}</span>`}<div class="tx"><b>${p.proj?"🎯 ":""}${esc(p.name||(p.gc?p.gl+" problem":"Problem "+(i+1)))}</b>${[p.style,(p.moves||[]).join(", "),(p.holds||[]).join(", ")].filter(Boolean).length?`<span>${[p.style,(p.moves||[]).join(", "),(p.holds||[]).join(", ")].filter(Boolean).map(esc).join(". ")}</span>`:""}</div><span class="tv" style="font-size:1rem;text-align:right">${RESULTS[p.res]}<br><small style="color:var(--muted);font-family:var(--font);font-weight:500;font-size:.75rem">${p.att||1} ${(p.att||1)===1?"try":"tries"}</small></span></button>`).join("")}</div>${s.probs.length>24?`<button class="btn" id="pmore" style="width:100%;margin-top:10px">Show all ${s.probs.length} problems</button>`:""}`;
@@ -5680,7 +5690,7 @@ function openSegment(g){
   openSheet(`<div style="--c:${col(g.type)}"><h3>${esc(g.name)}</h3><p class="sub">${TYPES[g.type]} segment, ${fmtDist(g.dist/1000)}${g.gain?", "+fmtElev(g.gain)+" climb":""}</p>
     <div class="route">${routeSVG(g.pts,{w:600,h:300,pad:24,sw:6})}</div>
     <h4>Your efforts</h4>
-    ${ef.length?`<div class="tlist">${ef.map((x,i)=>`<button class="trow" data-o="${x.s.id}">${i<3?`<span class="mdot m${i+1}">${i+1}</span>`:`<span class="mdot" style="background:var(--chip);color:var(--muted)">${i+1}</span>`}<div class="tx"><b>${fmtDate(x.s.date)}</b><span>${esc(titleOf(x.s))}, ${g.type==="ride"?fmtSpeed(g.dist/1000,x.t):fmtPace(x.t/(g.dist/1000))}</span></div><span class="tv">${fmtClock(x.t)}</span></button>`).join("")}</div>`:`<div class="empty">No timed efforts on this segment yet.</div>`}
+    ${ef.length?`<div class="tlist">${ef.map((x,i)=>`<button class="trow" data-o="${x.s.id}">${i<3?mdImg(null,i+1,30):`<span class="mdot" style="background:var(--chip);color:var(--muted)">${i+1}</span>`}<div class="tx"><b>${fmtDate(x.s.date)}</b><span>${esc(titleOf(x.s))}, ${g.type==="ride"?fmtSpeed(g.dist/1000,x.t):fmtPace(x.t/(g.dist/1000))}</span></div><span class="tv">${fmtClock(x.t)}</span></button>`).join("")}</div>`:`<div class="empty">No timed efforts on this segment yet.</div>`}
     <label for="rn">Name</label><input type="text" id="rn" maxlength="50" value="${esc(g.name)}">
     <div class="row"><button class="btn" id="gren">Rename</button><button class="btn danger" id="gdel">Delete segment</button></div>
     <div class="row" style="margin-top:10px"><button class="btn primary" id="gclose">Close</button></div></div>`);
@@ -7882,13 +7892,13 @@ function openRecap(ym){
     <h4>Time by activity</h4>${Object.entries(R.byType).sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<div class="tbar"><span>${TYPES[t]}</span><i style="width:${v/tmax*100}%;background:${col(t)}"></i><span>${fmtTotalDur(v)}</span></div>`).join("")}
     <h4>Progress</h4><div class="tlist">
       <div class="trow"><span class="mdot" style="background:var(--xp);font-size:.8rem">XP</span><div class="tx"><b>+${R.xpGain.toLocaleString()} XP</b><span>${R.lvEnd>R.lvStart?`Level ${R.lvStart} to ${R.lvEnd}`:`Level ${R.lvEnd}`}</span></div></div>
-      <div class="trow"><span class="mdot m1">1</span><div class="tx"><b>${R.medals.filter(x=>x.rank===1).length} gold, ${R.medals.filter(x=>x.rank===2).length} silver, ${R.medals.filter(x=>x.rank===3).length} bronze</b><span>Medals earned</span></div></div>
+      <div class="trow">${mdImg(null,1,30)}<div class="tx"><b>${R.medals.filter(x=>x.rank===1).length} gold, ${R.medals.filter(x=>x.rank===2).length} silver, ${R.medals.filter(x=>x.rank===3).length} bronze</b><span>Medals earned</span></div></div>
       ${R.acc.length?`<div class="trow"><span class="mdot" style="background:linear-gradient(145deg,#FFD66B,#E2A400)">🏆</span><div class="tx"><b>${R.acc.map(x=>esc(x.A.name)).join(", ")}</b><span>Accolades unlocked</span></div></div>`:""}
       ${R.projs.length?`<div class="trow"><span class="mdot" style="background:var(--climb)">🎯</span><div class="tx"><b>${R.projs.map(x=>esc(x.name)).join(", ")}</b><span>Projects sent</span></div></div>`:""}
       ${R.fav?`<div class="trow"><span class="mdot" style="background:var(--chip)">📍</span><div class="tx"><b>${esc(R.fav[0])}</b><span>Favorite place, ${R.fav[1]} visit${R.fav[1]===1?"":"s"}</span></div></div>`:""}
       ${R.bestRun>1?`<div class="trow"><span class="mdot" style="background:var(--chip)">🔥</span><div class="tx"><b>${R.bestRun} days in a row</b><span>Longest streak this month</span></div></div>`:""}
     </div>
-    ${R.medals.length?`<h4>Top PRs</h4><div class="tlist">${R.medals.slice(0,6).map(md=>`<button class="trow" data-o="${md.s.id}"><span class="mdot m${md.rank}">${md.rank}</span><div class="tx"><b>${esc(md.label)}</b><span>${fmtDate(md.s.date,{month:"short",day:"numeric"})}</span></div><span class="tv">${big(md.value)}</span></button>`).join("")}</div>`:""}
+    ${R.medals.length?`<h4>Top PRs</h4><div class="tlist">${R.medals.slice(0,6).map(md=>`<button class="trow" data-o="${md.s.id}">${mdImg(md,md.rank,30)}<div class="tx"><b>${esc(md.label)}</b><span>${fmtDate(md.s.date,{month:"short",day:"numeric"})}</span></div><span class="tv">${big(md.value)}</span></button>`).join("")}</div>`:""}
     <div class="row"><button class="btn primary" id="rc-share">Share recap image</button><button class="btn" id="rc-close">Close</button></div>`);
   $("sheet").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>openDetail(sessions[b.dataset.o]));
   $("rc-close").onclick=closeSheet;$("rc-share").onclick=()=>openRecapShare(ym);
@@ -7915,7 +7925,7 @@ async function drawRecap(R,o){
   y+=rows*190+40;
   types.forEach(([t,v])=>{x.globalAlpha=1;x.font=`600 34px ${TXT}`;x.fillText(TYPES[t],P,y+34);const bx=P+190,bw=(W-2*P-190-170)*(v/tmax);x.fillStyle=o.bg==="color"?"#FFFFFF":TYPE_HEX[t];x.beginPath();x.roundRect?x.roundRect(bx,y+8,Math.max(bw,8),30,8):x.rect(bx,y+8,Math.max(bw,8),30);x.fill();x.fillStyle=ink;x.textAlign="right";x.fillText(fmtTotalDur(v),W-P,y+34);x.textAlign="left";y+=62;});
   if(prs.length){y+=50;x.font=`700 40px ${TXT}`;x.fillText("Top PRs",P,y);y+=20;
-    prs.forEach(md=>{y+=84;drawMedalIcon(x,P+30,y-22,26,md.rank);x.fillStyle=ink;x.font=`600 36px ${TXT}`;let t=md.label;while(x.measureText(t).width>W-2*P-330&&t.length>4)t=t.slice(0,-2);if(t!==md.label)t+="…";x.fillText(t,P+80,y-10);x.textAlign="right";x.font=`800 50px ${NUM}`;x.fillText(md.value,W-P,y-6);x.textAlign="left";});}
+    prs.forEach(md=>{y+=84;drawMedalIcon(x,P+30,y-22,26,md.rank,md);x.fillStyle=ink;x.font=`600 36px ${TXT}`;let t=md.label;while(x.measureText(t).width>W-2*P-330&&t.length>4)t=t.slice(0,-2);if(t!==md.label)t+="…";x.fillText(t,P+80,y-10);x.textAlign="right";x.font=`800 50px ${NUM}`;x.fillText(md.value,W-P,y-6);x.textAlign="left";});}
   if(o.xp){y+=90;x.font=`700 42px ${TXT}`;x.fillText(`+${R.xpGain.toLocaleString()} XP   ${R.lvEnd>R.lvStart?`Level ${R.lvStart} → ${R.lvEnd}`:`Level ${R.lvEnd}`}`,P,y);}
   return c;
 }
@@ -7961,15 +7971,128 @@ function wrapLines(x,text,maxW,maxLines){
   if(lines.length===maxLines&&words.join(" ").length>lines.join(" ").length)lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,"")+"…";
   return lines;
 }
-function drawMedalIcon(x,cx,cy,r,rank){
-  const col=MEDAL_HEX[rank-1];
-  x.save();x.shadowColor="transparent";x.fillStyle=col;
-  x.beginPath();x.moveTo(cx-r*.95,cy-r*1.75);x.lineTo(cx-r*.35,cy-r*1.75);x.lineTo(cx,cy-r*.9);x.lineTo(cx+r*.35,cy-r*1.75);x.lineTo(cx+r*.95,cy-r*1.75);x.lineTo(cx+r*.45,cy-r*.75);x.lineTo(cx-r*.45,cy-r*.75);x.closePath();x.globalAlpha=.85;x.fill();x.globalAlpha=1;
-  x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
-  x.beginPath();x.arc(cx,cy,r*.68,0,Math.PI*2);x.strokeStyle="rgba(0,0,0,.28)";x.lineWidth=r*.12;x.stroke();
-  x.fillStyle="rgba(0,0,0,.6)";x.font=`800 ${Math.round(r*1.05)}px "Barlow Condensed","Arial Narrow",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(String(rank),cx,cy+r*.06);
-  x.restore();
+/* ================= Medals v2 (struck metal + event faces), rank insignia, month medals ================= */
+const MD_METALS={1:["#FFF1BF","#E8BE4E","#A8761A","#5E3F06"],2:["#FBFCFD","#C4CBD3","#7D8792","#3D444C"],3:["#FFD9BA","#CF8650","#8A4720","#4A2310"]};
+const MD_SPORT={run:"#FF5A36",ride:"#2F9BFF",climb:"#38C172",lift:"#B58CFF",swim:"#22C3E6",walk:"#F5A524",hike:"#F5A524",hang:"#38C172"};
+const MD_FAM='"Barlow Condensed","Arial Narrow",sans-serif';
+function mdRibbon(x,cx,cy,r,col){const top=cy-r*1.75,w=r*.62;
+  for(const s of [-1,1]){x.save();x.beginPath();x.moveTo(cx+s*r*.95,top);x.lineTo(cx+s*(r*.95-w),top);x.lineTo(cx+s*r*.05,cy-r*.55);x.lineTo(cx+s*(r*.05+w*.9),cy-r*.55);x.closePath();x.fillStyle=col;x.fill();x.clip();
+    const g=x.createLinearGradient(cx+s*r*.95,0,cx,0);g.addColorStop(0,"rgba(255,255,255,.18)");g.addColorStop(1,"rgba(0,0,0,.35)");x.fillStyle=g;x.fillRect(cx-r*2,top,r*4,r*2);
+    if(r>=14){x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=w*.16;x.beginPath();x.moveTo(cx+s*(r*.95-w/2),top-2);x.lineTo(cx+s*(r*.05+w*.45),cy-r*.5);x.stroke();}x.restore();}}
+function mdDisc(x,cx,cy,r,rank,rim){const [hi,mid,lo,ink]=MD_METALS[rank]||MD_METALS[1];x.save();
+  x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=r*.25;x.shadowOffsetY=r*.08;
+  let g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,hi);g.addColorStop(.45,mid);g.addColorStop(1,lo);x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();x.shadowColor="transparent";
+  x.lineWidth=Math.max(1,r*.035);x.strokeStyle=lo;x.stroke();
+  const ri=r*.78;g=x.createLinearGradient(cx-ri,cy-ri,cx+ri,cy+ri);g.addColorStop(0,lo);g.addColorStop(.5,mid);g.addColorStop(1,hi);x.fillStyle=g;x.beginPath();x.arc(cx,cy,ri,0,Math.PI*2);x.fill();
+  g=x.createRadialGradient(cx-ri*.3,cy-ri*.4,ri*.1,cx,cy,ri);g.addColorStop(0,hi+"CC");g.addColorStop(1,mid+"00");x.fillStyle=g;x.fill();
+  x.lineWidth=Math.max(1,r*.03);x.strokeStyle="rgba(255,255,255,.55)";x.beginPath();x.arc(cx,cy,ri,Math.PI*.15,Math.PI*1.15,true);x.stroke();x.strokeStyle="rgba(0,0,0,.25)";x.beginPath();x.arc(cx,cy,ri,Math.PI*1.15,Math.PI*.15,true);x.stroke();
+  if(rim==="laurel"&&r>=26){x.fillStyle=lo;const n=11;for(const s of [-1,1])for(let k=0;k<n;k++){const a=Math.PI/2+s*(0.35+k*(Math.PI*.72/n)),px=cx+Math.cos(a)*r*.89,py=cy+Math.sin(a)*r*.89;x.save();x.translate(px,py);x.rotate(a+s*Math.PI/2+s*.5);x.beginPath();x.ellipse(0,0,r*.075,r*.034,0,0,Math.PI*2);x.globalAlpha=.75;x.fill();x.restore();}}
+  else if(r>=26){x.strokeStyle="rgba(0,0,0,.18)";x.lineWidth=1;for(let k=0;k<72;k++){const a=k/72*Math.PI*2;x.beginPath();x.moveTo(cx+Math.cos(a)*r*.82,cy+Math.sin(a)*r*.82);x.lineTo(cx+Math.cos(a)*r*.97,cy+Math.sin(a)*r*.97);x.stroke();}}
+  x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();x.globalCompositeOperation="screen";g=x.createLinearGradient(cx-r,cy-r*1.2,cx+r*.4,cy+r*.6);g.addColorStop(.3,"rgba(255,255,255,0)");g.addColorStop(.45,"rgba(255,255,255,.35)");g.addColorStop(.55,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore();
+  x.restore();return {ink,hi,mid,lo,ri};}
+function mdEngrave(x,t,cx,cy,font,m){x.save();x.font=font;x.textAlign="center";x.textBaseline="middle";x.fillStyle="rgba(255,255,255,.55)";x.fillText(t,cx,cy+Math.max(.8,parseInt(font.match(/(\d+)px/)[1])*.04));x.fillStyle=m.ink;x.globalAlpha=.85;x.fillText(t,cx,cy);x.restore();}
+function mdFit(x,t,w,max){let s=Math.max(6,Math.round(max));for(;s>6;s--){x.font=`800 ${s}px ${MD_FAM}`;if(x.measureText(t).width<=w)break;}return s;}
+function mdPicto(x,kind,cx,cy,s,m){x.save();x.strokeStyle=m.ink;x.fillStyle=m.ink;x.lineWidth=Math.max(1.2,s*.09);x.lineCap=x.lineJoin="round";x.globalAlpha=.82;
+  if(kind==="track"){x.beginPath();x.roundRect(cx-s*.9,cy-s*.5,s*1.8,s,s*.5);x.stroke();x.lineWidth*=.6;x.beginPath();x.roundRect(cx-s*.62,cy-s*.24,s*1.24,s*.48,s*.24);x.stroke();}
+  else if(kind==="road"){x.beginPath();x.moveTo(cx-s*.7,cy+s*.7);x.lineTo(cx-s*.15,cy-s*.7);x.moveTo(cx+s*.7,cy+s*.7);x.lineTo(cx+s*.15,cy-s*.7);x.stroke();x.setLineDash([s*.18,s*.16]);x.beginPath();x.moveTo(cx,cy+s*.7);x.lineTo(cx,cy-s*.7);x.stroke();}
+  else if(kind==="watch"){x.beginPath();x.arc(cx,cy+s*.1,s*.62,0,Math.PI*2);x.stroke();x.beginPath();x.moveTo(cx,cy+s*.1);x.lineTo(cx+s*.3,cy-s*.2);x.moveTo(cx-s*.18,cy-s*.75);x.lineTo(cx+s*.18,cy-s*.75);x.stroke();}
+  else if(kind==="mount"){x.beginPath();x.moveTo(cx-s*.9,cy+s*.6);x.lineTo(cx-s*.25,cy-s*.5);x.lineTo(cx+s*.05,cy-s*.05);x.lineTo(cx+s*.35,cy-s*.35);x.lineTo(cx+s*.9,cy+s*.6);x.closePath();x.stroke();}
+  else if(kind==="hold"){x.beginPath();x.moveTo(cx-s*.7,cy+s*.2);x.bezierCurveTo(cx-s*.8,cy-s*.6,cx+s*.3,cy-s*.8,cx+s*.7,cy-s*.2);x.bezierCurveTo(cx+s*.9,cy+s*.4,cx-s*.2,cy+s*.7,cx-s*.7,cy+s*.2);x.fill();}
+  else if(kind==="flash"){x.beginPath();x.moveTo(cx+s*.15,cy-s*.85);x.lineTo(cx-s*.45,cy+s*.1);x.lineTo(cx-s*.02,cy+s*.1);x.lineTo(cx-s*.15,cy+s*.85);x.lineTo(cx+s*.45,cy-s*.1);x.lineTo(cx+s*.02,cy-s*.1);x.closePath();x.fill();}
+  else if(kind==="bar"){x.beginPath();x.moveTo(cx-s,cy);x.lineTo(cx+s,cy);x.stroke();for(const d of [-1,1]){x.fillRect(cx+d*s*.62-s*.09,cy-s*.42,s*.18,s*.84);x.fillRect(cx+d*s*.8-s*.06,cy-s*.3,s*.12,s*.6);}}
+  else if(kind==="wheel"){x.beginPath();x.arc(cx,cy,s*.7,0,Math.PI*2);x.stroke();for(let k=0;k<6;k++){const a=k*Math.PI/3;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*s*.7,cy+Math.sin(a)*s*.7);x.stroke();}}
+  else if(kind==="wave"){for(const dy of [-.3,.2]){x.beginPath();for(let k=0;k<=16;k++){const px=cx-s*.9+k/16*s*1.8,py=cy+dy*s+Math.sin(k/16*Math.PI*3)*s*.14;k?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();}}
+  else if(kind==="star"){x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?s*.36:s*.8;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}x.closePath();x.fill();}
+  x.restore();}
+// what to strike on a medal, from the record's own words
+function mdKind(m){
+  const t=String((m&&(m.title||m.label))||"").toLowerCase(),v=String((m&&m.value)||""),vl=v.toLowerCase();
+  const sport=(m&&m.type)||(/ride|cycl|bike/.test(t)?"ride":/swim/.test(t)?"swim":/boulder|send|flash|climb|v scale|grade|route|hang/.test(t)?"climb":/lift|volume|squat|bench|dead|press|1rm|kg|lb|row\b/.test(t+" "+vl)?"lift":/walk/.test(t)?"walk":/hike/.test(t)?"hike":"run");
+  const road=sport==="ride"?"wheel":sport==="swim"?"wave":sport==="hike"?"mount":"road",noun={ride:"RIDE",swim:"SWIM",walk:"WALK",hike:"HIKE",run:"RUN"}[sport]||"";
+  let q;
+  if(/half marathon/.test(t))return {big:"HM",small:"HALF MARATHON",face:"road",sport};
+  if(/marathon/.test(t))return {big:"FM",small:"MARATHON",face:"road",sport};
+  if((q=t.match(/\b(\d+(?:\.\d+)?)\s*k\b/)))return {big:q[1]+"K",small:noun,face:road,sport};
+  if((q=t.match(/\b(\d+(?:\.\d+)?)\s*(mile|mi)\b/)))return {big:q[1],small:+q[1]===1?"MILE":"MILES",face:road,sport};
+  if((q=t.match(/\b(\d{3,4})\s*m\b/)))return {big:q[1],small:"METRES",face:"track",sport};
+  if(/pace|speed/.test(t)){const n=(v.match(/\d+:\d{2}|\d+(?:\.\d+)?/)||[v])[0];return {big:n,small:v.replace(n,"").trim().toUpperCase()||"PACE",face:"watch",sport};}
+  if(/flash/.test(t))return {big:(v.match(/\d+/)||["1"])[0],small:"FLASHES",face:"flash",sport:"climb"};
+  if(/hardest|grade/.test(t)&&sport==="climb")return {big:v.split(/\s/)[0].toUpperCase(),small:/route|lead|top/.test(t)?"ROUTE":"BOULDER",face:"hold",sport};
+  if(sport==="climb"){const n=(v.match(/\d+/)||[v])[0];return {big:n,small:(v.replace(n,"").trim()||"SESSION").toUpperCase(),face:/time|session$|longest/.test(t)&&/[hm]\b/.test(vl)?"watch":"hold",sport};}
+  if(/elev|gain|ascent|climbed/.test(t)){const n=(v.match(/[\d,]+/)||[v])[0];return {big:n,small:(v.replace(n,"").trim()||"M").toUpperCase()+" UP",face:"mount",sport};}
+  if(/[hm]\s?\d|^\d+h|\d+m\s\d+s|by time|longest .*session|duration/.test(t+" "+vl)&&/\d+[hm]/.test(vl)){const h=vl.match(/(\d+)h/),mn=vl.match(/(\d+)m/),sc=vl.match(/(\d+)s/);const big=h?`${h[1]}:${String(mn?mn[1]:0).padStart(2,"0")}`:`${mn?mn[1]:0}:${String(sc?sc[1]:0).padStart(2,"0")}`;return {big,small:h?"HOURS":"MINUTES",face:"watch",sport};}
+  if(sport==="lift"){const n=(v.match(/[\d,.]+/)||[v])[0].replace(/,/g,"");const big=+n>=10000?(Math.round(+n/100)/10)+"K":n;return {big,small:((v.replace(/[\d,.]+/,"").trim()||"KG")+(/volume/.test(t)?" VOLUME":"")).toUpperCase(),face:"bar",sport};}
+  if((q=v.match(/^([\d.,:]+)\s*(.*)$/)))return {big:q[1],small:(q[2]||"").toUpperCase().slice(0,14),face:road,sport};
+  return {big:v.slice(0,5)||"PR",small:"",face:"star",sport};
 }
+function mdDrawPR(x,cx,cy,r,rank,m){
+  const k=m?mdKind(m):{big:String(rank),small:"",face:null,sport:null};
+  mdRibbon(x,cx,cy,r,MD_SPORT[k.sport]||"#8E97A3");
+  const d=mdDisc(x,cx,cy,r,rank,"laurel"),ri=d.ri,lg=r>=22&&k.face;
+  if(lg)mdPicto(x,k.face,cx,cy-ri*.52,ri*.26,d);
+  // small medals: a bare count ("5" sends) would read as a place, so show the picture instead
+  if(k.face&&!lg&&k.sport==="climb"&&/^\d{1,3}$/.test(k.big)){mdPicto(x,k.face,cx,cy,ri*.62,d);return;}
+  const fs=mdFit(x,k.big,ri*1.45,ri*(k.big.length>3?.72:.95));mdEngrave(x,k.big,cx,cy+(lg?ri*.1:ri*.02),`800 ${fs}px ${MD_FAM}`,d);
+  if(lg&&k.small){const ss=mdFit(x,k.small,ri*1.3,ri*.22);mdEngrave(x,k.small,cx,cy+ri*.62,`700 ${ss}px ${MD_FAM}`,d);}
+}
+// medal pictures for the app's lists, drawn once per look
+const MD_IMG=new Map();
+try{if(!document.fonts.check(`800 40px "Barlow Condensed"`))Promise.all([document.fonts.load('800 40px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"')]).then(f=>{if(!f[0].length)return;MD_IMG.clear();INS_IMG.clear();MO_IMG.clear();if(!$("scrim").classList.contains("open"))render();}).catch(()=>{});}catch(e){}
+function mdImg(m,rank,px,extra){const k=m?mdKind(m):{big:String(rank)},key=[rank,k.big,k.small,k.face,k.sport,px].join("|");let u=MD_IMG.get(key);
+  if(!u){const S=3,c=document.createElement("canvas"),h=px*1.45;c.width=px*S;c.height=Math.round(h*S);const x=c.getContext("2d");x.scale(S,S);const r=px*.43;mdDrawPR(x,px/2,h-r-px*.04,r,rank,m);u=c.toDataURL("image/png");MD_IMG.set(key,u);}
+  return `<img class="mdimg" src="${u}" width="${px}" height="${Math.round(px*1.45)}" alt="${rank===1?"Gold":rank===2?"Silver":"Bronze"} medal"${extra||""}>`;}
+// ---- rank insignia: shape and metal change at each rank, chevrons fill within it ----
+const RANK_MET={Rookie:["#F2C7A5","#B9764A","#6E3B1C","#3A1C0A"],Regular:["#FFD9BA","#CF8650","#8A4720","#4A2310"],Contender:["#FBFCFD","#C4CBD3","#7D8792","#2E343B"],Athlete:["#FFF1BF","#E8BE4E","#A8761A","#4E3304"],Veteran:["#F4F7FA","#D7DEE6","#9AA6B3","#2B3138"],Elite:["#7A7F8C","#2A2D35","#0E0F13","#F2C45A"],Legend:["#3B2E5A","#191326","#08060E","#F6D77A"]};
+function insigniaPath(x,cx,cy,r,tier){const pts=[0,0,6,6,8,8,12][tier];x.beginPath();
+  if(tier<2){x.moveTo(cx,cy-r);x.lineTo(cx+r*.86,cy-r*.62);x.lineTo(cx+r*.86,cy+r*.1);x.quadraticCurveTo(cx+r*.8,cy+r*.75,cx,cy+r);x.quadraticCurveTo(cx-r*.8,cy+r*.75,cx-r*.86,cy+r*.1);x.lineTo(cx-r*.86,cy-r*.62);x.closePath();}
+  else{for(let k=0;k<pts*2;k++){const a=-Math.PI/2+k*Math.PI/pts,rr=k%2?r*(tier>=5?.84:.9):r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}x.closePath();}}
+function drawInsignia(x,cx,cy,r,L){const rk=rankOf(L),i=RANKS.findIndex(z=>z[1]===rk),lo0=RANKS[i][0],hi0=i>0?RANKS[i-1][0]:lo0+10,[a,b,c,ink]=RANK_MET[rk]||RANK_MET.Rookie,tier=6-i,dark=tier>=5;
+  x.save();x.shadowColor="rgba(0,0,0,.4)";x.shadowBlur=r*.2;x.shadowOffsetY=r*.06;
+  let g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,c);insigniaPath(x,cx,cy,r,tier);x.fillStyle=g;x.fill();x.shadowColor="transparent";x.lineWidth=r*.04;x.strokeStyle=dark?ink:c;x.stroke();
+  const ri=r*.66;g=x.createLinearGradient(cx-ri,cy-ri,cx+ri,cy+ri);g.addColorStop(0,c);g.addColorStop(.6,b);g.addColorStop(1,a);x.beginPath();x.arc(cx,cy-r*.02,ri,0,Math.PI*2);x.fillStyle=g;x.fill();x.lineWidth=r*.025;x.strokeStyle=dark?ink+"AA":"rgba(255,255,255,.5)";x.stroke();
+  const fs=Math.round(ri*(String(L).length>2?.8:1.0));x.font=`800 ${fs}px ${MD_FAM}`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=dark?"rgba(0,0,0,.6)":"rgba(255,255,255,.5)";x.fillText(L,cx,cy-r*.06+Math.max(1,r*.015));x.fillStyle=ink;x.fillText(L,cx,cy-r*.06);
+  const span=Math.max(1,hi0-lo0),n=Math.max(0,Math.min(5,Math.ceil((L-lo0+1)/span*5)));
+  if(r>=18)for(let k=0;k<n;k++){const yy=cy+r*.74-k*r*.1;x.beginPath();x.moveTo(cx-r*.22,yy);x.lineTo(cx,yy-r*.07);x.lineTo(cx+r*.22,yy);x.lineWidth=r*.04;x.lineCap="round";x.strokeStyle=dark?ink:a;x.stroke();}
+  x.save();insigniaPath(x,cx,cy,r,tier);x.clip();x.globalCompositeOperation="screen";g=x.createLinearGradient(cx-r,cy-r,cx+r*.3,cy+r*.5);g.addColorStop(.35,"rgba(255,255,255,0)");g.addColorStop(.47,`rgba(255,255,255,${dark?.18:.32})`);g.addColorStop(.58,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore();
+  x.restore();return rk;}
+const INS_IMG=new Map();
+function insigniaURL(L,px){const key=L+"|"+px;let u=INS_IMG.get(key);if(!u){const S=3,c=document.createElement("canvas");c.width=c.height=px*S;const x=c.getContext("2d");x.scale(S,S);drawInsignia(x,px/2,px/2,px*.46,L);u=c.toDataURL("image/png");INS_IMG.set(key,u);}return u;}
+// the insignia as HTML; Legend gets a holographic sheen that follows the phone's tilt (or drifts on its own)
+function insigniaHTML(L,px,cls){const u=insigniaURL(L,px),leg=rankOf(L)==="Legend";if(leg)holoWatch();
+  return `<span class="insig${leg?" holo":""}${cls?" "+cls:""}" style="width:${px}px;height:${px}px;--m:url(${u})"><img src="${u}" width="${px}" height="${px}" alt="Level ${L} ${rankOf(L)} insignia"></span>`;}
+let HOLO_ON=false;
+function holoWatch(){if(HOLO_ON)return;HOLO_ON=true;const set=(gx,gy)=>{const r=document.documentElement.style;r.setProperty("--hx",(50+Math.max(-45,Math.min(45,gx))*1.1)+"%");r.setProperty("--hy",(50+Math.max(-45,Math.min(45,gy))*1.1)+"%");document.documentElement.classList.add("tiltok");};
+  addEventListener("deviceorientation",e=>{if(e.gamma!=null)set(e.gamma,(e.beta||45)-45);},{passive:true});
+  addEventListener("pointermove",e=>{if(e.pointerType==="mouse")set((e.clientX/innerWidth-.5)*90,(e.clientY/innerHeight-.5)*90);},{passive:true});}
+// ---- month medals: one per month you trained; ticks for each day, raised and coloured on training days ----
+function monthData(){const M=new Map();for(const s of live()){const k=String(s.date).slice(0,7);if(!M.has(k))M.set(k,{key:k,days:new Map(),n:0,dur:0,by:{}});const o=M.get(k);o.n++;o.dur+=s.dur||0;o.by[s.type]=(o.by[s.type]||0)+1;const d=+String(s.date).slice(8,10);if(!o.days.has(d))o.days.set(d,s.type);}
+  return [...M.values()].sort((a,b)=>b.key.localeCompare(a.key));}
+function drawMonthMedal(x,cx,cy,r,mo){const [y,m]=mo.key.split("-").map(Number),nd=new Date(y,m,0).getDate(),cur=mo.key===keyOf(new Date()).slice(0,7),rank=mo.days.size>=20?1:mo.days.size>=12?2:3;
+  mdRibbon(x,cx,cy,r,"#38C172");const d=mdDisc(x,cx,cy,r,rank,"reed");
+  for(let k=1;k<=nd;k++){const a=-Math.PI/2+(k-1)/nd*Math.PI*2,sp=mo.days.get(k),r1=d.ri*.72,r2=d.ri*(sp?.92:.8);x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.strokeStyle=sp?(MD_SPORT[sp]||col(sp)):"rgba(0,0,0,.25)";x.lineWidth=Math.max(1.2,d.ri*.05);x.lineCap="round";x.stroke();}
+  const nm=new Date(y,m-1,1).toLocaleString("en",{month:"short"}).toUpperCase(),big=r>=44;
+  mdEngrave(x,nm,cx,cy-d.ri*(big?.18:0),`800 ${Math.round(d.ri*(big?.42:.54))}px ${MD_FAM}`,d);
+  if(big)mdEngrave(x,`${mo.days.size} DAY${mo.days.size===1?"":"S"} · ${y}`,cx,cy+d.ri*.28,`700 ${Math.round(d.ri*.17)}px ${MD_FAM}`,d);
+  return {cur,rank};}
+const MO_IMG=new Map();
+function monthMedalImg(mo,px){const key=mo.key+"|"+mo.days.size+"|"+[...mo.days.values()].join("")+"|"+px;let u=MO_IMG.get(key);if(!u){const S=3,h=px*1.45,c=document.createElement("canvas");c.width=px*S;c.height=Math.round(h*S);const x=c.getContext("2d");x.scale(S,S);drawMonthMedal(x,px/2,h-px*.46,px*.43,mo);u=c.toDataURL("image/png");MO_IMG.set(key,u);}return u;}
+function monthShelf(){const L=monthData().slice(0,24);if(!L.length)return "";const now=keyOf(new Date()).slice(0,7);
+  return `<h3 style="margin-top:22px">Month medals</h3><p class="hint" style="margin-top:2px">One for every month you trained. Gold for 20 days or more, silver for 12, bronze below that.</p><div class="moshelf">${L.map(mo=>{const [y,m]=mo.key.split("-").map(Number);return `<button class="mo${mo.key===now?" cur":""}" data-act="momedal" data-mo="${mo.key}"><img src="${monthMedalImg(mo,70)}" width="70" height="101" alt=""><span>${mo.key===now?"So far":`${new Date(y,m-1,1).toLocaleString("en",{month:"short"})} ${y}`}</span></button>`;}).join("")}</div>`;}
+function openMonthMedal(key){const mo=monthData().find(z=>z.key===key);if(!mo)return;const [y,m]=key.split("-").map(Number),name=new Date(y,m-1,1).toLocaleString("en",{month:"long",year:"numeric"}),nd=new Date(y,m,0).getDate();
+  let best=0,run=0;for(let k=1;k<=nd;k++){if(mo.days.has(k)){run++;best=Math.max(best,run);}else run=0;}
+  openSheet(`<div style="text-align:center"><img src="${monthMedalImg(mo,170)}" width="170" height="246" alt="${esc(name)} medal" style="margin:0 auto;display:block"></div>
+    <h3 style="text-align:center;margin-top:8px">${esc(name)}</h3><p class="sub" style="text-align:center">${mo.days.size} of ${nd} days trained · ${mo.n} workout${mo.n===1?"":"s"} · ${fmtDur(mo.dur)}</p>
+    <div class="tchips" style="justify-content:center">${Object.entries(mo.by).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span class="tchip" style="cursor:default;border-color:${col(t)}">${esc(TYPES[t]||t)} ×${n}</span>`).join("")}</div>
+    <p class="hint" style="text-align:center">Longest run of days: ${best}. Each tick round the rim is a day; the raised, coloured ones are days you trained.</p>
+    <div class="row"><button class="btn" id="mo-x">Close</button><button class="btn primary" id="mo-sh">Share</button></div>`);
+  $("mo-x").onclick=closeSheet;$("mo-sh").onclick=()=>{const o={bg:"dark",size:"story"};imageSheet(name,"Your month medal as a picture.",()=>drawMonthShare(mo,o),`month-${key}.png`,[{label:"Background",key:"bg",opts:[["dark","Dark"],["light","Light"]]},{label:"Size",key:"size",opts:[["story","Story 9:16"],["post","Post 4:5"]]}],[],o,()=>openMonthMedal(key));};}
+async function drawMonthShare(mo,o){try{await document.fonts.load(`800 60px ${MD_FAM}`);}catch(e){}const W=1080,H=o.size==="post"?1350:1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),lt=o.bg==="light",ink=lt?"#121212":"#F4F4F1";
+  x.fillStyle=lt?"#EFECE6":"#0E0E10";x.fillRect(0,0,W,H);const [y,m]=mo.key.split("-").map(Number),nd=new Date(y,m,0).getDate();
+  drawMonthMedal(x,W/2,H*.47,W*.3,mo);x.fillStyle=ink;x.textAlign="center";x.font=`800 120px ${MD_FAM}`;x.fillText(new Date(y,m-1,1).toLocaleString("en",{month:"long"}).toUpperCase(),W/2,H*.47+W*.3+170);
+  x.font=`700 40px ${MD_FAM}`;x.globalAlpha=.75;x.fillText(`${mo.days.size} OF ${nd} DAYS  ·  ${mo.n} WORKOUTS  ·  ${y}`,W/2,H*.47+W*.3+230);x.globalAlpha=1;
+  x.font=`700 30px ${MD_FAM}`;let xx=W/2-Object.keys(mo.by).length*90;Object.entries(mo.by).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([t,n],i,arr)=>{const cx=W/2+(i-(arr.length-1)/2)*190;x.fillStyle=MD_SPORT[t]||col(t);x.beginPath();x.arc(cx-50,H*.47+W*.3+292,9,0,Math.PI*2);x.fill();x.fillStyle=ink;x.textAlign="left";x.fillText(`${(TYPES[t]||t).toUpperCase()} ${n}`,cx-34,H*.47+W*.3+303);});
+  return c;}
+function drawMedalIcon(x,cx,cy,r,rank,m){mdDrawPR(x,cx,cy,r,rank,m);}
 const PR_ROW=172,PR_GAP=44,PR_PAD=56;
 const prBlockHeight=n=>PR_PAD*2+n*PR_ROW+(n-1)*PR_GAP;
 function drawPRBlock(x,X,Y,w,ent,o){
@@ -7981,7 +8104,7 @@ function drawPRBlock(x,X,Y,w,ent,o){
   x.textAlign="left";x.textBaseline="alphabetic";
   ent.forEach((m,i)=>{
     const ry=Y+PR_PAD+i*(PR_ROW+PR_GAP),tx=X+PR_PAD+130,mw=w-PR_PAD*2-130;
-    drawMedalIcon(x,X+PR_PAD+50,ry+92,34,m.rank);
+    drawMedalIcon(x,X+PR_PAD+50,ry+92,34,m.rank,m);
     x.fillStyle=t1;x.font='500 48px "Barlow",system-ui,sans-serif';let t=m.title;while(x.measureText(t).width>mw&&t.length>3)t=t.slice(0,-1);x.fillText(t===m.title?t:t+"…",tx,ry+44);
     x.fillStyle=t2;x.font='400 40px "Barlow",system-ui,sans-serif';x.fillText(m.sub?`${m.value}    ${m.sub}`:m.value,tx,ry+104);
     x.fillText(m.caption,tx,ry+160);
@@ -8200,7 +8323,7 @@ const PR_LAYOUTS={
     x.fillStyle=ink;const big=String(ent.length).padStart(2,"0");x.font=PF.wide(230);x.fillText(big,X+w/2,Y+110+230);
     spaced(x,6);x.font=PF.mono(28);x.fillText(ent.length===1?"PERSONAL RECORD":"PERSONAL RECORDS",X+w/2,Y+110+282);spaced(x,0);
     let y=Y+110+300;const L=X+56,mw=w-112;
-    ent.forEach(m=>{x.fillStyle="rgba(0,0,0,.12)";x.fillRect(L,y,mw,2);drawMedalIcon(x,L+22,y+50,18,m.rank);
+    ent.forEach(m=>{x.fillStyle="rgba(0,0,0,.12)";x.fillRect(L,y,mw,2);drawMedalIcon(x,L+22,y+50,18,m.rank,m);
       x.textAlign="right";x.fillStyle=ink;x.font=PF.wide(34);const v=m.value,vw=x.measureText(v).width;x.fillText(v,L+mw,y+60);
       x.textAlign="left";x.font=PF.uiB(34);x.fillText(ellip(x,m.title,mw-70-vw-20),L+60,y+60);y+=92;});
     x.fillStyle="#FFFFFF";x.textAlign="center";spaced(x,4);const bt=(o.hs||"Personal best").toUpperCase();fitF(x,bt,PF.mono,28,w-200);x.fillText(bt,X+w/2,Y+h-40);spaced(x,0);
@@ -8208,18 +8331,18 @@ const PR_LAYOUTS={
   giant:{h:(n,o)=>100+(o.header?120:0)+530+(n-1)*108,draw(x,X,Y,w,ent,o,P){
     let y=Y+50;const L=X+60,mw=w-120,cx=X+w/2;x.textAlign="center";
     if(o.header){x.fillStyle=P.t1;fitF(x,o.ht,PF.uiB,50,mw);x.fillText(o.ht,cx,y+50);x.fillStyle=P.t2;x.font=PF.ui(30);x.fillText(ellip(x,o.hs,mw),cx,y+92);y+=120;}
-    const m0=ent[0];if(!m0)return;y+=50;drawMedalIcon(x,cx,y+120,92,m0.rank);
+    const m0=ent[0];if(!m0)return;y+=50;drawMedalIcon(x,cx,y+120,92,m0.rank,m0);
     x.fillStyle=P.t1;fitF(x,m0.value,PF.wide,128,mw);x.fillText(m0.value,cx,y+340);
     x.fillStyle=P.acc;x.font=PF.uiB(44);x.fillText(ellip(x,m0.title,mw),cx,y+400);
     x.fillStyle=P.t2;x.font=PF.ui(30);x.fillText(ellip(x,m0.caption,mw),cx,y+446);y+=480;
-    ent.slice(1).forEach(m=>{x.fillStyle=P.t2;x.globalAlpha=.25;x.fillRect(L,y,mw,2);x.globalAlpha=1;drawMedalIcon(x,L+24,y+56,20,m.rank);
+    ent.slice(1).forEach(m=>{x.fillStyle=P.t2;x.globalAlpha=.25;x.fillRect(L,y,mw,2);x.globalAlpha=1;drawMedalIcon(x,L+24,y+56,20,m.rank,m);
       x.textAlign="right";x.fillStyle=P.t1;x.font=PF.uiB(36);const vw=x.measureText(m.value).width;x.fillText(m.value,L+mw,y+66);
       x.textAlign="left";x.font=PF.ui(34);x.fillText(ellip(x,m.title,mw-70-vw-20),L+64,y+50);x.fillStyle=P.t2;x.font=PF.ui(24);x.fillText(ellip(x,prShort(m),mw-70-vw-20),L+64,y+86);y+=108;});}},
   grid:{h:(n,o)=>96+(o.header?130:0)+Math.ceil(n/(n>1?2:1))*344-24,draw(x,X,Y,w,ent,o,P){
     let y=Y+48;const L=X+48,mw=w-96,cols=ent.length>1?2:1,tw=(mw-24*(cols-1))/cols,th=320;
     if(o.header){x.textAlign="left";x.fillStyle=P.t1;fitF(x,o.ht,PF.uiB,52,mw);x.fillText(o.ht,L,y+54);x.fillStyle=P.t2;x.font=PF.ui(30);x.fillText(ellip(x,o.hs,mw),L,y+96);y+=130;}
     ent.forEach((m,i)=>{const tx=L+(i%cols)*(tw+24),ty=y+Math.floor(i/cols)*(th+24),iw=tw-56;
-      x.fillStyle=P.tile;rrPath(x,tx,ty,tw,th,Math.max(8,o.radius*.7));x.fill();drawMedalIcon(x,tx+52,ty+62,26,m.rank);
+      x.fillStyle=P.tile;rrPath(x,tx,ty,tw,th,Math.max(8,o.radius*.7));x.fill();drawMedalIcon(x,tx+52,ty+62,26,m.rank,m);
       x.textAlign="left";x.fillStyle=P.t1;fitF(x,m.value,PF.wide,64,iw);x.fillText(m.value,tx+28,ty+178);
       x.font=PF.uiB(30);wrap2(x,m.title,iw).forEach((l,j)=>x.fillText(l,tx+28,ty+222+j*34));
       x.fillStyle=P.t2;x.font=PF.mono(20);x.fillText(ellip(x,prShort(m).toUpperCase(),iw),tx+28,ty+296);});}},
@@ -8228,7 +8351,7 @@ const PR_LAYOUTS={
     x.save();x.translate(X+w/2,y+80);x.rotate(-.04);x.textAlign="center";x.fillStyle=P.acc;const t=o.header?o.ht:"New PRs!";fitF(x,t,PFM,92,mw);x.fillText(t,0,0);
     if(o.header){x.fillStyle=P.t2;x.font=PFM(30);x.fillText(ellip(x,o.hs,mw),0,46);}x.restore();y+=150;
     ent.forEach((m,i)=>{x.save();x.translate(L,y);x.rotate(i%2?.012:-.012);x.textAlign="left";
-      x.fillStyle=P.t1;x.font=PFM(40);x.fillText(ellip(x,m.title,mw-60),60,48);drawMedalIcon(x,20,34,20,m.rank);
+      x.fillStyle=P.t1;x.font=PFM(40);x.fillText(ellip(x,m.title,mw-60),60,48);drawMedalIcon(x,20,34,20,m.rank,m);
       x.fillStyle=P.t1;fitF(x,m.value,PFM,66,mw*.62);const vw=x.measureText(m.value).width;x.fillText(m.value,60,124);
       x.strokeStyle=P.acc;x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(56,140);for(let k=0;k<=8;k++)x.lineTo(56+vw*k/8,140+(k%2?-5:4));x.stroke();
       x.fillStyle=P.t2;x.font=PFM(26);x.fillText(ellip(x,prShort(m),mw-vw-100),60+vw+30,120);x.restore();y+=176;});}}
@@ -12428,7 +12551,7 @@ async function drawWrap(W,o){
   x.fillText(cd.big,P,330+60+sz*0.85);let y=330+60+sz*0.85+70;
   x.globalAlpha=.85;x.font=`600 52px ${TXT}`;x.fillText(cd.bigL,P,y);x.globalAlpha=1;y+=90;
   if(cd.bars){const mx=Math.max(...cd.bars.map(b=>b[1]));cd.bars.forEach(([n,v,h])=>{x.font=`600 40px ${TXT}`;x.fillText(n,P,y+40);x.fillStyle=o.bg==="none"?h:"rgba(255,255,255,.9)";const bw=(Wd-2*P-260-200)*(v/mx);if(x.roundRect){x.beginPath();x.roundRect(P+260,y+10,Math.max(bw,10),36,10);x.fill();}else x.fillRect(P+260,y+10,Math.max(bw,10),36);x.fillStyle=ink;x.textAlign="right";x.fillText(fmtTotalDur(v),Wd-P,y+40);x.textAlign="left";y+=80;});y+=30;}
-  if(cd.prs){cd.prs.forEach(m=>{drawMedalIcon(x,P+36,y+20,30,m.rank);x.fillStyle=ink;x.font=`600 42px ${TXT}`;let t=m.label;while(x.measureText(t).width>Wd-2*P-360&&t.length>4)t=t.slice(0,-2);x.fillText(t===m.label?t:t+"…",P+100,y+34);x.textAlign="right";x.font=`800 64px ${NUM}`;x.fillText(m.value,Wd-P,y+38);x.textAlign="left";y+=110;});y+=20;}
+  if(cd.prs){cd.prs.forEach(m=>{drawMedalIcon(x,P+36,y+20,30,m.rank,m);x.fillStyle=ink;x.font=`600 42px ${TXT}`;let t=m.label;while(x.measureText(t).width>Wd-2*P-360&&t.length>4)t=t.slice(0,-2);x.fillText(t===m.label?t:t+"…",P+100,y+34);x.textAlign="right";x.font=`800 64px ${NUM}`;x.fillText(m.value,Wd-P,y+38);x.textAlign="left";y+=110;});y+=20;}
   x.font=`600 48px ${TXT}`;for(const l of cd.lines){x.fillText(l,P,y+48);y+=84;}
   return c;
 }
