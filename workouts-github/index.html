@@ -344,16 +344,15 @@ h2.sec i{width:12px;height:12px;border-radius:3px;background:var(--c)}
 .medal b{font-family:var(--num);font-weight:800;font-size:2rem;display:block;line-height:1;margin-top:4px}
 .medal span{font-size:.78rem;color:var(--muted)}
 .mdimg{flex:none;display:block;object-fit:contain;margin:-6px 0 -2px}
-.insig{position:relative;display:inline-block;flex:none}.insig img{display:block;width:100%;height:100%}
-.insig.holo::after{content:"";position:absolute;inset:0;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;background:linear-gradient(115deg,transparent 25%,rgba(255,110,200,.42) 38%,rgba(110,220,255,.42) 48%,rgba(255,236,130,.4) 58%,transparent 72%);background-size:260% 260%;mix-blend-mode:color-dodge;animation:holo 7s ease-in-out infinite alternate;pointer-events:none}
-.insig.holo.live::after{animation:none;background-position:var(--hx,50%) var(--hy,50%);transition:background-position .2s linear}
-@keyframes holo{from{background-position:0% 10%}to{background-position:100% 90%}}
-@media (prefers-reduced-motion:reduce){.insig.holo::after{animation:none;background-position:40% 40%}}
+.lvring,.svcm{display:block;flex:none;color:var(--ink);overflow:visible}.lvring.lk{color:#8E8E93}
+.lvring.draw .arc{animation:ringIn 1s cubic-bezier(.22,.8,.2,1) both}@keyframes ringIn{from{stroke-dasharray:0 200}to{stroke-dasharray:var(--l) 200}}
+@media (prefers-reduced-motion:reduce){.lvring.draw .arc{animation:none}}
+.lvbig .lvring{margin:0 auto}.unl .lvring{margin:0 auto;color:#fff}
 .medal .mdimg{margin:0 auto 4px}
 .tilt{will-change:transform}.bigt{display:inline-block;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bigt img{pointer-events:none}
 button.lvcoin{background:none;border:0;padding:0;color:inherit;font:inherit}
 .mdbig{position:relative}.mdbig .mdimg{margin:0 auto}
-.rkrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin-top:10px;text-align:center}.rkrow span{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.82rem}.rkrow small{color:var(--muted)}.rkrow .lk img{filter:grayscale(1) brightness(.45)}
+.rkrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin-top:10px;text-align:center}.rkrow span{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.82rem}.rkrow small{color:var(--muted)}.rkrow .lvring{margin-bottom:6px}.rkrow .lk b{color:var(--muted)}
 .mhcard{width:100%;text-align:left;display:block}.mhmap{max-width:300px;margin:10px auto 4px}.mhkey{display:flex;gap:16px;justify-content:center;font-size:.78rem;color:var(--muted)}.mhkey i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.mhcard .chev{color:var(--muted);font-size:1.3rem;line-height:1}
 .mhrow{padding:12px 0;border-top:1px solid var(--line)}.mhrow:first-child{border-top:0}.mhrow .row2{display:flex;justify-content:space-between;align-items:baseline}.mhst{font-size:.78rem;font-weight:600;color:var(--muted)}.mhst.over{color:#FF5A4F}.mhst.good{color:var(--accent)}.mhbar{position:relative;display:flex;height:8px;border-radius:4px;background:var(--chip);margin:8px 0 6px}.mhbar i{height:100%}.mhbar i:first-child{border-radius:4px 0 0 4px}.mhbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);border-radius:1px}
 .wpw{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.wpd{background:var(--chip);border:0;border-radius:12px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:82px;color:var(--ink)}.wpd small{color:var(--muted);font-weight:600;font-size:.74rem}.wpd.now{box-shadow:inset 0 0 0 1.5px var(--accent)}.wpd.now small{color:var(--accent)}.wpd.past{background:none}
@@ -361,7 +360,7 @@ button.lvcoin{background:none;border:0;padding:0;color:inherit;font:inherit}
 .wpstep{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.wpstep b{flex:1}.wpstep .num{min-width:22px;text-align:center;font-weight:700}.wpstep button{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);color:var(--ink);font-size:1.25rem}.wpi{border-top:1px solid var(--line);padding:6px 0 10px}.wpoff{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.wpoff .tchip{padding:10px 0;justify-content:center;text-align:center}
 .yrs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -20px 0;padding:0 calc(50% - 112px);scrollbar-width:none;overscroll-behavior-x:contain}.yrs::-webkit-scrollbar{display:none}.yrsl{flex:0 0 264px;aspect-ratio:9/16;scroll-snap-align:center;border-radius:18px;overflow:hidden;background:var(--chip);display:grid;place-items:center;color:var(--muted)}.yrsl img{width:100%;height:100%;display:block}
 .yrdots{display:flex;justify-content:center;gap:6px;margin:12px 0 4px}.yrdots i{width:6px;height:6px;border-radius:50%;background:var(--chip)}.yrdots i.on{background:var(--ink)}
-.hwlv{background:none;border:0;padding:0;width:44px;height:44px;display:grid;place-items:center}.hwlv img{display:block}
+.hwlv{background:none;border:0;padding:0;width:44px;height:44px;display:grid;place-items:center}
 .hw{background:var(--surface);border-radius:20px;padding:14px 14px 4px;margin-bottom:14px}.hws{display:grid;grid-template-columns:repeat(7,1fr)}.hwd{background:none;border:0;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink);min-height:62px}.hwd small{color:var(--muted);font-size:.78rem;font-weight:600}.hwd.now small{color:var(--accent);font-weight:700}
 .hwn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px 16px}.hwn .tx{min-width:0}.hwn small{display:block;color:var(--muted);font-size:.8rem}.hwn b{font-size:1.22rem;letter-spacing:-.01em;line-height:1.25;text-wrap:balance}.hwn .btn.go{flex:none;width:auto;background:var(--accent);color:var(--on-accent);border:0;border-radius:99px;min-height:44px;padding:0 22px}.hwnx{color:var(--muted);font-size:.84rem;text-align:right}
 .hwf{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line)}.hwf button{background:none;border:0;color:var(--muted);font-size:.84rem;padding:13px 2px;min-height:44px;text-align:left;font-variant-numeric:tabular-nums}
@@ -1139,7 +1138,7 @@ h2.sec{font-family:var(--display);font-weight:700;letter-spacing:-.015em}
 .k3.k3sm{--ink:#2A1B00}
 .k3.k3sm .k3-sh{display:none}
 .lvcoin{display:grid;justify-items:center;gap:4px}
-.lvcoin span{font-size:.7rem;font-weight:600;color:var(--muted)}
+.lvcoin>span{font-size:.7rem;font-weight:600;color:var(--muted)}
 .acc3d{padding:18px 0 26px}
 .acc3d+.k3hint{margin-top:-6px}
 .k3hint{font-size:.78rem;color:var(--muted);margin:0 0 8px}
@@ -3643,7 +3642,7 @@ function renderLog(){
   const qq=logQ.trim().toLowerCase(),list=live().filter(s=>(filter==="all"||s.type===filter)&&(!placeFilter||s.placeId===placeFilter)&&(!qq||searchText(s).includes(qq))).sort((a,b)=>chrono(b,a));
   let html=viewer?`<div class="top"><h1>${esc(viewer.name?viewer.name+"'s":"Shared")} workouts</h1><div class="topr"><button class="lvpill" data-go="trophies">Level ${L}</button></div></div>
   <div class="banner">${viewer.shared?"You're viewing a shared workout log. It's read-only. Refresh the page to see anything new they've logged.":"Nothing has been shared here yet. The owner can turn on sharing in Settings."}</div>`
-  :`<div class="top"><h1>Workouts</h1><div class="topr"><button class="hwlv" data-go="trophies" aria-label="Level ${L}, ${rankOf(L)}. Open Trophies"><img src="${insigniaURL(L,42)}" width="42" height="42" alt=""></button>${live().length?`<button class="iconbtn" data-logmode="${logMode==="cal"?"list":"cal"}" aria-label="${logMode==="cal"?"Show list":"Show calendar"}">${icon(logMode==="cal"?"log":"calendar")}</button>`:""}<button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div></div>
+  :`<div class="top"><h1>Workouts</h1><div class="topr"><button class="hwlv" data-go="trophies" aria-label="Level ${L}, ${rankOf(L)}. Open Trophies">${insigniaHTML(L,40)}</button>${live().length?`<button class="iconbtn" data-logmode="${logMode==="cal"?"list":"cal"}" aria-label="${logMode==="cal"?"Show list":"Show calendar"}">${icon(logMode==="cal"?"log":"calendar")}</button>`:""}<button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div></div>
   ${!viewer&&logMode!=="cal"&&!logSearch?homeTop():""}${live().length&&logMode!=="cal"&&!logSearch&&(viewer||!["focus","week"].includes(homeLay()))?weekStrip():""}${!viewer&&logMode!=="cal"&&!logSearch&&homeLay()!=="week"?leagueStrip():""}
   ${logSearch?`<div class="lsearch"><span class="lsi">${icon("search")}</span><input id="lq" type="search" placeholder="Search titles, places, lifts, problems" value="${esc(logQ)}" autocomplete="off" enterkeyhint="search" aria-label="Search workouts"><button class="lsx" data-act="lsclose" aria-label="Close search">${icon("close")}</button></div>${qq?`<p class="lscount">${list.length} ${list.length===1?"workout":"workouts"} match</p>`:""}`:""}
 `;
@@ -3734,9 +3733,8 @@ function renderChart(all){
 
 function levelBlock(xp){
   const L=levelOf(xp),a=xpForLevel(L),b=xpForLevel(L+1),pct=Math.min(100,(xp-a)/(b-a)*100),c=getC(),sv=svcList();
-  return `<div class="level"><button class="lvcoin" data-act="insig" aria-label="Level ${L}, ${rankOf(L)}. See every rank">${insigniaHTML(L,96,"tilt")}<span>Level</span></button>
-    <div><div class="rank" style="display:flex;align-items:center;gap:8px">${rankOf(L)}${viewer?"":wornBadge(24)}</div>${(()=>{const T=allTitles(c),t=settings.title&&T.some(x=>x.t===settings.title)?settings.title:null;return T.length||(c.ctx.drops||[]).length?`<button class="ttl" data-act="titles">${t?`🎖 ${esc(t)}`:`🎖 ${T.length} title${T.length===1?"":"s"} · pick one`}</button>`:"";})()}<div class="xpbar"><span id="xpfill" style="width:${pct}%"></span></div>
-    <div class="xpinfo">${(b-xp).toLocaleString()} XP to level ${L+1}. ${c.xpTotal.toLocaleString()} lifetime XP.</div></div></div>
+  return `<div class="level"><button class="lvcoin" data-act="insig" aria-label="Level ${L}, ${rankOf(L)}. See every rank">${insigniaHTML(L,92,{draw:true})}<span>Level</span></button>
+    <div><div class="rank" style="display:flex;align-items:center;gap:8px">${rankOf(L)}${viewer?"":wornBadge(24)}</div>${(()=>{const T=allTitles(c),t=settings.title&&T.some(x=>x.t===settings.title)?settings.title:null;return T.length||(c.ctx.drops||[]).length?`<button class="ttl" data-act="titles">${t?`🎖 ${esc(t)}`:`🎖 ${T.length} title${T.length===1?"":"s"} · pick one`}</button>`:"";})()}<div class="xpinfo" style="margin-top:4px">${(b-xp).toLocaleString()} XP to level ${L+1}. ${c.xpTotal.toLocaleString()} lifetime XP.</div></div></div>
     ${viewer?"":(()=>{const WG=+(settings.wkGoalXP||0),wk=weekKey(keyOf(new Date())),lw=keyOf(addDays(parseDate(wk),-7)),now=(c.ctx.wkXP||{})[wk]||0,H=c.ctx.wkHit||{},run=H[wk]||H[lw]?c.ctx.wkRun||0:0;
       return `<div class="ins" style="margin-top:10px"><div class="row2"><div><h3>Weekly XP goal</h3><div class="xpinfo">${WG?`${now.toLocaleString()} of ${WG.toLocaleString()} XP this week${run>1?` · ${run} weeks in a row`:""}`:"Hit a weekly target for bonus XP and a streak"}</div></div><button class="chip" data-act="wkgoal">${WG?"Change":"Set a goal"}</button></div>${WG?`<div class="xpbar" style="margin-top:8px"><span style="width:${Math.min(100,now/WG*100)}%"></span></div>`:""}</div>`;})()}
     ${sv.length||L>=SVC_LV?`<div class="ins" style="margin-top:10px"><div class="row2"><div><h3>Service medals</h3><div class="xpinfo">${sv.length?`${sv.length} earned`:`Unlocked at level ${SVC_LV}`}</div></div>${L>=SVC_LV&&!viewer?`<button class="chip" data-act="service" style="background:var(--gold);color:#fff">Claim ${new Date().getFullYear()} medal</button>`:""}</div>
@@ -5392,9 +5390,8 @@ function openForm(existing,preset){
   draw();
 }
 
-/* ================= 3D medals, unlock celebration, tilt ================= */
+/* ================= 3D medals, unlock celebration ================= */
 const reduceMo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LV_METAL=["#FFE7A8","#B9821F"];
 function shadeHex(h,k){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return "#"+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,"0")).join("");}
 /* A coin built from real 3D planes: front face, engraved back face, and a ring of edge slices. */
 function medal3D(o){
@@ -5408,21 +5405,13 @@ function medal3D(o){
     <div class="k3-f k3-front"><div class="k3-in">${face}</div><div class="k3-gl"></div></div>
     <div class="k3-f k3-back"><div class="k3-in k3-eng">${o.back||""}</div><div class="k3-gl"></div></div></div></div>`;
 }
-/* Gyroscope: one shared listener, read by every live medal. */
-const gyro={x:0,y:0,on:false,asked:false,base:null};
-function gyroStart(){
-  if(gyro.on||typeof DeviceOrientationEvent==="undefined"||reduceMo())return;
-  const go=()=>{gyro.on=true;addEventListener("deviceorientation",e=>{if(e.gamma==null)return;if(gyro.base==null)gyro.base=e.beta;gyro.x=Math.max(-28,Math.min(28,e.gamma))*.9;gyro.y=-Math.max(-24,Math.min(24,(e.beta-gyro.base)))*.6;},{passive:true});};
-  if(typeof DeviceOrientationEvent.requestPermission==="function"){if(gyro.asked)return;gyro.asked=true;DeviceOrientationEvent.requestPermission().then(s=>{if(s==="granted")go();}).catch(()=>{});}
-  else go();
-}
-/* Drag to spin with momentum, spring back to the nearest face, follow the phone's tilt when idle. */
+/* Drag to spin with momentum, spring back to the nearest face. */
 function m3Spin(root,o={}){
   if(!root||root.dataset.live)return;root.dataset.live="1";
   const rr=root.querySelector(".k3-r"),alive=o.alive||(()=>root.isConnected),RMo=reduceMo();
-  let ry=o.intro&&!RMo?-(o.turns||1.5)*360:0,rx=0,vy=0,drag=false,lx=0,ly=0,lt=0,gx=0,gy=0,last=performance.now(),t0=o.intro&&!RMo?performance.now():0,y0=ry,moved=0;
-  const paint=()=>{const Y=ry+gx,X=rx+gy;rr.style.transform=`rotateX(${X.toFixed(2)}deg) rotateY(${Y.toFixed(2)}deg)`;root.style.setProperty("--a",(Y*.8).toFixed(1)+"deg");root.style.setProperty("--gx",(50-Math.sin(Y*Math.PI/180)*55-X*.8).toFixed(1)+"%");};
-  root.addEventListener("pointerdown",e=>{drag=true;moved=0;lx=e.clientX;ly=e.clientY;lt=performance.now();vy=0;t0=0;gyroStart();try{root.setPointerCapture(e.pointerId);}catch(_){}root.classList.add("grab");});
+  let ry=o.intro&&!RMo?-(o.turns||1.5)*360:0,rx=0,vy=0,drag=false,lx=0,ly=0,lt=0,last=performance.now(),t0=o.intro&&!RMo?performance.now():0,y0=ry,moved=0;
+  const paint=()=>{const Y=ry,X=rx;rr.style.transform=`rotateX(${X.toFixed(2)}deg) rotateY(${Y.toFixed(2)}deg)`;root.style.setProperty("--a",(Y*.8).toFixed(1)+"deg");root.style.setProperty("--gx",(50-Math.sin(Y*Math.PI/180)*55-X*.8).toFixed(1)+"%");};
+  root.addEventListener("pointerdown",e=>{drag=true;moved=0;lx=e.clientX;ly=e.clientY;lt=performance.now();vy=0;t0=0;try{root.setPointerCapture(e.pointerId);}catch(_){}root.classList.add("grab");});
   root.addEventListener("pointermove",e=>{if(!drag)return;const now=performance.now(),dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);ry+=dx*.55;rx=Math.max(-35,Math.min(35,rx-dy*.35));vy=dx*.55*16/Math.max(8,now-lt);lx=e.clientX;ly=e.clientY;lt=now;});
   const up=()=>{if(!drag)return;drag=false;root.classList.remove("grab");if(moved<6){vy=RMo?0:26;haptic("light");}else if(Math.abs(vy)>4)haptic("light");};
   root.addEventListener("pointerup",up);root.addEventListener("pointercancel",up);
@@ -5432,7 +5421,6 @@ function m3Spin(root,o={}){
     const dt=Math.min(50,now-last)/16.67;last=now;
     if(t0){const p=Math.min(1,(now-t0)/(o.introMs||1500)),e=1-Math.pow(1-p,4);ry=y0*(1-e);if(p>=1){t0=0;ry=0;}}
     else if(!drag){vy*=Math.pow(.955,dt);ry+=vy*dt;if(Math.abs(vy)<7){const tg=Math.round(ry/180)*180;vy+=(tg-ry)*.045*dt;vy*=Math.pow(.86,dt);}rx+=(0-rx)*(1-Math.pow(.86,dt));}
-    gx+=(gyro.x-gx)*.1;gy+=(gyro.y-gy)*.1;
     paint();requestAnimationFrame(frame);
   };
   paint();requestAnimationFrame(frame);
@@ -5475,15 +5463,15 @@ function showUnlocks(items,onDone){
     ov.style.setProperty("--g",it.c1);ov.style.setProperty("--g2",it.c2);
     ov.innerHTML=`<div class="unl-glow"></div><div class="unl-in" aria-live="polite">
       <p class="unl-ey">${esc(it.eyebrow)}</p>
-      <div class="unl-m">${medal3D({...it,size:sz,label:it.title})}</div>
+      <div class="unl-m">${it.num!=null?insigniaHTML(it.num,sz,{p:1,draw:true}):medal3D({...it,size:sz,label:it.title})}</div>
       <h2 class="unl-t">${esc(it.title)}</h2>
       <p class="unl-d">${esc(it.desc)}</p>
       ${it.chip?`<span class="unl-chip" style="background:${it.chipBg||"rgba(255,255,255,.12)"}">${esc(it.chip)}</span>`:""}
-      <p class="unl-h">Drag the medal to spin it. Tilt your phone to catch the light.</p>
+      ${it.num!=null?"":`<p class="unl-h">Drag the medal to spin it.</p>`}
       <button class="btn primary unl-b">${i<items.length-1?"Next":"Continue"}</button>
       ${items.length>1?`<div class="unl-dots" aria-hidden="true">${items.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>`:""}</div>`;
     void ov.offsetWidth;ov.classList.add("open");
-    const m=ov.querySelector(".k3");m3Spin(m,{intro:true,turns:it.num!=null?2:1.5,introMs:1500});
+    const m=ov.querySelector(".k3,.lvring");if(it.num==null)m3Spin(m,{intro:true,turns:1.5,introMs:1500});
     const rc=m.getBoundingClientRect();
     setTimeout(()=>confetti3D(ov,[it.c1,it.c2,"#CDF54A","#FFFFFF",shadeHex(it.c1,.3)],{x:rc.left+rc.width/2,y:rc.top+rc.height/2}),420);
     setTimeout(()=>haptic("success"),420);
@@ -5495,7 +5483,7 @@ function showUnlocks(items,onDone){
 }
 function unlockItems(r,L0,L1,xpGained,dk){
   const c=getC(),out=[],today=fmtDate(dk||keyOf(new Date()),{month:"short",day:"numeric",year:"numeric"});
-  if(L1>L0)out.push({eyebrow:"Level up",title:`Level ${L1}`,desc:`You're now ${rankOf(L1)}. ${(xpForLevel(L1+1)-c.xp).toLocaleString()} XP to level ${L1+1}.`,num:L1,c1:LV_METAL[0],c2:LV_METAL[1],ink:"#2A1B00",back:`${esc(rankOf(L1))}<br><span>${today}</span>`,chip:`+${xpGained} XP this workout`,chipBg:"rgba(244,182,63,.22)"});
+  if(L1>L0)out.push({eyebrow:"Level up",title:`Level ${L1}`,desc:`You're now ${rankOf(L1)}. ${(xpForLevel(L1+1)-c.xp).toLocaleString()} XP to level ${L1+1}.`,num:L1,c1:RANK_COL[rankOf(L1)].slice(-1)[0],c2:RANK_COL[rankOf(L1)][0],chip:`+${xpGained} XP this workout`,chipBg:"rgba(255,255,255,.14)"});
   const acc=r.acc||[],max=L1>L0?4:5;
   acc.slice(0,max).forEach((A,k)=>{const t=tierOf(A.xp),more=k===max-1&&acc.length>max?` Plus ${acc.length-max} more in Trophies.`:"";
     out.push({eyebrow:"Accolade unlocked",title:A.name,desc:A.desc+"."+more,icon:A.icon,c1:t[3],c2:t[2],back:`${esc(A.name)}<br><span>${today}</span>`,chip:`${t[1]}, ${A.xp||100} XP`,chipBg:t[2]});});
@@ -5514,7 +5502,7 @@ function celebrate(id,beforeXP){
   openSheet(`<div class="celeb" style="--c:${col(s.type)}">
     <p class="sub" style="margin:0">${esc(titleOf(s))} saved</p>
     <div class="big">+${r.xp} XP</div>
-    ${L1>L0?`<div style="margin:6px 0 2px">${insigniaHTML(L1,110)}</div>`:""}<div class="rank" style="font-size:1.4rem">Level ${L1}, ${rankOf(L1)}</div>
+    ${L1>L0?`<div style="margin:6px 0 2px">${insigniaHTML(L1,110,{draw:true})}</div>`:""}<div class="rank" style="font-size:1.4rem">Level ${L1}, ${rankOf(L1)}</div>
     <div class="xpbar" style="max-width:340px;margin:10px auto 6px"><span id="cxp" style="width:${startPct}%"></span></div>
     <div class="xpinfo">${(b-c.xp).toLocaleString()} XP to level ${L1+1}</div>
     ${L1>L0?`<div class="lvup">Level up! You reached level ${L1}</div>`:""}
@@ -7540,14 +7528,14 @@ function openSettings(sub){
   const v=x=>x==null?"":x;
   const htIn=b.height?Math.round(b.height/2.54):null;
   const circuitHTML=()=>circuit.map((c,i)=>`<div class="circ"><input type="color" data-ci="${i}" value="${c.color}" aria-label="Color"><input type="text" data-cn="${i}" value="${esc(c.name)}" maxlength="20" aria-label="Color name"><button class="x" data-cu="${i}" aria-label="Move easier">↑</button><button class="x" data-cr="${i}" aria-label="Remove">×</button></div>`).join("");
-  const wt0=settings.wt,tiltOn=()=>{try{return localStorage.getItem("workouts-tilt")!=="0"&&(TILT.on||!tiltNeedsAsk());}catch(e){return false;}},hasTilt=typeof DeviceOrientationEvent!=="undefined"&&"ontouchstart" in window;
+  const wt0=settings.wt;
   const L=levelOf(getC().xp),lb=settings.lastBackup?Math.floor((Date.now()-settings.lastBackup)/864e5):null,chev=`<svg class="s2c" viewBox="0 0 8 14" width="7" height="12" aria-hidden="true"><path d="M1.5 1.5L6.5 7l-5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const go=(p,name,val,ic,c)=>`<button type="button" class="s2r" data-sgo="${p}">${ic?`<i style="--c:${c}">${icon(ic)}</i>`:""}<b>${name}</b><span>${val||""}</span>${chev}</button>`,tg=(id,name,on)=>`<button type="button" class="s2r" id="${id}" role="switch" aria-checked="${!!on}"><b>${name}</b><u></u></button>`;
   const panel=(k,title,body)=>`<div data-sp="${k}" hidden><div class="s2h"><button type="button" class="s2b" data-sgo="main" aria-label="Back to settings"><svg viewBox="0 0 10 16" width="9" height="15" aria-hidden="true"><path d="M8.5 1.5L2 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h3>${title}</h3></div>${body}</div>`;
   openSheet(`<div data-sp="main"><h3>Settings</h3>
-    <button type="button" class="s2p" data-sgo="body"><img src="${insigniaURL(L,54)}" width="54" height="54" alt=""><span><b>${esc(b.name||"Add your name")}</b><small>${rankOf(L)}, level ${L}</small></span><em>Edit</em>${chev}</button>
+    <button type="button" class="s2p" data-sgo="body">${insigniaHTML(L,50)}<span><b>${esc(b.name||"Add your name")}</b><small>${rankOf(L)}, level ${L}</small></span><em>Edit</em>${chev}</button>
     <div class="s2g">${go("body","Body and heart rate",[b.weight?`${round(toDispWt(b.weight),1)} ${wU()}`:"",b.mhr?`${b.mhr} bpm`:""].filter(Boolean).join(", ")||"Not set","timer","var(--run)")}${go("units","Units",`${dU()}, ${wU()}`,"run","var(--ride)")}${go("grades","Bouldering grades",`${circuit.length} colors`,"climb","var(--climb)")}</div>
-    <div class="s2g">${tg("s-uisnd","App sounds",UIS.on())}${tg("s-nudge","Rest-day nudges",settings.restNudge)}${hasTilt?tg("s-tilt","Tilt medals with my phone",tiltOn()):""}</div>
+    <div class="s2g">${tg("s-uisnd","App sounds",UIS.on())}${tg("s-nudge","Rest-day nudges",settings.restNudge)}</div>
     <div class="s2g"><button type="button" class="s2r" id="s-lab"><b>Look and share designs</b><span></span>${chev}</button><button type="button" class="s2r" id="s-widget"><b>Home screen widget</b><span>${wgCfg().token?"Connected":"Set up"}</span>${chev}</button>${go("share","Share with friends",share.on?"On":"Off")}${go("backup","Back up and restore",lb==null?"Never":lb===0?"Today":lb===1?"Yesterday":`${lb} days ago`)}<button type="button" class="s2r" id="s-holds"><b>Hold finder training data</b><span>${settings.holdData?"On":"Off"}</span>${chev}</button></div>
     <p class="hint" style="text-align:center">Changes save as you make them.</p><div class="row"><button class="btn" id="scl">Done</button></div></div>
     <div class="err" id="serr"></div>
@@ -7618,7 +7606,6 @@ ${window.STANDALONE?`</div>`:""}`)}
   document.querySelectorAll("#sheet [data-sp]:not([data-sp='main']):not([data-sp='backup'])").forEach(p=>p.addEventListener("change",()=>save()));
   $("b-sex").addEventListener("click",()=>save());["u-d","u-w"].forEach(id=>$(id).addEventListener("click",()=>{if(units.dist!==settings.dist||units.wt!==settings.wt){save();openSettings("units");}}));
   document.querySelectorAll("#sheet [data-sgo]").forEach(x=>x.onclick=()=>{const k=x.dataset.sgo;if(k==="main"){if(!save())return;openSettings();return;}show(k);});
-  if($("s-tilt"))$("s-tilt").onclick=async()=>{if(tiltOn()){try{localStorage.setItem("workouts-tilt","0");}catch(e){}tiltSet(0,0);}else{try{localStorage.setItem("workouts-tilt","1");}catch(e){}await tiltAsk();}if($("s-tilt"))$("s-tilt").setAttribute("aria-checked",tiltOn());};
   if(sub)show(sub);
   $("bcsv").onclick=()=>exportCSV();
   $("bfile").onclick=()=>saveBackupFile();
@@ -8062,29 +8049,27 @@ function mdDrawPR(x,cx,cy,r,rank,m){
 }
 // medal pictures for the app's lists, drawn once per look
 const MD_IMG=new Map();
-try{if(!document.fonts.check(`800 40px "Barlow Condensed"`))Promise.all([document.fonts.load('800 40px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"')]).then(f=>{if(!f[0].length)return;MD_IMG.clear();INS_IMG.clear();MO_IMG.clear();if(!$("scrim").classList.contains("open"))render();}).catch(()=>{});}catch(e){}
+try{if(!document.fonts.check(`800 40px "Barlow Condensed"`))Promise.all([document.fonts.load('800 40px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"')]).then(f=>{if(!f[0].length)return;MD_IMG.clear();MO_IMG.clear();if(!$("scrim").classList.contains("open"))render();}).catch(()=>{});}catch(e){}
 function mdImg(m,rank,px,extra){const k=m?mdKind(m):{big:String(rank)},key=[rank,k.big,k.small,k.face,k.sport,px].join("|");let u=MD_IMG.get(key);
   if(!u){const S=3,c=document.createElement("canvas"),h=px*1.45;c.width=px*S;c.height=Math.round(h*S);const x=c.getContext("2d");x.scale(S,S);const r=px*.43;mdDrawPR(x,px/2,h-r-px*.04,r,rank,m);u=c.toDataURL("image/png");MD_IMG.set(key,u);}
   return `<img class="mdimg" src="${u}" width="${px}" height="${Math.round(px*1.45)}" alt="${rank===1?"Gold":rank===2?"Silver":"Bronze"} medal"${extra||""}>`;}
-// ---- rank insignia: shape and metal change at each rank, chevrons fill within it ----
-const RANK_MET={Rookie:["#F2C7A5","#B9764A","#6E3B1C","#3A1C0A"],Regular:["#FFD9BA","#CF8650","#8A4720","#4A2310"],Contender:["#FBFCFD","#C4CBD3","#7D8792","#2E343B"],Athlete:["#FFF1BF","#E8BE4E","#A8761A","#4E3304"],Veteran:["#F4F7FA","#D7DEE6","#9AA6B3","#2B3138"],Elite:["#7A7F8C","#2A2D35","#0E0F13","#F2C45A"],Legend:["#3B2E5A","#191326","#08060E","#F6D77A"]};
-function insigniaPath(x,cx,cy,r,tier){const pts=[0,0,6,6,8,8,12][tier];x.beginPath();
-  if(tier<2){x.moveTo(cx,cy-r);x.lineTo(cx+r*.86,cy-r*.62);x.lineTo(cx+r*.86,cy+r*.1);x.quadraticCurveTo(cx+r*.8,cy+r*.75,cx,cy+r);x.quadraticCurveTo(cx-r*.8,cy+r*.75,cx-r*.86,cy+r*.1);x.lineTo(cx-r*.86,cy-r*.62);x.closePath();}
-  else{for(let k=0;k<pts*2;k++){const a=-Math.PI/2+k*Math.PI/pts,rr=k%2?r*(tier>=5?.84:.9):r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}x.closePath();}}
-function drawInsignia(x,cx,cy,r,L){const rk=rankOf(L),i=RANKS.findIndex(z=>z[1]===rk),lo0=RANKS[i][0],hi0=i>0?RANKS[i-1][0]:lo0+10,[a,b,c,ink]=RANK_MET[rk]||RANK_MET.Rookie,tier=6-i,dark=tier>=5;
-  x.save();x.shadowColor="rgba(0,0,0,.4)";x.shadowBlur=r*.2;x.shadowOffsetY=r*.06;
-  let g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,c);insigniaPath(x,cx,cy,r,tier);x.fillStyle=g;x.fill();x.shadowColor="transparent";x.lineWidth=r*.04;x.strokeStyle=dark?ink:c;x.stroke();
-  const ri=r*.66;g=x.createLinearGradient(cx-ri,cy-ri,cx+ri,cy+ri);g.addColorStop(0,c);g.addColorStop(.6,b);g.addColorStop(1,a);x.beginPath();x.arc(cx,cy-r*.02,ri,0,Math.PI*2);x.fillStyle=g;x.fill();x.lineWidth=r*.025;x.strokeStyle=dark?ink+"AA":"rgba(255,255,255,.5)";x.stroke();
-  const fs=Math.round(ri*(String(L).length>2?.8:1.0));x.font=`800 ${fs}px ${MD_FAM}`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=dark?"rgba(0,0,0,.6)":"rgba(255,255,255,.5)";x.fillText(L,cx,cy-r*.06+Math.max(1,r*.015));x.fillStyle=ink;x.fillText(L,cx,cy-r*.06);
-  const span=Math.max(1,hi0-lo0),n=Math.max(0,Math.min(5,Math.ceil((L-lo0+1)/span*5)));
-  if(r>=18)for(let k=0;k<n;k++){const yy=cy+r*.74-k*r*.1;x.beginPath();x.moveTo(cx-r*.22,yy);x.lineTo(cx,yy-r*.07);x.lineTo(cx+r*.22,yy);x.lineWidth=r*.04;x.lineCap="round";x.strokeStyle=dark?ink:a;x.stroke();}
-  x.save();insigniaPath(x,cx,cy,r,tier);x.clip();x.globalCompositeOperation="screen";g=x.createLinearGradient(cx-r,cy-r,cx+r*.3,cy+r*.5);g.addColorStop(.35,"rgba(255,255,255,0)");g.addColorStop(.47,`rgba(255,255,255,${dark?.18:.32})`);g.addColorStop(.58,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore();
-  x.restore();return rk;}
-const INS_IMG=new Map();
-function insigniaURL(L,px){const key=L+"|"+px;let u=INS_IMG.get(key);if(!u){const S=3,c=document.createElement("canvas");c.width=c.height=px*S;const x=c.getContext("2d");x.scale(S,S);drawInsignia(x,px/2,px/2,px*.46,L);u=c.toDataURL("image/png");INS_IMG.set(key,u);}return u;}
-// the insignia as HTML; Legend gets a holographic sheen that follows the phone's tilt (or drifts on its own)
-function insigniaHTML(L,px,cls){const u=insigniaURL(L,px),leg=rankOf(L)==="Legend";
-  return `<span class="insig${leg?" holo":""}${cls?" "+cls:""}" style="width:${px}px;height:${px}px;--m:url(${u})"><img src="${u}" width="${px}" height="${px}" alt="Level ${L} ${rankOf(L)} insignia"></span>`;}
+// ---- level ring: one thin circle in the rank's colour. The arc is your XP toward the next level, so it closes as you level up ----
+const RANK_COL={Rookie:["#8E8E93","#D1D1D6"],Regular:["#00B8AE","#6CEBE3"],Contender:["#0A7BFF","#5AC8FA"],Athlete:["#9A4DFF","#DA9BFF"],Veteran:["#FF2D55","#FF7A93"],Elite:["#FF8A00","#FFD426"],Legend:["#BF5AF2","#FF375F","#FFD60A"]};
+const RING_FF='ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif';
+const lvPart=L=>{try{const xp=getC().xp;if(levelOf(xp)!==L)return 1;const a=xpForLevel(L),b=xpForLevel(L+1);return Math.max(0,Math.min(1,(xp-a)/(b-a)));}catch(e){return 1;}};
+let ringN=0;
+/* o.p: how full (0 to 1; the current level fills itself in), o.lock: not reached yet, o.draw: the arc draws itself in */
+function insigniaHTML(L,px,o={}){
+  const rk=rankOf(L),C=RANK_COL[rk],id="rg"+(++ringN),p=o.lock?0:o.p!=null?o.p:lvPart(L),sw=px<50?7.5:px<80?6:4.6,r=50-sw/2-.5,n=String(L).length,fs=n>2?31:n>1?41:46;
+  const arc=p>=.995?100:p>0?Math.max(2.5,p*100):0;
+  return `<svg class="lvring${o.draw?" draw":""}${o.lock?" lk":""}" viewBox="0 0 100 100" width="${px}" height="${px}" role="img" aria-label="Level ${L}, ${rk}"><defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0">${C.map((c,i)=>`<stop offset="${i/(C.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient></defs>
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="${o.lock?"#8E8E93":`url(#${id})`}" stroke-opacity=".24" stroke-width="${sw}"/>
+    ${arc?`<circle class="arc" cx="50" cy="50" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${sw}"${arc<100?` stroke-linecap="round"`:""} pathLength="100" stroke-dasharray="${arc>=100?"102 0":`${arc.toFixed(1)} 200`}" style="--l:${arc>=100?102:arc.toFixed(1)}" transform="rotate(-90 50 50)"/>`:""}
+    <text x="50" y="${(50+fs*.355).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" letter-spacing="-1" font-family='${RING_FF}' fill="currentColor">${L}</text></svg>`;}
+/* the same ring on a canvas, for pictures */
+function drawInsignia(x,cx,cy,r,L){const C=RANK_COL[rankOf(L)],w=r*.1,R=r-w/2,g=x.createLinearGradient(cx-r,cy+r,cx+r,cy-r);C.forEach((c,i)=>g.addColorStop(i/(C.length-1),c));
+  x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle="#0B0B0D";x.fill();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.lineWidth=w;x.strokeStyle=g;x.stroke();
+  const n=String(L).length,fs=Math.round(r*(n>2?.62:n>1?.84:.94));x.font=`700 ${fs}px ${RING_FF}`;x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#fff";x.fillText(L,cx,cy+fs*.355);x.restore();return rankOf(L);}
 // ---- month medals: one per month you trained; ticks for each day, raised and coloured on training days ----
 function monthData(){const M=new Map();for(const s of live()){const k=String(s.date).slice(0,7);if(!M.has(k))M.set(k,{key:k,days:new Map(),n:0,dur:0,by:{}});const o=M.get(k);o.n++;o.dur+=s.dur||0;o.by[s.type]=(o.by[s.type]||0)+1;const d=+String(s.date).slice(8,10);if(!o.days.has(d))o.days.set(d,s.type);}
   return [...M.values()].sort((a,b)=>b.key.localeCompare(a.key));}
@@ -8101,12 +8086,12 @@ function monthShelf(){const L=monthData().slice(0,24);if(!L.length)return "";con
   return `<h3 style="margin-top:22px">Month medals</h3><p class="hint" style="margin-top:2px">One for every month you trained. Gold for 20 days or more, silver for 12, bronze below that.</p><div class="moshelf">${L.map(mo=>{const [y,m]=mo.key.split("-").map(Number);return `<button class="mo${mo.key===now?" cur":""}" data-act="momedal" data-mo="${mo.key}"><img src="${monthMedalImg(mo,70)}" width="70" height="101" alt=""><span>${mo.key===now?"So far":`${new Date(y,m-1,1).toLocaleString("en",{month:"short"})} ${y}`}</span></button>`;}).join("")}</div>`;}
 function openMonthMedal(key){const mo=monthData().find(z=>z.key===key);if(!mo)return;const [y,m]=key.split("-").map(Number),name=new Date(y,m-1,1).toLocaleString("en",{month:"long",year:"numeric"}),nd=new Date(y,m,0).getDate();
   let best=0,run=0;for(let k=1;k<=nd;k++){if(mo.days.has(k)){run++;best=Math.max(best,run);}else run=0;}
-  openSheet(`<div style="text-align:center"><img src="${monthMedalImg(mo,170)}" width="170" height="246" alt="${esc(name)} medal" class="tilt bigt" style="margin:0 auto;display:block">${tiltChip()}</div>
+  openSheet(`<div style="text-align:center"><img src="${monthMedalImg(mo,170)}" width="170" height="246" alt="${esc(name)} medal" class="tilt bigt" style="margin:0 auto;display:block"></div>
     <h3 style="text-align:center;margin-top:8px">${esc(name)}</h3><p class="sub" style="text-align:center">${mo.days.size} of ${nd} days trained · ${mo.n} workout${mo.n===1?"":"s"} · ${fmtDur(mo.dur)}</p>
     <div class="tchips" style="justify-content:center">${Object.entries(mo.by).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span class="tchip" style="cursor:default;border-color:${col(t)}">${esc(TYPES[t]||t)} ×${n}</span>`).join("")}</div>
     <p class="hint" style="text-align:center">Longest run of days: ${best}. Each tick round the rim is a day; the raised, coloured ones are days you trained.</p>
     <div class="row"><button class="btn" id="mo-x">Close</button><button class="btn primary" id="mo-sh">Share</button></div>`);
-  tiltDrag(document.querySelector("#sheet .bigt"));if($("tl-ask"))$("tl-ask").onclick=async()=>{await tiltAsk();$("tl-ask")&&$("tl-ask").remove();};
+  tiltDrag(document.querySelector("#sheet .bigt"));
   $("mo-x").onclick=closeSheet;$("mo-sh").onclick=()=>{const o={bg:"dark",size:"story"};imageSheet(name,"Your month medal as a picture.",()=>drawMonthShare(mo,o),`month-${key}.png`,[{label:"Background",key:"bg",opts:[["dark","Dark"],["light","Light"]]},{label:"Size",key:"size",opts:[["story","Story 9:16"],["post","Post 4:5"]]}],[],o,()=>openMonthMedal(key));};}
 async function drawMonthShare(mo,o){try{await document.fonts.load(`800 60px ${MD_FAM}`);}catch(e){}const W=1080,H=o.size==="post"?1350:1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),lt=o.bg==="light",ink=lt?"#121212":"#F4F4F1";
   x.fillStyle=lt?"#EFECE6":"#0E0E10";x.fillRect(0,0,W,H);const [y,m]=mo.key.split("-").map(Number),nd=new Date(y,m,0).getDate();
@@ -12899,29 +12884,17 @@ function questCard(){
 }
 
 /* ================= service medals ================= */
-const SVC_COLORS=[["#E9EEF3","#9AA6B2","Silver"],["#BDEBFF","#4FB6F0","Sky"],["#8FB2FF","#2F5BFF","Blue"],["#D2A8FF","#8E44EC","Purple"],["#FFB3DD","#E0409F","Pink"],["#FF9C92","#E0352F","Red"],["#5A5A5A","#141414","Black"]];
+const SVC_COLORS=[["#F4F4F8","#B4B4BC","Silver","#1C1C1E"],["#8FE4FF","#2FA9E8","Sky","#04263D"],["#4C9DFF","#0A5BF0","Blue","#fff"],["#C084FF","#8A3FE6","Purple","#fff"],["#FF7CC0","#E2338F","Pink","#fff"],["#FF6B60","#D9251B","Red","#fff"],["#3A3A3E","#151517","Black","#fff","#8E8E93"]];
 const SVC_LV=30;const svcList=()=>settings.service||[];
 function svcIndexInYear(i){const L=svcList(),y=L[i].year;return L.slice(0,i+1).filter(x=>x.year===y).length-1;}
 function levelAt(cum,date){const off=svcList().filter(x=>x.date<=date).map(x=>x.xp).pop()||0;return levelOf(Math.max(0,cum-off));}
+/* A service medal is a closed ring around a solid disc: the finished version of the level ring. Color shows how many that year. */
 function serviceMedalSVG(year,ci,size){
-  const c=SVC_COLORS[Math.min(ci,SVC_COLORS.length-1)],v=year%5,id="m"+year+"_"+ci+"_"+Math.random().toString(36).slice(2,6);
-  const cx=50,cy=64;let frame="";
-  const poly=(n,r,rot)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;}).join(" ");
-  if(v===0)frame=`<circle cx="${cx}" cy="${cy}" r="30" fill="url(#g${id})"/>${Array.from({length:24},(_,i)=>{const a=i*Math.PI/12;return `<line x1="${cx+27*Math.cos(a)}" y1="${cy+27*Math.sin(a)}" x2="${cx+31*Math.cos(a)}" y2="${cy+31*Math.sin(a)}" stroke="#7A5A10" stroke-width="1.4"/>`;}).join("")}`;
-  else if(v===1)frame=`<polygon points="${poly(6,32,-Math.PI/2)}" fill="url(#g${id})"/>`;
-  else if(v===2)frame=`<polygon points="${Array.from({length:32},(_,i)=>{const a=-Math.PI/2+i*Math.PI/16,r=i%2?27:34;return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;}).join(" ")}" fill="url(#g${id})"/>`;
-  else if(v===3)frame=`<polygon points="${poly(5,33,-Math.PI/2)}" fill="url(#g${id})" stroke-linejoin="round"/>`;
-  else frame=`<polygon points="${Array.from({length:24},(_,i)=>{const a=-Math.PI/2+i*Math.PI/12,r=i%2?29:33;return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;}).join(" ")}" fill="url(#g${id})"/>`;
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-label="${year} service medal, ${c[2]}">
-    <defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset=".5" stop-color="#E2B33C"/><stop offset="1" stop-color="#A97A12"/></linearGradient>
-    <radialGradient id="e${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></radialGradient></defs>
-    <path d="M30 2 L46 2 L56 40 L44 46 Z" fill="${c[1]}"/><path d="M70 2 L54 2 L44 40 L56 46 Z" fill="${c[1]}" opacity=".85"/>
-    <path d="M36 2 L40 2 L50 38 L48 40 Z" fill="#fff" opacity=".7"/><path d="M64 2 L60 2 L50 38 L52 40 Z" fill="#fff" opacity=".7"/>
-    ${frame}
-    <circle cx="${cx}" cy="${cy}" r="20" fill="url(#e${id})" stroke="#7A5A10" stroke-width="1.5"/>
-    <path d="M${cx} ${cy-12} l3.5 7.2 7.9 1.1 -5.7 5.6 1.4 7.9 -7.1 -3.8 -7.1 3.8 1.4 -7.9 -5.7 -5.6 7.9 -1.1z" fill="#fff" opacity=".92"/>
-    <text x="${cx}" y="${cy+30.5}" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Barlow Condensed,Arial Narrow,sans-serif" fill="#5A3F05">${year}</text>
-  </svg>`;
+  const c=SVC_COLORS[Math.min(ci,SVC_COLORS.length-1)],id="sv"+(++ringN),big=size>=50;
+  return `<svg class="svcm" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${year} service medal, ${c[2]}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="47" fill="none" stroke="${c[4]||`url(#${id})`}" stroke-width="4.5"/><circle cx="50" cy="50" r="38.5" fill="url(#${id})"/>
+    ${big?`<path d="M50 21.5l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="${c[3]}"/>`:""}
+    <text x="50" y="${big?68:63.5}" text-anchor="middle" font-size="${big?35:38}" font-weight="700" letter-spacing="-1" font-family='${RING_FF}' fill="${c[3]}">${String(year).slice(-2)}</text></svg>`;
 }
 function serviceShelf(size){return svcList().map((x,i)=>serviceMedalSVG(x.year,svcIndexInYear(i),size||44)).join("");}
 function openWkGoal(){const c=getC(),wx=c.ctx.wkXP||{},wk=weekKey(keyOf(new Date())),last=[1,2,3,4].map(i=>wx[keyOf(addDays(parseDate(wk),-7*i))]||0),avg=Math.round(last.reduce((a,b)=>a+b,0)/4),sug=Math.max(300,Math.round(avg*1.1/100)*100),cur=+(settings.wkGoalXP||0);
@@ -13838,25 +13811,17 @@ function openYearSlides(y){y=y||new Date().getFullYear();const SL=yearSlides(y);
     if(navigator.canShare&&navigator.canShare({files:F})){try{await navigator.share({files:F});}catch(e){if(e&&e.name==="NotAllowedError")toast("The slides are ready. Tap Share all again.");}}else toast("This browser can't share several images at once. Share them one by one.");};
   $("ys-v").onclick=()=>openYearReview(y);$("ys-x").onclick=closeSheet;}
 
-/* ================= Tilt: medals and the level insignia follow the phone ================= */
-const TILT={on:false,x:0,y:0,raf:0};
-const tiltNeedsAsk=()=>typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function";
-function tiltPaint(){TILT.raf=0;const gx=TILT.x,gy=TILT.y;document.querySelectorAll(".tilt").forEach(e=>{e.style.transform=`perspective(${(e.offsetWidth||90)*5}px) rotateY(${gx.toFixed(1)}deg) rotateX(${gy.toFixed(1)}deg)`;e.style.setProperty("--hx",(50+gx*2.4).toFixed(1)+"%");e.style.setProperty("--hy",(50-gy*2.4).toFixed(1)+"%");e.classList.add("live");});}
-function tiltSet(x,y){try{if(localStorage.getItem("workouts-tilt")==="0"&&!tiltSet.drag){x=0;y=0;}}catch(e){}TILT.x=Math.max(-24,Math.min(24,x));TILT.y=Math.max(-20,Math.min(20,y));if(!TILT.raf)TILT.raf=requestAnimationFrame(tiltPaint);}
-function tiltStart(){if(TILT.on||reduceMo())return;TILT.on=true;let base=null;addEventListener("deviceorientation",e=>{if(e.gamma==null)return;if(base==null)base=e.beta;base+=(e.beta-base)*.01;tiltSet(e.gamma*.8,-(e.beta-base)*.7);},{passive:true});}
-async function tiltAsk(quiet){if(typeof DeviceOrientationEvent==="undefined"||reduceMo())return false;if(!tiltNeedsAsk()){tiltStart();return true;}
-  try{const r=await DeviceOrientationEvent.requestPermission();if(r==="granted"){try{localStorage.setItem("workouts-tilt","1");}catch(e){}tiltStart();gyroStart();return true;}try{localStorage.setItem("workouts-tilt","0");}catch(e){}if(!quiet)toast("Motion is off. You can still tilt medals with your finger.");}catch(e){}return false;}
-// phones that don't ask start straight away; an iPhone that said yes before is asked for again on the first tap, which iOS answers without a prompt while it remembers
-if(!tiltNeedsAsk())tiltStart();else try{if(localStorage.getItem("workouts-tilt")==="1")addEventListener("click",()=>tiltAsk(true),{once:true,capture:true});}catch(e){}
-addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&document.querySelector(".tilt"))tiltSet((e.clientX/innerWidth-.5)*40,-(e.clientY/innerHeight-.5)*30);},{passive:true});
-function tiltDrag(el){if(!el)return;let d=null;el.style.touchAction="none";el.addEventListener("pointerdown",e=>{d=[e.clientX,e.clientY];try{el.setPointerCapture(e.pointerId);}catch(z){}});el.addEventListener("pointermove",e=>{if(d){tiltSet.drag=1;tiltSet((e.clientX-d[0])*.25,-(e.clientY-d[1])*.25);tiltSet.drag=0;}});const up=()=>{if(d){d=null;tiltSet(0,0);}};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);}
-function tiltChip(){let v=null;try{v=localStorage.getItem("workouts-tilt");}catch(e){}return tiltNeedsAsk()&&!TILT.on&&!reduceMo()?`<button class="chip" id="tl-ask" style="margin:10px auto 0;display:block">${v==="0"?"Try motion again":"Tilt with your phone"}</button>`:"";}
+/* ================= Medals you can turn with a finger. No motion sensor, so nothing to allow ================= */
+try{localStorage.removeItem("workouts-tilt");}catch(e){}
+function tiltDrag(el){if(!el)return;let d=null;const set=(x,y)=>{el.style.transform=`perspective(${(el.offsetWidth||90)*5}px) rotateY(${Math.max(-24,Math.min(24,x)).toFixed(1)}deg) rotateX(${Math.max(-20,Math.min(20,y)).toFixed(1)}deg)`;};
+  el.style.touchAction="none";el.addEventListener("pointerdown",e=>{d=[e.clientX,e.clientY];el.style.transition="none";try{el.setPointerCapture(e.pointerId);}catch(z){}});el.addEventListener("pointermove",e=>{if(d)set((e.clientX-d[0])*.25,-(e.clientY-d[1])*.25);});
+  const up=()=>{if(d){d=null;el.style.transition="transform .35s cubic-bezier(.2,.8,.2,1)";set(0,0);}};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);}
 function openInsignia(){const xp=getC().xp,L=levelOf(xp),i=RANKS.findIndex(z=>L>=z[0]),nx=i>0?RANKS[i-1]:null,b=xpForLevel(L+1);
-  openSheet(`<div style="text-align:center;padding-top:14px">${insigniaHTML(L,200,"tilt bigt")}<h3 style="margin-top:18px">${rankOf(L)}, level ${L}</h3><p class="sub">${(b-xp).toLocaleString()} XP to level ${L+1}${nx?`. ${nx[1]} starts at level ${nx[0]}`:". This is the top rank"}.</p>${tiltChip()}</div>
-    <div class="plabel" style="margin-top:20px">Every rank</div><div class="rkrow">${RANKS.slice().reverse().map(([l,n])=>`<span class="${L>=l?"":"lk"}"><img src="${insigniaURL(rankOf(L)===n?L:l,64)}" width="64" height="64" alt=""><b>${n}</b><small>Level ${l}</small></span>`).join("")}</div>
-    <div class="row"><button class="btn primary" id="in-x">Done</button></div>`);$("in-x").onclick=closeSheet;tiltDrag(document.querySelector("#sheet .bigt"));if($("tl-ask"))$("tl-ask").onclick=async()=>{await tiltAsk();$("tl-ask")&&$("tl-ask").remove();};}
-function openMedalView(m,sid){const s=sessions[sid];openSheet(`<div style="text-align:center"><span class="tilt bigt mdbig">${mdImg(m,m.rank,190)}<i></i></span><h3 style="margin-top:12px">${esc(m.title||m.label)}</h3><p class="sub"><b style="color:var(--ink)">${esc(m.value)}</b>${s?` · ${fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"})}`:""}</p><p class="hint">${m.rank===1?"A new best when you set it.":m.rank===2?"Your 2nd best when you set it.":"Your 3rd best when you set it."}</p>${tiltChip()}</div><div class="row"><button class="btn primary" id="mv-x">${s?"Back to the workout":"Done"}</button></div>`);
-  $("mv-x").onclick=()=>s?openDetail(s):closeSheet();tiltDrag(document.querySelector("#sheet .bigt"));if($("tl-ask"))$("tl-ask").onclick=async()=>{await tiltAsk();$("tl-ask")&&$("tl-ask").remove();};}
+  openSheet(`<div style="text-align:center;padding-top:14px"><div class="lvbig">${insigniaHTML(L,190,{draw:true})}</div><h3 style="margin-top:18px">${rankOf(L)}, level ${L}</h3><p class="sub">${(b-xp).toLocaleString()} XP to level ${L+1}${nx?`. ${nx[1]} starts at level ${nx[0]}`:". This is the top rank"}.</p></div>
+    <div class="plabel" style="margin-top:20px">Every rank</div><div class="rkrow">${RANKS.slice().reverse().map(([l,n])=>`<span class="${L>=l?"":"lk"}">${insigniaHTML(rankOf(L)===n?L:l,60,L>=l?{}:{lock:true})}<b>${n}</b><small>Level ${l}</small></span>`).join("")}</div>
+    <div class="row"><button class="btn primary" id="in-x">Done</button></div>`);$("in-x").onclick=closeSheet;}
+function openMedalView(m,sid){const s=sessions[sid];openSheet(`<div style="text-align:center"><span class="tilt bigt mdbig">${mdImg(m,m.rank,190)}<i></i></span><h3 style="margin-top:12px">${esc(m.title||m.label)}</h3><p class="sub"><b style="color:var(--ink)">${esc(m.value)}</b>${s?` · ${fmtDate(s.date,{month:"long",day:"numeric",year:"numeric"})}`:""}</p><p class="hint">${m.rank===1?"A new best when you set it.":m.rank===2?"Your 2nd best when you set it.":"Your 3rd best when you set it."}</p></div><div class="row"><button class="btn primary" id="mv-x">${s?"Back to the workout":"Done"}</button></div>`);
+  $("mv-x").onclick=()=>s?openDetail(s):closeSheet();tiltDrag(document.querySelector("#sheet .bigt"));}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(a==="muscles")openMuscleWeek();else if(a==="wp-set")openWeekSet();else if(a==="wp-day")openWeekDay(b.dataset.k);else if(a==="insig")openInsignia();else if(a==="hw-day"){const k=b.dataset.k;if(live().some(s=>s.date===k)&&!(weekPlanState()&&k>=keyOf(new Date())))openDay(k);else if(weekPlanState())openWeekDay(k);else openWeekSet();}else if(a==="medalv"){const r=getC().by[b.dataset.sid],L=r&&(b.dataset.y?r.ymedals:r.medals),m=L&&L[+b.dataset.i];if(m)openMedalView({...m,type:sessions[b.dataset.sid].type},b.dataset.sid);}});
 
 /* ================= Log home: one week card ================= */
