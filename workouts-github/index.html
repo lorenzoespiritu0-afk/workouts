@@ -3886,8 +3886,7 @@ function openChooser(){
   openSheet(`<h3>New workout</h3><p class="sub">Starting now, or logging one you've finished?</p>
     ${active?`<button class="ins live-banner" id="ch-res" style="width:100%;text-align:left;display:block"><h3 style="font-size:1.3rem"><span class="rec-dot"></span>Resume: ${esc(active.plan.title)}</h3><p class="hint" style="margin:2px 0 0">${fmtDur(elapsedSec())} in progress</p></button>`:""}
     ${(()=>{const dr=climbDraft();if(!dr)return "";const n=dr.d.probs.filter(p=>p.res!=="attempt").length;return `<button class="ins climb-resume" id="ch-climb" style="width:100%;text-align:left;display:block"><h3 style="font-size:1.3rem"><span class="chico" style="color:#fff;background:var(--climb)">${icon("climb")}</span>Resume climbing session</h3><p class="hint" style="margin:2px 0 0">${n} send${n===1?"":"s"} of ${dr.d.probs.length} problem${dr.d.probs.length===1?"":"s"} so far${dr.d.placeId&&placeById(dr.d.placeId)?" at "+esc(placeById(dr.d.placeId).name):""}</p></button>`;})()}
-    <button class="ins" id="ch-start" style="width:100%;text-align:left;display:block;background:var(--accent);color:var(--on-accent);border-color:transparent"><h3 style="font-size:1.4rem"><span class="chico" style="background:rgba(0,0,0,.12)">${icon("play")}</span>Start a workout</h3><p style="margin:4px 0 0;opacity:.78;font-size:.9rem">Get a session built for your time, energy, recovery, and goals, then track it live.</p></button>
-    <button class="ins" id="ch-ul" style="width:100%;text-align:left;display:block"><h3 style="font-size:1.4rem"><span class="chico" style="color:var(--lift);background:color-mix(in srgb,var(--lift) 14%,transparent)">${icon("lift")}</span>Upper / lower split</h3><p class="hint" style="margin:4px 0 0">Two hard sets a lift. Next up: ${ulNext()}.</p></button>
+    <button class="ins" id="ch-start" style="width:100%;text-align:left;display:block;background:var(--accent);color:var(--on-accent);border-color:transparent"><h3 style="font-size:1.4rem"><span class="chico" style="background:rgba(0,0,0,.12)">${icon("play")}</span>Start a workout</h3><p style="margin:4px 0 0;opacity:.78;font-size:.9rem">Get a session built for your time, energy, recovery and goals, or follow your upper / lower split, then track it live.</p></button>
     <button class="ins" id="ch-tgt" style="width:100%;text-align:left;display:block"><h3 style="font-size:1.4rem"><span class="chico" style="color:var(--accent);background:rgba(205,245,74,.12)">${icon("target")}</span>Chase a target</h3><p class="hint" style="margin:4px 0 0">Aim for a time, pace, PR, lift, grade, or hang, and get an attempt built to hit it.</p></button>
     <button class="ins" id="ch-log" style="width:100%;text-align:left;display:block"><h3 style="font-size:1.4rem"><span class="chico">${icon("check")}</span>Log a finished workout</h3><p class="hint" style="margin:4px 0 0">Type it in, or import a GPX file from Strava, Garmin, or another app.</p></button>
     <label>Quick tools</label><div class="tools"><button class="tool" id="ch-tmr"><span class="chico" style="color:var(--hang);background:rgba(255,138,76,.14)">${icon("timer")}</span><b>Interval timer</b><span>Hangs, core, Tabata, holds</span></button><button class="tool" id="ch-mt"><span class="chico" style="color:var(--accent);background:rgba(205,245,74,.12)">${icon("climb")}</span><b>Motion tracking</b><span>Skeleton and tracers on a send video</span></button><button class="tool" id="ch-map"><span class="chico" style="color:var(--climb);background:rgba(255,92,138,.14)">${icon("target")}</span><b>Map a problem</b><span>Snap the wall, light up its holds, save the picture</span></button>
@@ -3899,7 +3898,7 @@ function openChooser(){
   document.querySelectorAll("[data-rstart]").forEach(b=>b.onclick=()=>{const r=routines().find(x=>x.id===b.dataset.rstart);if(r)startActive(routinePlan(r));});
   document.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{settings.routines=routines().filter(x=>x.id!==b.dataset.rdel);settings.updatedAt=Date.now();saveLocal();pushSettings();openChooser();});
   document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>repeatLast(b.dataset.rep));
-  $("ch-cancel").onclick=closeSheet;$("ch-start").onclick=()=>openPlanner();$("ch-log").onclick=()=>openForm(null);$("ch-tgt").onclick=()=>openTargetBuilder();$("ch-ul").onclick=()=>openUL();if($("ch-res"))$("ch-res").onclick=()=>openActive();if($("ch-climb"))$("ch-climb").onclick=()=>openForm(null,{_resume:true});if($("ch-cl2"))$("ch-cl2").onclick=()=>openForm(null,{type:"climb"});$("ch-tmr").onclick=()=>openTimerPicker();$("ch-more").onclick=()=>{closeSheet();setTimeout(openToolsHub,220);};if($("ch-mt"))$("ch-mt").onclick=()=>openTracker(null,()=>openChooser());if($("ch-map"))$("ch-map").onclick=()=>openMapProblem();
+  $("ch-cancel").onclick=closeSheet;$("ch-start").onclick=()=>openPlanner();$("ch-log").onclick=()=>openForm(null);$("ch-tgt").onclick=()=>openTargetBuilder();if($("ch-res"))$("ch-res").onclick=()=>openActive();if($("ch-climb"))$("ch-climb").onclick=()=>openForm(null,{_resume:true});if($("ch-cl2"))$("ch-cl2").onclick=()=>openForm(null,{type:"climb"});$("ch-tmr").onclick=()=>openTimerPicker();$("ch-more").onclick=()=>{closeSheet();setTimeout(openToolsHub,220);};if($("ch-mt"))$("ch-mt").onclick=()=>openTracker(null,()=>openChooser());if($("ch-map"))$("ch-map").onclick=()=>openMapProblem();
 }
 $("app").addEventListener("click",e=>{
   const t=e.target.closest("[data-open],[data-filter],[data-period],[data-rs],[data-rm],[data-metric],[data-act],[data-go],[data-seg],[data-acc],[data-place],[data-newplace],[data-logmode],[data-cal],[data-day],[data-recap],[data-proj],[data-newproj],[data-ctab],[data-plan],[data-lg],[data-gear],[data-pain],[data-ev],[data-pday],[data-pstart],[data-tstart],[data-tdel]");if(!t)return;
@@ -11547,14 +11546,15 @@ function openPlanner(type){
   const o=planPrefs?{...planPrefs}:{type:"lift",mins:lt.mins||60,effort:"moderate",feel:FEEL_DEF(),focus:"auto",equip:"gym",target:"auto",seed:0};
   if(type)o.type=type;o.feel=planPrefs&&planPrefs.feelSet?o.feel:FEEL_DEF();
   if(!planPrefs){try{const sv=JSON.parse(localStorage.getItem("workouts-plan-prefs-v1")||"{}");if(Array.isArray(sv.exclude))o.exclude=sv.exclude;if(sv.coach)o.coach=sv.coach;}catch(e){}}
-  let plan=null;
+  let plan=null,ulSel=null;try{o.prog=localStorage.getItem("workouts-lift-prog")||"today";}catch(e){}
   const FOCUS={lift:[["auto","Auto"],["strength","Strength"],["muscle","Muscle"],["endurance","Endurance"],["power","Power"]]};
   const draw=()=>{
     const rec=recoveryLeft();
-    const g=goalFor(o.type);
-    openSheet(`<h3>Start a workout</h3><p class="sub">Answer a few quick questions and I'll build today's session.</p>
+    const g=goalFor(o.type),U=o.type==="lift"&&o.prog==="ul"?ulPart(ulSel):null;
+    openSheet(`<h3>Start a workout</h3><p class="sub">${U?"Your next session is ready. Change anything you like.":"Answer a few quick questions and I'll build today's session."}</p>
       <label>Activity</label><div class="seg seg-wrap" data-po="type">${[["lift","Lift"],["run","Run"],["ride","Ride"],["hike","Hike"],["climb","Boulder"],["hang","Board"],["core","Core"],["hoops","Hoops"],["court","Court cardio"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.type===v}">${n}</button>`).join("")}</div>
-      <label>Time available</label><div class="tchips" data-po="mins" style="--c:#F5F5F7;--ct:#000">${TIME_OPTS.map(v=>`<button class="tchip" data-v="${v}" aria-pressed="${o.mins==v}">${timeLabel(v)}</button>`).join("")}</div>
+      ${o.type==="lift"?`<label>Program</label><div class="seg" id="pl-prog" role="group" aria-label="Program">${[["today","Built for today"],["ul","Upper / lower"]].map(([v,n])=>`<button type="button" data-prg2="${v}" aria-pressed="${o.prog===v}">${n}</button>`).join("")}</div>`:""}
+      ${U?U.html:`      <label>Time available</label><div class="tchips" data-po="mins" style="--c:#F5F5F7;--ct:#000">${TIME_OPTS.map(v=>`<button class="tchip" data-v="${v}" aria-pressed="${o.mins==v}">${timeLabel(v)}</button>`).join("")}</div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="hint" style="margin:0;white-space:nowrap">Or custom:</span><input id="pl-custom" type="number" inputmode="decimal" step="0.25" min="0.25" max="24" placeholder="hours, e.g. 5.5" value="${TIME_OPTS.includes(o.mins)?"":round(o.mins/60,2)}" style="max-width:150px"></div>
       <label>Effort goal</label><div class="seg" data-po="effort">${[["easy","Easy"],["moderate","Moderate"],["hard","Hard"],["max","All out"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.effort===v}">${n}</button>`).join("")}</div>
       <label>How do you feel?</label><div class="seg" data-po="feel">${[["fresh","Fresh"],["ok","OK"],["tired","Tired"],["sore","Sore"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.feel===v}">${n}</button>`).join("")}</div>
@@ -11575,8 +11575,10 @@ function openPlanner(type){
       <label>Coach adjustments</label><div class="seg" data-po="coach">${[["on","On"],["off","Off"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${(o.coach||"on")===v}">${n}</button>`).join("")}</div>
       <p class="hint" style="margin-top:6px">${o.coach==="off"?"Built exactly as you pick it. Effort and sets won't be cut for tiredness, soreness or a load spike.":"The coach can lower effort or sets when you're tired, sore, or your load jumped."}</p>
       <div class="row"><button class="btn" id="pl-cancel">Cancel</button><button class="btn primary" id="pl-build">${plan?"Rebuild":"Build my workout"}</button></div>
-      <div id="pl-out">${plan?planHTML(plan)+`<div class="row"><button class="btn" id="pl-again">Try another</button><button class="btn go" id="pl-start">Start this workout</button></div><div class="row" style="margin-top:8px"><button class="btn" id="pl-save">Save as routine</button></div>`:""}</div>`);
+      <div id="pl-out">${plan?planHTML(plan)+`<div class="row"><button class="btn" id="pl-again">Try another</button><button class="btn go" id="pl-start">Start this workout</button></div><div class="row" style="margin-top:8px"><button class="btn" id="pl-save">Save as routine</button></div>`:""}</div>`}`);
     document.querySelectorAll("[data-po]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=el.dataset.po;o[k]=k==="mins"?+b.dataset.v:b.dataset.v;if(k==="feel")o.feelSet=true;el.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));if(k==="type"){plan=null;draw();}}));
+    document.querySelectorAll("[data-prg2]").forEach(b=>b.onclick=()=>{o.prog=b.dataset.prg2;try{localStorage.setItem("workouts-lift-prog",o.prog);}catch(e){}haptic("light");draw();});
+    if(U){U.bind(k=>{ulSel=k;const y=$("sheet").scrollTop;draw();$("sheet").scrollTop=y;});return;}
     document.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>{o.placeId=b.dataset.pw||null;const pl=o.placeId&&placeById(o.placeId);if(pl&&pl.terrain)o.terrain=pl.terrain;haptic("light");const t=$("sheet").scrollTop;draw();$("sheet").scrollTop=t;});
     document.querySelectorAll('[data-po="terrain"] button').forEach(b=>{const f=b.onclick;b.onclick=()=>{f();const t=$("sheet").scrollTop;draw();$("sheet").scrollTop=t;};});
     document.querySelectorAll("[data-ex2]").forEach(b=>b.onclick=()=>{const v=b.dataset.ex2,a=[...(o.exclude||[])],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);o.exclude=a;if(Array.isArray(o.target)){o.target=o.target.filter(t=>t!==v);if(!o.target.length)o.target="auto";}haptic("light");const t=$("sheet").scrollTop;draw();$("sheet").scrollTop=t;});
@@ -14200,14 +14202,15 @@ function ulPlan(k){
 }
 /* weekly sets with all four days: the main muscle counts 1, helpers count half */
 function ulSets(){const o={};for(const k of UL_ORDER)for(const [n] of UL[k])guessMuscles(n).forEach((m,i)=>o[m]=(o[m]||0)+(i?1:2));return MH_ALL.filter(m=>o[m]).map(m=>[m,o[m]]);}
-function openUL(sel){
+/* the split, shown inside Start a workout */
+function ulPart(sel){
   const nx=ulNext(),k=UL[sel]?sel:nx,pl=ulPlan(k),wk=weekKey(keyOf(new Date())),n=ulLog().filter(s=>weekKey(s.date)===wk).length;
-  openSheet(`<h3>Upper / lower split</h3><p class="sub">Two hard sets a lift. ${n?`${n} of 4 done this week.`:"Four short sessions a week."}</p>
-    <div class="seg" role="group" aria-label="Session">${UL_ORDER.map(x=>`<button type="button" data-ulk="${x}" aria-pressed="${x===k}">${x}</button>`).join("")}</div>
+  const html=`<p class="hint" style="margin-top:8px">Two hard sets a lift. ${n?`${n} of 4 done this week.`:"Four short sessions a week."}</p>
+    <label>Session</label><div class="seg" role="group" aria-label="Session">${UL_ORDER.map(x=>`<button type="button" data-ulk="${x}" aria-pressed="${x===k}">${x}</button>`).join("")}</div>
     ${k===nx?`<p class="hint" style="margin-top:8px">Next up for you</p>`:""}
     <label>Reps on small lifts</label><div class="seg" role="group" aria-label="Reps on small lifts"><button type="button" data-ulr="0" aria-pressed="${!settings.ulSix}">10 reps</button><button type="button" data-ulr="1" aria-pressed="${!!settings.ulSix}">6, like the rest</button></div>
     <div class="ulp">${planHTML(pl)}</div>
-    <div class="row"><button class="btn go" id="ul-go">Start ${k}</button></div>
+    <div class="row"><button class="btn" id="ul-x">Cancel</button><button class="btn go" id="ul-go">Start ${k}</button></div>
     <details class="ulwhy"><summary>Why it's built this way</summary>
       <p><b>Kept: 2 sets of 6.</b> Sixes are heavy enough for strength, and muscle grows about equally across a wide range of reps.</p>
       <p><b>Changed: arms get 1 lift a day, not 2 or 3.</b> Presses and rows already work them, and this keeps upper days under an hour.</p>
@@ -14216,12 +14219,13 @@ function openUL(sel){
       <p><b>Short week?</b> Do Upper A and Lower A. That keeps most muscles near the 4 weekly sets a review suggests as a minimum.</p>
       <b style="display:block;margin:12px 0 6px">Sets a week over all four days</b><div class="ulsets">${ulSets().map(([m,v])=>`<span>${m}<b class="num">${v}</b></span>`).join("")}</div>
       <p class="hint">The main muscle counts as 1 set and helpers as half. Climbing adds more for your back and forearms.</p>
-      <button class="btn" data-act="science" type="button" style="margin-top:8px">See the studies</button></details>
-    <div class="row"><button class="btn" id="ul-x">Close</button></div>`);
+      <button class="btn" data-act="science" type="button" style="margin-top:8px">See the studies</button></details>`;
+  return {html,bind(redraw){
   $("ul-x").onclick=closeSheet;
   $("ul-go").onclick=()=>{if(active&&!confirm(`Replace the workout in progress (${active.plan.title})?`))return;startActive(ulPlan(k));};
-  $("sheet").querySelectorAll("[data-ulk]").forEach(b=>b.onclick=()=>{haptic("light");openUL(b.dataset.ulk);});
-  $("sheet").querySelectorAll("[data-ulr]").forEach(b=>b.onclick=()=>{haptic("light");settings.ulSix=b.dataset.ulr==="1";settings.updatedAt=Date.now();saveLocal();pushSettings();openUL(k);});
+  $("sheet").querySelectorAll("[data-ulk]").forEach(b=>b.onclick=()=>{haptic("light");redraw(b.dataset.ulk);});
+  $("sheet").querySelectorAll("[data-ulr]").forEach(b=>b.onclick=()=>{haptic("light");settings.ulSix=b.dataset.ulr==="1";settings.updatedAt=Date.now();saveLocal();pushSettings();redraw(k);});
+  }};
 }
 
 /* ================= Debate log: rounds (training or tournament), grouped by tournament like sends in a session.
