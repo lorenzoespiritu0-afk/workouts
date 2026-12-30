@@ -2025,7 +2025,7 @@ function predictTime(D){ // Riegel from recent best efforts
 }
 function hardestIn(gs,placeId){let b=-1;for(const s of live())if(s.type==="climb"&&(s.gs||"v")===gs&&(gs!=="color"||(s.placeId||"")===(placeId||""))){const h=hardest(s);if(h&&h.g>b)b=h.g;}return b;}
 const E1C=new Map();
-function bestE1rm(name){const k=(name||"").trim().toLowerCase();if(!k)return 0;if(E1C.has(k))return E1C.get(k);let b=0;for(const s of live())if(s.type==="lift")for(const e of s.ex||[]){const n=(e.name||"").toLowerCase();if(n===k||n.includes(k)||k.includes(n)&&n.length>3){const v=e1rm(e)||0;if(v>b)b=v;}}E1C.set(k,b);return b;}
+function bestE1rm(name){const k=(name||"").trim().toLowerCase();if(!k)return 0;if(E1C.has(k))return E1C.get(k);let b=0;for(const s of live())if(s.type==="lift")for(const e of s.ex||[]){const n=(e.name||"").toLowerCase();if(/smith/.test(n)!==/smith/.test(k))continue;if(n===k||n.includes(k)||k.includes(n)&&n.length>3){const v=e1rm(e)||0;if(v>b)b=v;}}E1C.set(k,b);return b;}
 function currentFTP(){if(bio().ftp)return bio().ftp;const b=best(live().filter(s=>s.type==="ride"),s=>s.p20||null);return b?Math.round(b.v*0.95):0;}
 function ltCurrent(g){
   switch(g.kind){
@@ -11195,15 +11195,15 @@ function goalBars(g,pr){
 
 /* ================= workout planner ================= */
 const LIB={
-  Chest:{gym:["Barbell bench press","Incline dumbbell press","Machine chest press","Cable fly"],db:["Dumbbell bench press","Incline dumbbell press","Dumbbell squeeze press","Dumbbell fly","Dumbbell floor press"],bw:["Push-ups","Decline push-ups","Wide push-ups"]},
-  Back:{gym:["Barbell row","Lat pulldown","Seated cable row","Pull-ups"],db:["One-arm dumbbell row","Chest-supported dumbbell row","Dumbbell bent-over row","Dumbbell pullover","Renegade row"],bw:["Pull-ups","Inverted rows","Superman holds"]},
-  Shoulders:{gym:["Overhead press","Lateral raise","Face pull","Rear delt fly"],db:["Seated dumbbell press","Lateral raise","Rear delt fly","Arnold press","Dumbbell Y-raise"],bw:["Pike push-ups","Y-T-W raises","Wall slides"]},
-  Legs:{gym:["Barbell back squat","Leg press","Walking lunges","Leg curl"],db:["Goblet squat","Bulgarian split squat","Dumbbell front squat","Dumbbell step-ups","Dumbbell lateral lunge"],bw:["Bodyweight squats","Bulgarian split squats","Wall sit"]},
-  Glutes:{gym:["Romanian deadlift","Hip thrust","Deadlift"],db:["Dumbbell Romanian deadlift","Dumbbell hip thrust","Single-leg hip thrust","Dumbbell sumo squat","Staggered-stance dumbbell RDL"],bw:["Glute bridges","Single-leg Romanian deadlift","Frog pumps"]},
-  Biceps:{gym:["Barbell curl","Cable curl"],db:["Dumbbell curl","Hammer curl","Incline dumbbell curl","Zottman curl"],bw:["Chin-ups","Towel curls"]},
-  Triceps:{gym:["Triceps pushdown","Close-grip bench press"],db:["Overhead dumbbell extension","Dumbbell skull crusher","Tate press","Close-grip dumbbell press"],bw:["Bench dips","Diamond push-ups"]},
+  Chest:{gym:["Barbell bench press","Incline dumbbell press","Machine chest press","Cable fly"],db:["Dumbbell bench press","Incline dumbbell press","Dumbbell squeeze press","Dumbbell fly","Dumbbell floor press"],bw:["Push-ups","Decline push-ups","Wide push-ups"],sm:["Smith machine bench press", "Smith machine incline bench press", "Cable fly", "Smith machine decline bench press"]},
+  Back:{gym:["Barbell row","Lat pulldown","Seated cable row","Pull-ups"],db:["One-arm dumbbell row","Chest-supported dumbbell row","Dumbbell bent-over row","Dumbbell pullover","Renegade row"],bw:["Pull-ups","Inverted rows","Superman holds"],sm:["Smith machine bent-over row", "Lat pulldown", "Seated cable row", "Pull-ups"]},
+  Shoulders:{gym:["Overhead press","Lateral raise","Face pull","Rear delt fly"],db:["Seated dumbbell press","Lateral raise","Rear delt fly","Arnold press","Dumbbell Y-raise"],bw:["Pike push-ups","Y-T-W raises","Wall slides"],sm:["Smith machine shoulder press", "Lateral raise", "Face pull", "Rear delt fly"]},
+  Legs:{gym:["Barbell back squat","Leg press","Walking lunges","Leg curl"],db:["Goblet squat","Bulgarian split squat","Dumbbell front squat","Dumbbell step-ups","Dumbbell lateral lunge"],bw:["Bodyweight squats","Bulgarian split squats","Wall sit"],sm:["Smith machine squat", "Smith machine Bulgarian split squat", "Leg extension", "Seated leg curl"]},
+  Glutes:{gym:["Romanian deadlift","Hip thrust","Deadlift"],db:["Dumbbell Romanian deadlift","Dumbbell hip thrust","Single-leg hip thrust","Dumbbell sumo squat","Staggered-stance dumbbell RDL"],bw:["Glute bridges","Single-leg Romanian deadlift","Frog pumps"],sm:["Smith machine Romanian deadlift", "Smith machine hip thrust", "Smith machine reverse lunges"]},
+  Biceps:{gym:["Barbell curl","Cable curl"],db:["Dumbbell curl","Hammer curl","Incline dumbbell curl","Zottman curl"],bw:["Chin-ups","Towel curls"],sm:["Smith machine drag curl", "Dumbbell curl", "Cable curl"]},
+  Triceps:{gym:["Triceps pushdown","Close-grip bench press"],db:["Overhead dumbbell extension","Dumbbell skull crusher","Tate press","Close-grip dumbbell press"],bw:["Bench dips","Diamond push-ups"],sm:["Smith machine close-grip bench press", "Triceps pushdown"]},
   Core:{gym:["Hanging leg raise","Cable crunch","Pallof press"],db:["Weighted plank","Dumbbell woodchop","Dumbbell side bend","Russian twist","Suitcase carry"],bw:["Plank","Dead bug","Hollow hold"]},
-  Calves:{gym:["Standing calf raise","Seated calf raise"],db:["Dumbbell calf raise","Single-leg dumbbell calf raise"],bw:["Single-leg calf raise"]},
+  Calves:{gym:["Standing calf raise","Seated calf raise"],db:["Dumbbell calf raise","Single-leg dumbbell calf raise"],bw:["Single-leg calf raise"],sm:["Smith machine calf raise", "Seated calf raise"]},
   Forearms:{gym:["Reverse wrist curl","Plate pinch hold","Wrist curl","Wrist roller","Reverse barbell curl"],db:["Dumbbell reverse wrist curl","Dumbbell wrist curl","Pronation and supination","Farmer's carry"],bw:["Dead hang","Finger extensor band","Towel hang","Rice bucket"]}
 };
 /* climbing day: pull strength, core tension, antagonist push, shoulder health, forearm balance */
@@ -11240,7 +11240,7 @@ const GOATA_FLOW=[
 const HOLD_SECS=[[/handstand hold|freestanding handstand/i,20,"Stack wrists, shoulders and hips; push the floor away. Come down before form breaks."],[/v-sit|l-sit/i,10,"Hands pressed down, shoulders depressed, legs locked."],[/copenhagen/i,20,"Top leg on a bench, bottom leg tucked or hanging, hips high and straight. 20 seconds per side."],[/dead hang|towel hang/i,20,"Hang on open hands with shoulders engaged."],[/lock-off/i,10,"Hold at the top, then at 90 degrees, then 120 degrees, each for the time."],[/front lever/i,10,"Tuck tight, push the bar down, keep your hips level with your shoulders."],
   [/suitcase carry/i,30,"Walk tall, don't lean toward the weight. 30 seconds per side."],[/plate pinch|pinch block/i,20,"Squeeze with thumb and fingers, don't let it touch your body."],[/rice bucket/i,60,"Dig, open and close, and twist your hands in the bucket."],[/hollow hold|plank/i,30,"Lower back pressed down the whole time."],[/farmer/i,40,"Walk tall, about 40 seconds per carry."]];
 const holdOf=n=>HOLD_SECS.find(([re])=>re.test(n||""));
-const BANNED={Knees:/lunge|split squat|step-up|jump|back squat|wall sit/i,Shoulders:/overhead|pike|dip|wall walk|upright/i,"Lower back":/deadlift|barbell row|good morning|superman|back squat/i,Elbows:/skull|close-grip|dip|diamond/i,Ankles:/lunge|jump|step-up|calf raise/i};
+const BANNED={Knees:/smith machine (front |sumo )?squat|lunge|split squat|step-up|jump|back squat|wall sit/i,Shoulders:/overhead|pike|dip|wall walk|upright/i,"Lower back":/deadlift|barbell row|smith machine (bent-over row|squat|front squat)|good morning|superman|back squat/i,Elbows:/skull|close-grip|dip|diamond/i,Ankles:/lunge|jump|step-up|calf raise/i};
 const SAFE_SWAP={Legs:"Leg press",Glutes:"Glute bridges",Back:"Chest-supported dumbbell row",Shoulders:"Lateral raise",Triceps:"Triceps pushdown",Calves:"Seated calf raise"};
 const SPLITS=[{n:"Push day",m:["Chest","Shoulders","Triceps"]},{n:"Pull day",m:["Back","Biceps","Core"]},{n:"Leg day",m:["Legs","Glutes","Calves","Core"]},{n:"Upper body",m:["Chest","Back","Shoulders","Biceps","Triceps"]},{n:"Full body",m:["Legs","Chest","Back","Glutes","Core"]}];
 const FEEL_DEF=()=>{const rd=readiness();if(rd!=null)return rd>=78?"fresh":rd>=55?"ok":rd>=35?"tired":"sore";const r=recoveryLeft().h;return r>30?"tired":r>8?"ok":"fresh";};
@@ -11295,7 +11295,7 @@ function genLift(o){
   if(g){const gm=guessMuscles(g.ex);if(gm.some(m=>sp.m.includes(m))&&!ban(g.ex)&&!exBad(g.ex))pool.push({name:g.ex,m:gm[0]});}
   const norm=x=>x.toLowerCase().replace(/barbell |dumbbell |machine |seated |standing /g,"").replace(/s$/,"").trim();
   const dup=x=>pool.some(p=>{const a=norm(p.name),c=norm(x);return a===c||((a.includes(c)||c.includes(a))&&!/wrist/.test(a+c));});
-  while(pool.length<n&&idx<40){const m=sp.m[idx%sp.m.length],opts=((climbDay?CLIMB_LIB:runDay?RUN_LIB:LIB)[m]||LIB[m]||{})[o.equip]||[];let pick=opts[(Math.floor(idx/sp.m.length)+o.seed)%Math.max(1,opts.length)];if(pick&&ban(pick))pick=SAFE_SWAP[m]&&!ban(SAFE_SWAP[m])?SAFE_SWAP[m]:null;if(pick&&exBad(pick))pick=null;if(pick&&!dup(pick))pool.push({name:pick,m});idx++;}
+  while(pool.length<n&&idx<40){const m=sp.m[idx%sp.m.length],LX=(climbDay?CLIMB_LIB:runDay?RUN_LIB:LIB)[m]||LIB[m]||{},opts=LX[o.equip]||(o.equip==="sm"?LX.gym:null)||[];let pick=opts[(Math.floor(idx/sp.m.length)+o.seed)%Math.max(1,opts.length)];if(pick&&ban(pick))pick=SAFE_SWAP[m]&&!ban(SAFE_SWAP[m])?SAFE_SWAP[m]:null;if(pick&&exBad(pick))pick=null;if(pick&&!dup(pick))pool.push({name:pick,m});idx++;}
   const relC=caut.filter(c=>BANNED[c]);
   if(relC.length)why.push(`Skipping moves that load your ${relC.join(", ").toLowerCase()}.`);
   const S={strength:{main:[5,5,180],acc:[3,8,90]},muscle:{main:[4,8,120],acc:[3,12,90]},endurance:{main:[3,15,45],acc:[3,15,45]},power:{main:[5,3,150],acc:[3,6,90]}}[focus];
@@ -11570,7 +11570,7 @@ function openPlanner(type){
       <label>Leave out</label><div class="tchips" id="pl-ex" style="--c:#FF453A;--ct:#fff">${["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Legs","Glutes","Core","Calves"].map(m=>`<button class="tchip" data-ex2="${m}" aria-pressed="${(o.exclude||[]).includes(m)}">${m}</button>`).join("")}</div>
       <p class="hint" style="margin-top:6px">${(o.exclude||[]).length?`No exercises that mainly work ${o.exclude.join(", ").toLowerCase()}.`:"Tap any muscle group you want to skip today, for an injury or because it's sore."}</p>
       <label>Focus</label><div class="seg" data-po="focus">${FOCUS.lift.map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.focus===v}">${n}</button>`).join("")}</div>
-      <label>Equipment</label><div class="seg" data-po="equip">${[["gym","Full gym"],["db","Dumbbells"],["bw","Bodyweight"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.equip===v}">${n}</button>`).join("")}</div>`:""}
+      <label>Equipment</label><div class="seg" data-po="equip">${[["gym","Full gym"],["sm","Smith"],["db","Dumbbells"],["bw","Bodyweight"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${o.equip===v}">${n}</button>`).join("")}</div>`:""}
       ${g?`<p class="hint">Working toward: ${esc(ltTitle(g))}. Suggestions lean toward this goal.</p>`:longGoals().length?"":`<p class="hint">Set a long-term goal in Coach for more targeted workouts.</p>`}
       <label>Coach adjustments</label><div class="seg" data-po="coach">${[["on","On"],["off","Off"]].map(([v,n])=>`<button data-v="${v}" aria-pressed="${(o.coach||"on")===v}">${n}</button>`).join("")}</div>
       <p class="hint" style="margin-top:6px">${o.coach==="off"?"Built exactly as you pick it. Effort and sets won't be cut for tiredness, soreness or a load spike.":"The coach can lower effort or sets when you're tired, sore, or your load jumped."}</p>
@@ -13349,7 +13349,7 @@ function drawGM(x,label,color,cx,cy,r){
 /* sends grouped by grade, hardest first, for share images */
 function sendGroups(s){const m=new Map();for(const p of (s.probs||[]).filter(p=>p.res!=="attempt")){const k=p.g+"|"+p.gl;const e=m.get(k)||{g:p.g,gl:p.gl,gc:p.gc,n:0,fl:0};e.n++;if(p.res==="flash")e.fl++;m.set(k,e);}return [...m.values()].sort((a,b)=>b.g-a.g);}
 /* ================= exercise library (grouped by muscle) ================= */
-const EQ={bb:"Barbell",db:"Dumbbell",mc:"Machine",cb:"Cable",bw:"Bodyweight",kb:"Kettlebell"};
+const EQ={bb:"Barbell",db:"Dumbbell",mc:"Machine",cb:"Cable",bw:"Bodyweight",kb:"Kettlebell",sm:"Smith machine"};
 const EXLIB_GROUPS=["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Legs","Glutes","Core","Calves","Full body","Running","GOATA"];
 const EXLIB=[
  // name, group, muscles, equipment
@@ -13406,19 +13406,21 @@ const EXLIB=[
  ["Hip airplane","Running",["Glutes","Core"],"bw"],["Bird dog","Running",["Core","Back"],"bw"],["Single-leg glute bridge march","Running",["Glutes","Core"],"bw"],["Short-foot arch lift","Running",["Calves"],"bw"],
  ["Pogo hops","Running",["Calves","Legs"],"bw"],["A-skips","Running",["Legs","Calves"],"bw"],["B-skips","Running",["Legs","Glutes"],"bw"],["Bounding","Running",["Legs","Glutes","Calves"],"bw"],["Single-leg hops","Running",["Calves","Legs"],"bw"],["Skater jumps","Running",["Glutes","Legs"],"bw"],
  ["Child rockers","GOATA",["Glutes","Legs"],"bw"],["Toe-tuck child rockers","GOATA",["Calves","Glutes"],"bw"],["Bow hip stretch","GOATA",["Glutes","Legs"],"bw"],["Half-kneeling lunge rocks","GOATA",["Legs","Glutes"],"bw"],
- ["Ankle gyros","GOATA",["Calves"],"bw"],["Pivot point lunge","GOATA",["Legs","Glutes"],"bw"],["Hip cornering","GOATA",["Glutes","Core"],"bw"],["GOATA walk","GOATA",["Legs","Glutes","Calves"],"bw"],["Battle ropes","Full body",["Full body","Shoulders"],"mc"],["Burpees","Full body",["Full body","Chest","Legs"],"bw"]
+ ["Ankle gyros","GOATA",["Calves"],"bw"],["Pivot point lunge","GOATA",["Legs","Glutes"],"bw"],["Hip cornering","GOATA",["Glutes","Core"],"bw"],["GOATA walk","GOATA",["Legs","Glutes","Calves"],"bw"],["Smith machine bench press","Chest",["Chest","Triceps","Shoulders"],"sm"],["Smith machine incline bench press","Chest",["Chest","Shoulders","Triceps"],"sm"],["Smith machine decline bench press","Chest",["Chest","Triceps"],"sm"],["Smith machine bent-over row","Back",["Back","Biceps"],"sm"],["Smith machine shrugs","Back",["Back"],"sm"],["Smith machine shoulder press","Shoulders",["Shoulders","Triceps"],"sm"],["Smith machine upright row","Shoulders",["Shoulders","Back"],"sm"],["Smith machine drag curl","Biceps",["Biceps"],"sm"],["Smith machine close-grip bench press","Triceps",["Triceps","Chest"],"sm"],["Smith machine JM press","Triceps",["Triceps","Chest"],"sm"],["Smith machine squat","Legs",["Legs","Glutes"],"sm"],["Smith machine front squat","Legs",["Legs","Glutes","Core"],"sm"],["Smith machine split squat","Legs",["Legs","Glutes"],"sm"],["Smith machine Bulgarian split squat","Legs",["Legs","Glutes"],"sm"],["Smith machine reverse lunges","Legs",["Legs","Glutes"],"sm"],["Smith machine Romanian deadlift","Glutes",["Glutes","Legs","Back"],"sm"],["Smith machine hip thrust","Glutes",["Glutes","Legs"],"sm"],["Smith machine sumo squat","Glutes",["Glutes","Legs"],"sm"],["Smith machine good morning","Glutes",["Glutes","Back","Legs"],"sm"],["Smith machine calf raise","Calves",["Calves"],"sm"],["Smith machine seated calf raise","Calves",["Calves"],"sm"],
+ ["Battle ropes","Full body",["Full body","Shoulders"],"mc"],["Burpees","Full body",["Full body","Chest","Legs"],"bw"]
 ].map(([name,g,mus,eq])=>({name,g,mus,eq}));
 let EXIDX=null;const exByName=n=>{if(!EXIDX||EXIDX.n!==EXLIB.length){EXIDX=new Map();EXIDX.n=EXLIB.length;for(const x of EXLIB){const k=x.name.toLowerCase();if(!EXIDX.has(k))EXIDX.set(k,x);}}return EXIDX.get(String(n||"").trim().toLowerCase());};
 const isBW=e=>!!(e&&(e.bw===true||(e.bw!==false&&exByName(e.name)&&exByName(e.name).eq==="bw")));
 /* barbells: pick the bar once and type only the plates. e.w stays the total (bar + plates), so volume, XP and
    records are unchanged; e.bar only remembers which bar was used, and settings.barFor remembers it per exercise. */
-const BAR_OPTS=()=>wU()==="lb"?[45,35,25,15].map(l=>[fromDispWt(l),l+" lb"]):[[20,"20 kg"],[15,"15 kg"],[10,"10 kg"],[7,"7 kg"]];
+const isSmith=e=>/smith/i.test((e&&e.name)||"");
+const BAR_OPTS=e=>wU()==="lb"?(isSmith(e)?[45,35,25,20,15]:[45,35,25,15]).map(l=>[fromDispWt(l),l+" lb"]):[[20,"20 kg"],[15,"15 kg"],[10,"10 kg"],[7,"7 kg"]];
 const canBar=e=>!!e&&!isBW(e)&&!isHoldEx(e)&&!isPairDB(e)&&!!(e.bar>0||(exByName(e.name)||{}).eq==="bb"||/barbell|\bez\b|ez[- ]?bar|smith|trap bar|hex bar|landmine/i.test(e.name||""));
 const barOf=e=>e&&e.bar>0&&canBar(e)?e.bar:0;
 const barMem=n=>{try{return (settings.barFor||{})[String(n||"").trim().toLowerCase()]||0;}catch(e){return 0;}};
 function setBarMem(n,kg){const k=String(n||"").trim().toLowerCase();if(!k)return;settings.barFor={...(settings.barFor||{})};if(kg)settings.barFor[k]=kg;else delete settings.barFor[k];settings.updatedAt=Date.now();saveLocal();pushSettings();}
 const plateDisp=(e,w)=>w!=null?round(toDispWt(Math.max(0,w-barOf(e))),1):"";
-const barChips=(e,i,attr)=>canBar(e)?`<div class="tchips barrow" style="margin-top:8px;--c:#F5F5F7;--ct:#000"><span class="barlab">Bar</span><button type="button" class="tchip sm" data-${attr}="${i}:0" aria-pressed="${!barOf(e)}">No bar</button>${BAR_OPTS().map(([kg,l])=>`<button type="button" class="tchip sm" data-${attr}="${i}:${kg}" aria-pressed="${Math.abs(barOf(e)-kg)<.05}">${l}</button>`).join("")}</div>`:"";
+const barChips=(e,i,attr)=>canBar(e)?`<div class="tchips barrow" style="margin-top:8px;--c:#F5F5F7;--ct:#000"><span class="barlab">Bar</span><button type="button" class="tchip sm" data-${attr}="${i}:0" aria-pressed="${!barOf(e)}">No bar</button>${BAR_OPTS(e).map(([kg,l])=>`<button type="button" class="tchip sm" data-${attr}="${i}:${kg}" aria-pressed="${Math.abs(barOf(e)-kg)<.05}">${l}</button>`).join("")}</div>${isSmith(e)&&!barOf(e)?`<p class="hint" style="margin-top:6px">Smith bars differ between gyms. Check the label, or leave it on No bar and count only the plates.</p>`:""}`:"";
 const barNote=e=>barOf(e)&&e.w!=null?`<p class="hint" style="margin-top:6px">${hasWs(e)?`Each set includes the ${fmtWt(barOf(e))} bar.`:`Total ${fmtWt(e.w)}, with the ${fmtWt(barOf(e))} bar.`}</p>`:"";
 /* the box always shows what you typed: a total before a bar is picked, plates after. So picking a bar keeps the
    total (it was a total), and moving between bars keeps the plates (they were plates) */
@@ -13444,7 +13446,7 @@ function openExPicker(onAdd,opt){
     el.innerHTML=`<div class="exl-top"><button type="button" class="tmr-ib" id="exl-x" aria-label="Close">${icon("close")}</button><b>${esc(opt.title||"Add exercises")}</b><span></span></div>${opt.sub?`<p class="hint" style="margin:0 16px 6px">${esc(opt.sub)}</p>`:""}
       <div class="exl-search"><input id="exl-q" type="search" placeholder="${opt.single?"Search or type any exercise":"Search, e.g. bench, rows, glutes"}" value="${esc(q)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips exl-chips">${[["","All"],...EXLIB_GROUPS.map(g=>[g,g])].map(([v,n])=>`<button type="button" class="chip" data-grp="${v}" aria-pressed="${grp===v}">${n}</button>`).join("")}</div>
-      <div class="chips exl-chips">${[["","Any equipment"],["bb","Barbell"],["db","Dumbbell"],["mc","Machine & cable"],["bw","Bodyweight"],["kb","Kettlebell"]].map(([v,n])=>`<button type="button" class="chip sm" data-eq="${v}" aria-pressed="${eq===v}">${n}</button>`).join("")}</div>
+      <div class="chips exl-chips">${[["","Any equipment"],["bb","Barbell"],["db","Dumbbell"],["mc","Machine & cable"],["bw","Bodyweight"],["kb","Kettlebell"],["sm","Smith machine"]].map(([v,n])=>`<button type="button" class="chip sm" data-eq="${v}" aria-pressed="${eq===v}">${n}</button>`).join("")}</div>
       <div class="exl-list" id="exl-list">${list()}</div>
       <div class="exl-bar"${opt.single?' style="display:none"':""}><button type="button" class="btn go" id="exl-add"${sel.size?"":" disabled"}>${sel.size?`Add ${sel.size} exercise${sel.size===1?"":"s"}`:"Pick exercises"}</button></div>`;
     $("exl-list").scrollTop=top;wire();};
@@ -14150,6 +14152,7 @@ const SCI=[
   {n:"For strength, extra sets fade fast",g:"Early",r:"The split stops at 2 sets a lift and comes back to each muscle later in the week.",e:"Pooled studies suggest that strength gains per session level off after about 2 direct sets. Muscle growth kept rising to about 11, counting helper work as half. It's a preprint, so treat it with more caution.",c:"Remmert et al., SportRxiv preprint, 2025",u:"10.51224/SRXIV.537"},
   {n:"Get close to failure to grow",g:"Moderate",r:"The split asks you to stop with 1 or 2 good reps left.",e:"Sets ended closer to failure built more muscle. Strength gains were about the same either way. The studies' effort levels were estimated, not measured.",c:"Robinson et al., Sports Medicine, 2024",u:"10.1007/s40279-024-02069-2"},
   {n:"Sixes and tens both build muscle",g:"Strong",r:"Big lifts use 6 reps and small lifts default to 10. You can set them all to 6.",e:"Muscle growth is similar across a wide range of weights. Heavier weights do more for your one-rep max.",c:"Schoenfeld et al., Sports, 2021",u:"10.3390/sports9020032"},
+  {n:"Smith machine or free weights both work",g:"Moderate",r:"Smith machine versions are in the library, the workout builder and the upper / lower split. Each keeps its own records.",e:"Muscle growth was similar with machines and free weights. You get strongest at the version you practice, so free-weight strength needs some free-weight lifting.",c:"Haugen et al., BMC Sports Science, Medicine and Rehabilitation, 2023",u:"10.1186/s13102-023-00713-4"},
   {n:"The split itself is up to you",g:"Moderate",r:"Upper / lower is offered because you like it, not because it beats full body.",e:"Across 14 studies with 392 people, split and full-body routines gave similar strength and muscle when the total sets matched.",c:"Ramos-Campo et al., Journal of Strength and Conditioning Research, 2024",u:"10.1519/JSC.0000000000004774"},
   {n:"Runners should lift heavy, and jump",g:"Moderate",r:"Running strength sessions use heavy sets of 5 plus hops and skips.",e:"Heavy lifting, at 80% of your max or more, improved running performance. Mixing it with jumps or other methods may help more.",c:"Llanos-Lagos et al., Sports Medicine, 2024",u:"10.1007/s40279-024-02018-z"},
   {n:"Mostly easy matters more than the exact split",g:"Moderate",r:"The app asks for mostly easy cardio, and no longer treats 80/20 as a magic number.",e:"A 2025 analysis of individual athlete data found no significant difference between polarized training and other ways of splitting the hard work.",c:"Rosenblat et al., Sports Medicine, 2025",u:"10.1007/s40279-024-02149-3"},
@@ -14180,6 +14183,8 @@ const UL={
   "Lower B":[["Leg press",1],["Hip thrust",1],["Bulgarian split squat",1],["Lying leg curl",0],["Seated calf raise",0],["Cable crunch",0]]
 };
 const UL_ORDER=["Upper A","Lower A","Upper B","Lower B"],UL_RE=/^(Upper|Lower) [AB]\b/;
+const UL_SM={"Barbell bench press":"Smith machine bench press","Incline barbell bench press":"Smith machine incline bench press","Machine shoulder press":"Smith machine shoulder press","Barbell back squat":"Smith machine squat","Romanian deadlift":"Smith machine Romanian deadlift","Hip thrust":"Smith machine hip thrust","Bulgarian split squat":"Smith machine Bulgarian split squat","Standing calf raise":"Smith machine calf raise"};
+const ulEx=n=>settings.ulSmith&&UL_SM[n]||n;
 const ulLog=()=>live().filter(s=>s.type==="lift"&&UL_RE.test(s.title||"")).sort(chrono);
 function ulNext(){const L=ulLog(),l=L[L.length-1];return l?UL_ORDER[(UL_ORDER.indexOf(l.title.match(UL_RE)[0])+1)%4]:UL_ORDER[0];}
 /* starting weight: carry on from last time in the same rep range, else estimate from your best recent set of that exact lift */
@@ -14192,7 +14197,7 @@ function ulLoad(name,reps){
 }
 function ulPlan(k){
   const small=settings.ulSix?6:10,caut=(settings.lt&&settings.lt.cautions)||[];
-  const items=UL[k].map(([n,big])=>{const L=ulLoad(n,big?6:small),bad=caut.find(c=>BANNED[c]&&BANNED[c].test(n));
+  const items=UL[k].map(([n0,big])=>{const n=ulEx(n0),L=ulLoad(n,big?6:small),bad=caut.find(c=>BANNED[c]&&BANNED[c].test(n));
     return {ex:n,sets:2,reps:L.r,w:L.w,rest:big?150:90,mus:guessMuscles(n),note:(bad?`This loads your ${bad.toLowerCase()}, so tap Swap if it bothers you. `:"")+L.n};});
   const up=k[0]==="U",why=["Two working sets a lift. Stop each one with 1 or 2 good reps left."];
   const near=(t,f)=>live().some(s=>s.type===t&&daysAgo(s)<1.2&&daysAgo(s)>-.1&&(!f||f(s)));
@@ -14209,6 +14214,7 @@ function ulPart(sel){
     <label>Session</label><div class="seg" role="group" aria-label="Session">${UL_ORDER.map(x=>`<button type="button" data-ulk="${x}" aria-pressed="${x===k}">${x}</button>`).join("")}</div>
     ${k===nx?`<p class="hint" style="margin-top:8px">Next up for you</p>`:""}
     <label>Reps on small lifts</label><div class="seg" role="group" aria-label="Reps on small lifts"><button type="button" data-ulr="0" aria-pressed="${!settings.ulSix}">10 reps</button><button type="button" data-ulr="1" aria-pressed="${!!settings.ulSix}">6, like the rest</button></div>
+    <label>Big lifts on</label><div class="seg" role="group" aria-label="Big lifts on"><button type="button" data-uls="0" aria-pressed="${!settings.ulSmith}">Free weights</button><button type="button" data-uls="1" aria-pressed="${!!settings.ulSmith}">Smith machine</button></div>
     <div class="ulp">${planHTML(pl)}</div>
     <div class="row"><button class="btn" id="ul-x">Cancel</button><button class="btn go" id="ul-go">Start ${k}</button></div>
     <details class="ulwhy"><summary>Why it's built this way</summary>
@@ -14224,6 +14230,7 @@ function ulPart(sel){
   $("ul-x").onclick=closeSheet;
   $("ul-go").onclick=()=>{if(active&&!confirm(`Replace the workout in progress (${active.plan.title})?`))return;startActive(ulPlan(k));};
   $("sheet").querySelectorAll("[data-ulk]").forEach(b=>b.onclick=()=>{haptic("light");redraw(b.dataset.ulk);});
+  $("sheet").querySelectorAll("[data-uls]").forEach(b=>b.onclick=()=>{haptic("light");settings.ulSmith=b.dataset.uls==="1";settings.updatedAt=Date.now();saveLocal();pushSettings();redraw(k);});
   $("sheet").querySelectorAll("[data-ulr]").forEach(b=>b.onclick=()=>{haptic("light");settings.ulSix=b.dataset.ulr==="1";settings.updatedAt=Date.now();saveLocal();pushSettings();redraw(k);});
   }};
 }
