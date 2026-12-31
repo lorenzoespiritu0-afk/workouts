@@ -15,7 +15,8 @@
 <script>window.STANDALONE=true;</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<style>html,body{background:#000}</style>
+<style>html,body{background:#000}.tapsave{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.62)}.tapsave>div{display:grid;gap:10px;width:min(320px,100%);padding:20px;border-radius:24px;background:var(--surface);color:var(--ink);text-align:center}.tapsave b{font-size:20px;margin-bottom:6px}
+</style>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <script>/* if the app hasn't drawn after 12 seconds, offer a way out instead of a blank screen */
 (function(){var err="";addEventListener("error",function(e){if(!err)err=String(e.message||"");});
@@ -7174,10 +7175,25 @@ let shareDl=null;
    first, then the card rises in band by band while the numbers count up (pre-rendered, so playback stays smooth).
    Recorded in real time from a canvas, like the climb video export. */
 const ANIM_FR={story:[1080,1920],post:[1080,1350],square:[1080,1080]};
+/* a canvas animation as an MP4: each frame is drawn and encoded with its own timestamp, so a 30-second video is
+   exactly 30 seconds and stays smooth on a slow phone. Resolves null when the canvas was closed. */
+async function encodeCanvas(cv,draw,T,onProg){
+  if(!window.VideoEncoder||!window.VideoFrame)throw new Error("nowc");
+  const fps=30,N=Math.round(T*fps),W=cv.width&~1,H=cv.height&~1,pk=await pickVideoCodec(W,H,fps);if(!pk)throw new Error("nowc");
+  let desc=null,err=null,off=false;const samples=[];
+  const enc=new VideoEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);samples.push({data:d,pts:c.timestamp,dur:c.duration||0,key:c.type==="key"});if(m&&m.decoderConfig&&m.decoderConfig.description)desc=toU8(m.decoderConfig.description);},error:e=>{err=e;}});
+  enc.configure(pk.cfg);
+  for(let i=0;i<N;i++){if(!document.body.contains(cv)){off=true;break;}
+    draw(i/fps);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();
+    if(i%6===5)await new Promise(r=>setTimeout(r,0));while(enc.encodeQueueSize>2&&!err)await new Promise(r=>setTimeout(r,4));if(err)throw err;onProg(Math.min(.99,(i+1)/N));}
+  if(off){try{enc.close();}catch(e){}return null;}
+  await enc.flush();enc.close();if(err)throw err;if(samples.length<2)throw new Error("noframes");
+  return mp4Mux({kind:"video",codec:pk.kind,width:W,height:H,timescale:90000,description:desc,samples},null);
+}
 async function openShareAnim(s,o0){
   const hasRoute=!!(s.track&&s.track.length>1),cardio=!["lift","climb","hang"].includes(s.type)&&(s.dist>0||s.dur>0);
   const o={...o0,bg:"none",depth:false};let photo=o0.upimg||(s.photo?await photoURL(s.id):null);
-  const A={fr:"story",bg:photo?"photo":"dark",route:hasRoute&&o.style!=="trace",len:6,count:cardio};
+  const A={fr:"story",bg:photo?"photo":"dark",route:hasRoute&&o.style!=="trace",len:(()=>{try{const v=+localStorage.getItem("workouts-anim-len");return [5,8,15,30].includes(v)?v:8;}catch(e){return 8;}})(),count:cardio};
   let img=null,vid=null,frames=[],busy=false,stopped=false;
   const segA=(id,arr,cur)=>`<div class="seg" id="${id}">${arr.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join("")}</div>`;
   openSheet(`<h3>Animate</h3><p class="sub">${hasRoute?"Your route draws itself, then your":"Your"} share card rises in${cardio?" and the numbers count up":""}. Saved as a video for Stories or Reels.</p>
@@ -7188,7 +7204,7 @@ async function openShareAnim(s,o0){
       <div class="plabel">Background</div>${segA("an-bg",[...(photo?[["photo","Photo"]]:[]),["dark","Dark"],["color","Colour"]],A.bg)}
       <div class="tchips" style="margin-top:8px"><label class="tchip" for="an-ph" style="cursor:pointer">Use a photo…</label><label class="tchip" for="an-vd" style="cursor:pointer">Use a video clip…</label></div><input id="an-ph" type="file" accept="image/*" hidden><input id="an-vd" type="file" accept="video/*" hidden>
       ${hasRoute?`<div class="plabel">Route</div>${segA("an-rt",[["1","Draws itself"],["0","Off"]],A.route?"1":"0")}`:""}
-      <div class="plabel">Length</div>${segA("an-len",[["5","5 s"],["8","8 s"],["12","12 s"]],A.len)}
+      <div class="plabel">Length</div>${segA("an-len",[["5","5 s"],["8","8 s"],["15","15 s"],["30","30 s"]],A.len)}
       ${cardio?`<div class="plabel">Numbers</div>${segA("an-ct",[["1","Count up"],["0","Still"]],"1")}`:""}
     </div>`);
   const cv=$("an-cv"),x=cv.getContext("2d");
@@ -7197,7 +7213,7 @@ async function openShareAnim(s,o0){
   // the card frames: one per count-up step, the session's distance and time scaled together so pace stays true
   const build=async()=>{if(busy)return;busy=true;$("an-hint").textContent="Preparing…";
     const ART=ART_STYLES.includes(o.style)||o.style==="flow"||o.style==="ridge";A.art=ART;
-    const oo={...o,route:ART?o.route:(A.route?false:o.route)};const K=ART?26:A.count?14:1,out=[];
+    const oo={...o,route:ART?o.route:(A.route?false:o.route)};const K=ART?26:A.count?(A.len>12?24:14):1,out=[];
     for(let k=0;k<K;k++){const p=K===1?1:.08+.92*Math.pow(k/(K-1),.8),sc=p===1||ART?s:{...s,dist:s.dist?s.dist*p:s.dist,dur:s.dur?Math.round(s.dur*p):s.dur,elev:s.elev?s.elev*p:s.elev,cal:s.cal?s.cal*p:s.cal};
       if(ART)$("an-hint").textContent=`Building the art… ${Math.round(k/K*100)}%`;
       try{out.push(fitPost(o.style==="classic"?await drawShare(sc,oo):await drawPoster(sc,ART?{...oo,prog:k/(K-1)}:oo),o));}catch(e){console.warn(e);if(!out.length)throw e;}}
@@ -7205,20 +7221,20 @@ async function openShareAnim(s,o0){
   const sizeCv=(scale)=>{const [W,H]=ANIM_FR[A.fr];cv.width=W*scale;cv.height=H*scale;$("an-stage").style.setProperty("--ar",`${W}/${H}`);};
   let P=null,PK="";
   const cover=(m,mw,mh,W,H,z)=>{const sc=Math.max(W/mw,H/mh)*z;x.drawImage(m,(W-mw*sc)/2,(H-mh*sc)/2,mw*sc,mh*sc);};
-  const frame=(W,H,t)=>{const u=W/1080,T=A.len,col=TYPE_HEX[s.type]||"#FC4C02";x.save();
+  const frame=(W,H,t)=>{const u=W/1080,T=A.len,LG=T>12,SL=LG?1.4:1,col=TYPE_HEX[s.type]||"#FC4C02";x.save();
     if(vid&&vid.readyState>=2)cover(vid,vid.videoWidth,vid.videoHeight,W,H,1);
     else if(A.bg==="photo"&&img)cover(img,img.width,img.height,W,H,1+.08*Math.min(1,t/T));
     else if(A.bg==="color"){x.fillStyle=col;x.fillRect(0,0,W,H);}
     else{x.fillStyle="#0B0B0C";x.fillRect(0,0,W,H);const g=x.createRadialGradient(W*.25,H*.25,10,W*.25,H*.25,W);g.addColorStop(0,"rgba(255,255,255,.10)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H);}
     if(vid||(A.bg==="photo"&&img)){const sh=x.createLinearGradient(0,H*.35,0,H);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.55)");x.fillStyle=sh;x.fillRect(0,H*.35,W,H*.65);}
     const F=frames[frames.length-1],tall=F&&F.height/F.width>1.25;
-    if(A.art&&frames.length){const T=A.len,q=Math.max(0,Math.min(1,(t-.15)/(T*.72))),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2,fi=e*(frames.length-1),i0=Math.floor(fi),f=fi-i0,F0=frames[i0],F1=frames[Math.min(frames.length-1,i0+1)];
+    if(A.art&&frames.length){const T=A.len,q=Math.max(0,Math.min(1,(t-.15)/(T*(LG?.82:.72)))),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2,fi=e*(frames.length-1),i0=Math.floor(fi),f=fi-i0,F0=frames[i0],F1=frames[Math.min(frames.length-1,i0+1)];
       const sc=Math.min(W/F0.width,H/F0.height),dw=F0.width*sc,dh=F0.height*sc,dx=(W-dw)/2,dy=(H-dh)/2;x.fillStyle="#0B0B0C";x.fillRect(0,0,W,H);x.drawImage(F0,dx,dy,dw,dh);if(f>0&&F1!==F0){x.globalAlpha=f;x.drawImage(F1,dx,dy,dw,dh);x.globalAlpha=1;}
       // a gentle push-in through the hold
       x.restore();return;}
     if(A.route&&hasRoute){const rx=W*.1,ry=tall?H*.2:H*.07,rw=W*.8,rh=tall?H*.45:H*(A.fr==="story"?.4:.36),key=[W,H,tall].join();if(PK!==key){P=projector(s.track,rw,rh,14*u);PK=key;}
-      const n=s.track.length,pr=(z=>z*z*(3-2*z))(Math.max(0,Math.min(1,(t-.25)/(T*.42)))),end=pr*(n-1),ei=Math.floor(end);
-      const fadeR=tall?1-.55*Math.max(0,Math.min(1,(t-T*.5)/.8)):1;
+      const n=s.track.length,pr=(z=>z*z*(3-2*z))(Math.max(0,Math.min(1,(t-.25)/(T*.42*SL)))),end=pr*(n-1),ei=Math.floor(end);
+      const fadeR=tall?1-.55*Math.max(0,Math.min(1,(t-T*.5*SL)/.8)):1;
       x.translate(rx,ry);x.lineJoin="round";x.lineCap="round";
       x.globalAlpha=.22*fadeR;x.strokeStyle="#FFFFFF";x.lineWidth=8*u;x.beginPath();for(let i=0;i<n;i++){const [a,b]=P(i);i?x.lineTo(a,b):x.moveTo(a,b);}x.stroke();
       if(pr>0){x.globalAlpha=fadeR;x.strokeStyle=col;x.lineWidth=12*u;x.shadowColor=col;x.shadowBlur=24*u;x.beginPath();for(let i=0;i<=ei;i++){const [a,b]=P(i);i?x.lineTo(a,b):x.moveTo(a,b);}
@@ -7227,8 +7243,8 @@ async function openShareAnim(s,o0){
         const pu=(t*2)%1;x.globalAlpha=fadeR*(1-pu)*.6;x.strokeStyle="#FFFFFF";x.lineWidth=4*u;x.beginPath();x.arc(hx,hy,(14+26*pu)*u,0,7);x.stroke();
         x.globalAlpha=fadeR;x.fillStyle="#FFFFFF";x.beginPath();x.arc(hx,hy,13*u,0,7);x.fill();x.fillStyle=col;x.beginPath();x.arc(hx,hy,7*u,0,7);x.fill();}
       x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;}
-    if(F){const t0=A.route&&hasRoute?.3+T*.3:.3,q=t-t0;if(q>0){const ci=Math.round((z=>1-Math.pow(1-z,3))(Math.min(1,q/1.8))*(frames.length-1)),Fi=frames[ci];
-      const M=50*u,bx=M,bw=W-2*M,top=tall||!(A.route&&hasRoute)?M:H*(A.fr==="story"?.5:.46),bh=H-top-M,sc=Math.min(bw/Fi.width,bh/Fi.height),dw=Fi.width*sc,dh=Fi.height*sc,dx=(W-dw)/2,dy=tall||!(A.route&&hasRoute)?(H-dh)/2:H-M-dh;
+    if(F){const t0=A.route&&hasRoute?.3+(LG&&!tall?4:T*.3*SL):.3,q=t-t0;if(q>0){const ci=Math.round((z=>1-Math.pow(1-z,3))(Math.min(1,q/(LG?T*.22:1.8)))*(frames.length-1)),Fi=frames[ci];
+      const M=50*u,bx=M,bw=W-2*M,top=tall||!(A.route&&hasRoute)?M:H*(A.fr==="story"?.5:.46),bh=H-top-M,sc=Math.min(bw/Fi.width,bh/Fi.height)*(LG?1+.035*Math.min(1,q/Math.max(1,T-t0)):1),dw=Fi.width*sc,dh=Fi.height*sc,dx=(W-dw)/2,dy=tall||!(A.route&&hasRoute)?(H-dh)/2:H-M-dh;
       const NB=12,bhS=Fi.height/NB;for(let b=0;b<NB;b++){const qb=(z=>1-Math.pow(1-z,3))(Math.max(0,Math.min(1,(q-b*.06)/.6)));if(qb<=0)continue;x.globalAlpha=qb;x.drawImage(Fi,0,b*bhS,Fi.width,bhS,dx,dy+b*bhS*sc+(1-qb)*46*u,dw,bhS*sc+1);}x.globalAlpha=1;}}
     x.restore();};
   sizeCv(.5);await build();
@@ -7240,23 +7256,26 @@ async function openShareAnim(s,o0){
   segOn("an-fr",v=>{A.fr=v;sizeCv(.5);PK="";});
   segOn("an-bg",v=>{A.bg=v;if(vid){vid.pause();vid=null;}});
   segOn("an-rt",async v=>{A.route=v==="1";await build();});
-  segOn("an-len",v=>{A.len=+v;});
+  segOn("an-len",async v=>{const was=A.len>12;A.len=+v;try{localStorage.setItem("workouts-anim-len",v);}catch(e){}if(A.count&&!A.art&&was!==A.len>12)await build();});
   segOn("an-ct",async v=>{A.count=v==="1";await build();});
   $("an-ph").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;img=await loadImg(URL.createObjectURL(f));photo=1;A.bg="photo";if(vid){vid.pause();vid=null;}document.querySelectorAll("#an-bg button").forEach(z=>z.setAttribute("aria-pressed",z.dataset.v==="photo"));restart();};
   $("an-vd").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.src=URL.createObjectURL(f);v.play().catch(()=>{});vid=v;document.querySelectorAll("#an-bg button").forEach(z=>z.setAttribute("aria-pressed",false));restart();};
   $("an-back").onclick=()=>{stopped=true;if(vid)vid.pause();closeSheet();setTimeout(()=>openShare(s),220);};
   $("an-save").onclick=async()=>{const b=$("an-save");if(b.disabled)return;b.disabled=true;
-    try{if(!window.MediaRecorder||!cv.captureStream)throw new Error("norec");
-      stopped=true;sizeCv(1);PK="";const W=cv.width,H=cv.height,stream=cv.captureStream(30);
+    try{while(busy)await new Promise(r=>setTimeout(r,80));
+      stopped=true;sizeCv(1);PK="";const W=cv.width,H=cv.height,nm=(titleOf(s)+" animated").toLowerCase().replace(/[^a-z0-9]+/g,"-");wake(true);
+      if(!vid){let bl=null;try{bl=await encodeCanvas(cv,t=>frame(W,H,t),A.len,p=>{b.textContent=`Making the video… ${Math.round(p*100)}%`;});}catch(e){if(String(e&&e.message)!=="nowc")console.warn(e);bl=undefined;}
+        if(bl===null)return;if(bl){b.textContent="Video ready";await saveBlob(bl,nm+".mp4","Video");return;}}
+      if(!window.MediaRecorder||!cv.captureStream)throw new Error("norec");const stream=cv.captureStream(30);
       const types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"],mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
       const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12e6}:{}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};const done=new Promise(r=>rec.onstop=r);
       if(vid){vid.currentTime=0;await vid.play().catch(()=>{});}
-      const T=A.len+.6;frame(W,H,0);rec.start(250);const t0=performance.now();
+      const T=A.len;frame(W,H,0);rec.start(250);const t0=performance.now();
       await new Promise(r=>{const f=()=>{const t=(performance.now()-t0)/1000;frame(W,H,Math.min(t,A.len));b.textContent=`Recording ${Math.min(100,Math.round(t/T*100))}%`;if(t>=T){r();return;}requestAnimationFrame(f);};f();});
       rec.stop();await done;const type=(mime||chunks[0]&&chunks[0].type||"video/webm").split(";")[0],blob=new Blob(chunks,{type});
-      await saveBlob(blob,(titleOf(s)+" animated").toLowerCase().replace(/[^a-z0-9]+/g,"-")+(type.includes("mp4")?".mp4":".webm"),"Video");
+      await saveBlob(blob,nm+(type.includes("mp4")?".mp4":".webm"),"Video");
     }catch(e){console.warn(e);toast(String(e&&e.message)==="norec"?"This browser can't record video":"Couldn't make the video");}
-    finally{b.disabled=false;b.textContent="Save video";if(document.body.contains(cv)){sizeCv(.5);PK="";stopped=false;st=performance.now();raf=requestAnimationFrame(loop);}}};
+    finally{wake(false);b.disabled=false;b.textContent="Save video";if(document.body.contains(cv)){sizeCv(.5);PK="";stopped=false;st=performance.now();raf=requestAnimationFrame(loop);}}};
 }
 function openShare(s){
   const hasRoute=!!(s.track&&s.track.length>1);
@@ -7310,7 +7329,7 @@ function openShare(s){
       <input type="file" id="o-vfile" accept="video/*" hidden><div id="o-vidw" hidden>
         <button class="addex" id="o-vpick" style="margin-top:8px">Use a different video</button>
         <div class="plabel">Start at <span id="o-vstv" style="opacity:.6">0.0 s</span></div><input type="range" id="o-vst" min="0" max="100" value="0" step="1" style="width:100%">
-        <div class="plabel">Length</div><div class="seg" id="o-vlen">${[["5","5 s"],["10","10 s"],["15","15 s"]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==="10"}">${l}</button>`).join("")}</div>
+        <div class="plabel">Length</div><div class="seg" id="o-vlen">${[["5","5 s"],["10","10 s"],["15","15 s"],["30","30 s"]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==="10"}">${l}</button>`).join("")}</div>
         <div class="plabel">Sound</div><div class="seg" id="o-vsnd"><button data-v="on" aria-pressed="true">Original sound</button><button data-v="off" aria-pressed="false">Muted</button></div>
         <p class="hint" style="margin-top:6px">The clip plays inside the design you picked: through Signal's colours, Static's specks, Thermal's heat, behind the giant numbers and under the data art. The grain moves with it.</p></div>
     </div>
@@ -11914,7 +11933,11 @@ async function exportCSV(){
 }
 
 /* ---------- calendar export (.ics) ---------- */
+const tapToSave=label=>new Promise(r=>{const d=document.createElement("div");d.className="tapsave";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",label+" ready");
+  d.innerHTML=`<div><b>${esc(label)} ready</b><button type="button" class="btn primary" id="ts-ok">Save or share</button><button type="button" class="btn" id="ts-no">Discard</button></div>`;document.body.appendChild(d);
+  d.querySelector("#ts-ok").onclick=()=>{d.remove();r(true);};d.querySelector("#ts-no").onclick=()=>{d.remove();r(false);};d.querySelector("#ts-ok").focus();haptic("success");});
 async function saveBlob(blob,fname,label){
+  if(navigator.canShare&&navigator.userActivation&&!navigator.userActivation.isActive&&!(await tapToSave(label||"File")))return false;
   const file=new File([blob],fname,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return true;}catch(e){if(e&&e.name==="AbortError")return false;}}
   if(shareDl===null){try{shareDl=(window.claude&&window.claude.use)?(await window.claude.use("downloads"))||false:false}catch(e){shareDl=false}}
