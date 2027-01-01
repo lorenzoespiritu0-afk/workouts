@@ -86,7 +86,7 @@ Promise.all(q).then(function(){location.reload();},function(){location.reload();
 .tstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
 .ts-t{border:0;border-radius:14px;background:var(--surface);color:var(--ink);padding:10px 6px 9px;text-align:center;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .12s ease}.ts-t:active{transform:scale(.96)}
 .ts-t b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--tc,var(--ink));letter-spacing:-.02em}.ts-t span{font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}.ts-t small{font-size:10px;color:var(--muted);opacity:.8}
-.trtabs{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;margin-bottom:12px;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.trtabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:3;margin-bottom:12px}.trtabs::before{content:"";position:absolute;z-index:-1;inset:-7px -16px -7px;background:var(--bg,#000)}.trtabs::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:inherit}
 .tf{position:relative;width:64px;height:66px;margin:0 auto 8px}.tf svg{width:100%;height:100%;display:block;overflow:visible}.tfi{position:absolute;left:0;right:0;top:0;height:58px;display:grid;place-items:center;font-size:1.45rem}
 .badge.locked .tfi{opacity:.45;filter:grayscale(1)}.tf.got .tfi{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .badge .tf.got{animation:tfpop .5s cubic-bezier(.16,1,.3,1) both}@keyframes tfpop{from{transform:scale(.85)}to{transform:none}}@media (prefers-reduced-motion:reduce){.badge .tf.got{animation:none}}
